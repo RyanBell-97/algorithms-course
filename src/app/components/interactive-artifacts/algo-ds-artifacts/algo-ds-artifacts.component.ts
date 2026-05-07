@@ -599,6 +599,84 @@ export class AlgoDsArtifactsComponent implements OnChanges {
     return this.pefSelected === this.pefScenario().errorStep;
   }
 
+  // ── Unit 2: Recursion-tree builder (L2) ────────────────────────────────
+  readonly rtPresets: { label: string; a: number; b: number; fLabel: string; fExp: number; answer: string }[] = [
+    { label: 'Merge sort', a: 2, b: 2, fLabel: 'n', fExp: 1, answer: 'Each level costs n. There are log₂n levels. Total = Θ(n log n).' },
+    { label: 'Strassen', a: 7, b: 2, fLabel: 'n²', fExp: 2, answer: 'Leaves dominate: 7^(log₂n) = n^(lg 7) ≈ n^2.81. Total = Θ(n^(lg 7)).' },
+    { label: 'Karatsuba', a: 3, b: 2, fLabel: 'n', fExp: 1, answer: 'Leaves dominate: 3^(log₂n) = n^(lg 3) ≈ n^1.58. Total = Θ(n^(lg 3)).' },
+    { label: 'Binary search', a: 1, b: 2, fLabel: '1', fExp: 0, answer: 'Each level costs 1. There are log₂n levels. Total = Θ(log n).' },
+    { label: 'T(n) = 4T(n/2) + n²', a: 4, b: 2, fLabel: 'n²', fExp: 2, answer: 'Each level costs n². There are log₂n levels. Total = Θ(n² log n).' },
+    { label: 'T(n) = 3T(n/4) + cn²', a: 3, b: 4, fLabel: 'n²', fExp: 2, answer: 'Root dominates: geometric series shrinks. Total = Θ(n²).' }
+  ];
+  rtChoice = 0;
+  rtShowAnswer = false;
+
+  get rtPreset() { return this.rtPresets[this.rtChoice]; }
+
+  get rtLevels(): { level: number; nodes: number; nodeSize: string; perNode: string; levelCost: string }[] {
+    const { a, b, fLabel } = this.rtPreset;
+    const maxLvl = Math.min(4, Math.ceil(Math.log(64) / Math.log(b)));
+    const levels = [];
+    for (let i = 0; i <= maxLvl; i++) {
+      const nodes = Math.pow(a, i);
+      const sizeStr = i === 0 ? 'n' : `n/${Math.pow(b, i)}`;
+      const perNode = fLabel === '1' ? '1' : (i === 0 ? fLabel : `(n/${Math.pow(b, i)})${fLabel.includes('²') ? '²' : ''}`);
+      const lvlCost = fLabel === '1'
+        ? `${nodes}`
+        : (fLabel.includes('²')
+          ? `${nodes} × (n/${Math.pow(b, i)})² = ${nodes}n²/${Math.pow(b, 2 * i)}`
+          : `${nodes} × n/${Math.pow(b, i)} = ${nodes}n/${Math.pow(b, i)}`);
+      levels.push({ level: i, nodes, nodeSize: sizeStr, perNode, levelCost: lvlCost });
+    }
+    return levels;
+  }
+
+  rtSelectPreset(idx: number): void {
+    this.rtChoice = idx;
+    this.rtShowAnswer = false;
+  }
+
+  // ── Unit 2: Master-theorem calculator (L5) ────────────────────────────
+  mtA = 2;
+  mtB = 2;
+  mtFExp = 1;   // exponent k in f(n) = n^k
+  mtFLogK = 0;  // extra log factor: f(n) = n^k (log n)^mtFLogK
+  mtChecked = false;
+
+  get mtLogBA(): number { return Math.log(this.mtA) / Math.log(this.mtB); }
+
+  get mtResult(): { caseNum: number; label: string; answer: string; explain: string } {
+    const logba = this.mtLogBA;
+    const k = this.mtFExp;
+    const eps = 0.001;
+
+    if (k < logba - eps) {
+      return {
+        caseNum: 1,
+        label: 'Case 1 — Leaf-heavy',
+        answer: `Θ(n^{${logba % 1 === 0 ? logba.toFixed(0) : logba.toFixed(2)}})`,
+        explain: `f(n) = n^${k} is polynomially smaller than n^(log_${this.mtB} ${this.mtA}) ≈ n^${logba.toFixed(2)}. Leaves dominate.`
+      };
+    } else if (k > logba + eps) {
+      return {
+        caseNum: 3,
+        label: 'Case 3 — Root-heavy',
+        answer: `Θ(n^${k}${this.mtFLogK > 0 ? ' (log n)^' + this.mtFLogK : ''})`,
+        explain: `f(n) = n^${k} is polynomially larger than n^(log_${this.mtB} ${this.mtA}) ≈ n^${logba.toFixed(2)}. Root dominates (check regularity!).`
+      };
+    } else {
+      return {
+        caseNum: 2,
+        label: 'Case 2 — Balanced',
+        answer: `Θ(n^${k} log${this.mtFLogK > 0 ? '^' + (this.mtFLogK + 1) : ''} n)`,
+        explain: `f(n) = n^${k} matches n^(log_${this.mtB} ${this.mtA}) ≈ n^${logba.toFixed(2)}. Each level costs the same, so multiply by log n.`
+      };
+    }
+  }
+
+  mtCheck(): void { this.mtChecked = true; }
+  mtReset(): void { this.mtA = 2; this.mtB = 2; this.mtFExp = 1; this.mtFLogK = 0; this.mtChecked = false; }
+
   // ── Lifecycle ────────────────────────────────────────────────────────────
   ngOnChanges(): void { this.reset(); }
 
@@ -614,5 +692,7 @@ export class AlgoDsArtifactsComponent implements OnChanges {
     this.cmReset();
     this.invInput = '4 1 5 2 6 3';
     this.pefIndex = 0; this.pefSelected = null; this.pefRevealed = false;
+    this.rtChoice = 0; this.rtShowAnswer = false;
+    this.mtA = 2; this.mtB = 2; this.mtFExp = 1; this.mtFLogK = 0; this.mtChecked = false;
   }
 }

@@ -508,3 +508,67 @@
   &.fb-correct { background: rgba(16,185,129,.1); border-color: #10b981; color: #d1fae5; strong { color: #10b981; } }
   &.fb-wrong   { background: rgba(239,68,68,.1);  border-color: #ef4444; color: #fee2e2; strong { color: #ef4444; } }
 }
+
+// ── Recursion-tree builder ───────────────────────────────────────────────
+.rt-presets {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px;
+}
+.rt-preset-btn {
+  background: #1e293b; border: 1px solid #334155; border-radius: 6px;
+  color: #cbd5e1; padding: 6px 12px; font-size: .82rem; cursor: pointer;
+  transition: all .15s;
+  &:hover { border-color: #7c3aed; color: #e2e8f0; }
+  &.rt-active { background: #7c3aed; border-color: #7c3aed; color: #fff; font-weight: 700; }
+}
+.rt-recurrence {
+  background: #0f172a; border: 1px solid #334155; border-radius: 8px;
+  padding: 10px 14px; margin-bottom: 14px; font-size: .92rem; color: #e2e8f0;
+  font-family: 'Fira Code', 'Cascadia Code', monospace;
+  strong { color: #7c3aed; margin-right: 6px; }
+}
+.rt-table {
+  width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: .84rem;
+  th { background: #1e293b; color: #94a3b8; text-transform: uppercase; font-size: .72rem; letter-spacing: .04em;
+       padding: 8px 10px; border-bottom: 2px solid #334155; text-align: left; }
+  td { padding: 8px 10px; border-bottom: 1px solid #1e293b; color: #cbd5e1;
+       font-family: 'Fira Code', 'Cascadia Code', monospace; }
+  tr:hover td { background: rgba(124,58,237,.06); }
+  .rt-dots td { color: #64748b; text-align: center; font-style: italic; border-bottom: none; }
+}
+.rt-answer {
+  margin-top: 10px; padding: 12px 14px; border-radius: 8px; font-size: .88rem; line-height: 1.5;
+  background: rgba(16,185,129,.1); border-left: 4px solid #10b981; color: #d1fae5;
+}
+
+// ── Master-theorem calculator ────────────────────────────────────────────
+.mt-inputs {
+  display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;
+}
+.mt-field {
+  display: flex; flex-direction: column; gap: 4px;
+  span { font-size: .78rem; color: #94a3b8; font-weight: 600; }
+  input {
+    width: 80px; background: #0f172a; border: 1px solid #334155; border-radius: 6px;
+    color: #e2e8f0; padding: 7px 10px; font-size: .92rem; text-align: center;
+    font-family: 'Fira Code', 'Cascadia Code', monospace;
+    &:focus { border-color: #7c3aed; outline: none; box-shadow: 0 0 0 2px rgba(124,58,237,.3); }
+  }
+}
+.mt-computed {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 16px;
+  background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 10px 14px;
+  font-size: .92rem; color: #cbd5e1;
+  strong { color: #e2e8f0; }
+}
+.mt-vs {
+  color: #64748b; font-weight: 600; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em;
+}
+.mt-result {
+  margin-top: 12px; padding: 14px 16px; border-radius: 8px; border-left: 4px solid;
+  .mt-case-label  { font-weight: 700; font-size: .92rem; margin-bottom: 4px; }
+  .mt-case-answer { font-family: 'Fira Code', 'Cascadia Code', monospace; font-size: 1.05rem; margin-bottom: 6px; }
+  .mt-case-explain { font-size: .84rem; line-height: 1.55; color: #cbd5e1; }
+  &.mt-case1 { background: rgba(59,130,246,.1); border-color: #3b82f6; .mt-case-label { color: #60a5fa; } .mt-case-answer { color: #93c5fd; } }
+  &.mt-case2 { background: rgba(245,158,11,.1); border-color: #f59e0b; .mt-case-label { color: #fbbf24; } .mt-case-answer { color: #fde68a; } }
+  &.mt-case3 { background: rgba(239,68,68,.1);  border-color: #ef4444; .mt-case-label { color: #f87171; } .mt-case-answer { color: #fca5a5; } }
+}

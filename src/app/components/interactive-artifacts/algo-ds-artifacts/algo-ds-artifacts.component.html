@@ -552,4 +552,106 @@
     </ng-container>
   </section>
 
+  <!-- ─────────────────────────────────── U2-L2: Recursion-Tree Builder ── -->
+  <section *ngSwitchCase="'recursion-tree-builder'" class="artifact-card">
+    <div class="artifact-head">
+      <span class="artifact-kicker">Visualizer</span>
+      <h3>Recursion-tree builder</h3>
+      <p>Pick a recurrence T(n) = aT(n/b) + f(n). The table below shows the first few levels of the recursion tree — nodes per level, per-node cost, and total level cost. Study the pattern to predict the overall Θ.</p>
+    </div>
+
+    <div class="rt-presets">
+      <button *ngFor="let p of rtPresets; let i = index"
+              type="button"
+              class="rt-preset-btn"
+              [class.rt-active]="i === rtChoice"
+              (click)="rtSelectPreset(i)">
+        {{ p.label }}
+      </button>
+    </div>
+
+    <div class="rt-recurrence">
+      <strong>Recurrence:</strong>
+      T(n) = {{ rtPreset.a }}·T(n/{{ rtPreset.b }}) + {{ rtPreset.fLabel === '1' ? 'Θ(1)' : 'Θ(' + rtPreset.fLabel + ')' }}
+    </div>
+
+    <table class="rt-table">
+      <thead>
+        <tr>
+          <th>Level</th>
+          <th>Nodes</th>
+          <th>Subproblem size</th>
+          <th>Work per node</th>
+          <th>Level cost</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let lv of rtLevels">
+          <td>{{ lv.level }}</td>
+          <td>{{ lv.nodes }}</td>
+          <td>{{ lv.nodeSize }}</td>
+          <td>{{ lv.perNode }}</td>
+          <td>{{ lv.levelCost }}</td>
+        </tr>
+        <tr class="rt-dots">
+          <td colspan="5">⋮ … continues for log<sub>{{ rtPreset.b }}</sub> n levels</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="artifact-actions">
+      <button type="button" class="btn-run" (click)="rtShowAnswer = !rtShowAnswer">
+        {{ rtShowAnswer ? 'Hide' : 'Show' }} answer
+      </button>
+    </div>
+
+    <div *ngIf="rtShowAnswer" class="rt-answer fb-correct">
+      {{ rtPreset.answer }}
+    </div>
+  </section>
+
+  <!-- ─────────────────────────────────── U2-L5: Master Theorem Calc ─── -->
+  <section *ngSwitchCase="'master-theorem-calc'" class="artifact-card">
+    <div class="artifact-head">
+      <span class="artifact-kicker">Calculator</span>
+      <h3>Master-theorem classifier</h3>
+      <p>Enter the parameters of T(n) = aT(n/b) + Θ(n<sup>k</sup>). The calculator will compute log<sub>b</sub> a, compare it with k, and tell you which case applies.</p>
+    </div>
+
+    <div class="mt-inputs">
+      <label class="mt-field">
+        <span>a =</span>
+        <input type="number" [(ngModel)]="mtA" min="1" max="20" step="1" (ngModelChange)="mtChecked = false"/>
+      </label>
+      <label class="mt-field">
+        <span>b =</span>
+        <input type="number" [(ngModel)]="mtB" min="2" max="20" step="1" (ngModelChange)="mtChecked = false"/>
+      </label>
+      <label class="mt-field">
+        <span>k = exponent in f(n) = n<sup>k</sup></span>
+        <input type="number" [(ngModel)]="mtFExp" min="0" max="10" step="0.5" (ngModelChange)="mtChecked = false"/>
+      </label>
+    </div>
+
+    <div class="mt-computed">
+      <span>log<sub>{{ mtB }}</sub> {{ mtA }} ≈ <strong>{{ mtLogBA.toFixed(3) }}</strong></span>
+      <span class="mt-vs">vs</span>
+      <span>k = <strong>{{ mtFExp }}</strong></span>
+    </div>
+
+    <div class="artifact-actions">
+      <button type="button" class="btn-run" (click)="mtCheck()" [disabled]="mtChecked">Classify</button>
+      <button type="button" class="btn-step" (click)="mtReset()">Reset</button>
+    </div>
+
+    <div *ngIf="mtChecked" class="mt-result"
+         [class.mt-case1]="mtResult.caseNum === 1"
+         [class.mt-case2]="mtResult.caseNum === 2"
+         [class.mt-case3]="mtResult.caseNum === 3">
+      <div class="mt-case-label">{{ mtResult.label }}</div>
+      <div class="mt-case-answer">T(n) = {{ mtResult.answer }}</div>
+      <div class="mt-case-explain">{{ mtResult.explain }}</div>
+    </div>
+  </section>
+
 </ng-container>
