@@ -7,6 +7,21 @@
       <h3>Algorithm or Not?</h3>
       <p>For each procedure below, decide whether it qualifies as an algorithm, then read the feedback.</p>
     </div>
+
+    <div class="classifier-dashboard">
+      <div class="classifier-score">
+        <span class="score-label">Progress</span>
+        <strong>{{ classAnsweredCount }} / {{ classItems.length }}</strong>
+        <span>{{ classCorrectCount }} correct</span>
+      </div>
+      <div class="classifier-criteria" aria-label="Algorithm checklist">
+        <span *ngFor="let criterion of classCriteria" class="criterion-chip">{{ criterion }}</span>
+      </div>
+      <button type="button" class="btn-reset class-reset" (click)="classReset()" [disabled]="classAnsweredCount === 0">
+        Reset
+      </button>
+    </div>
+
     <div class="classifier-list">
       <article class="cl-item" *ngFor="let item of classItems; let i = index">
         <p class="cl-text">{{ item.text }}</p>
@@ -16,7 +31,7 @@
             [class.chosen-correct]="classAnswers[i] === true && item.isAlgo"
             [class.chosen-wrong]="classAnswers[i] === true && !item.isAlgo"
             [class.chosen]="classAnswers[i] === true"
-            (click)="classAnswers[i] = true">
+            (click)="classPick(i, true)">
             ✓ Algorithm
           </button>
           <button type="button"
@@ -24,7 +39,7 @@
             [class.chosen-correct]="classAnswers[i] === false && !item.isAlgo"
             [class.chosen-wrong]="classAnswers[i] === false && item.isAlgo"
             [class.chosen]="classAnswers[i] === false"
-            (click)="classAnswers[i] = false">
+            (click)="classPick(i, false)">
             ✗ Not an algorithm
           </button>
         </div>
@@ -33,8 +48,19 @@
              [class.fb-wrong]="classAnswers[i] !== item.isAlgo">
           <strong>{{ classAnswers[i] === item.isAlgo ? 'Correct.' : 'Not quite.' }}</strong>
           {{ item.reason }}
+          <div class="cl-feedback-meta">
+            <span class="answer-pill">Answer: {{ classAnswerLabel(item) }}</span>
+            <span *ngFor="let test of classTests(item)" class="test-pill">{{ test }}</span>
+          </div>
+          <div *ngIf="classFix(item) as fix" class="fix-box">
+            {{ fix }}
+          </div>
         </div>
       </article>
+    </div>
+    <div *ngIf="classComplete" class="classifier-finish">
+      <strong>{{ classCorrectCount === classItems.length ? 'Perfect run.' : 'Review the red cards, then reset and try once more.' }}</strong>
+      <span>Learning habit: ask "does it halt, are the steps precise, and is the input/output contract clear?"</span>
     </div>
   </section>
 
@@ -343,6 +369,187 @@
       <button type="button" class="btn-step"  (click)="sweepNext()"  [disabled]="sweepDone">Step →</button>
       <button type="button" class="btn-reset" (click)="sweepReset()">Reset</button>
     </div>
+  </section>
+
+  <!-- ─────────────────────────────────── L8: Complexity Match Game ─────── -->
+  <section *ngSwitchCase="'complexity-match'" class="artifact-card">
+    <div class="artifact-head">
+      <span class="artifact-kicker">Mini-Game</span>
+      <h3>Match each algorithm to its complexity</h3>
+      <p>Click an algorithm card on the left, then click the complexity bucket on the right to assign it. You can change your mind until you press <strong>Check answers</strong>.</p>
+    </div>
+
+    <div class="cm-board">
+      <div class="cm-algos">
+        <button type="button"
+          *ngFor="let algo of cmAlgos"
+          class="cm-algo-card"
+          [class.cm-active]="cmActiveAlgo === algo.id"
+          [class.cm-assigned]="cmAssignments[algo.id]"
+          [class.cm-correct]="cmIsCorrect(algo.id) === true"
+          [class.cm-wrong]="cmIsCorrect(algo.id) === false"
+          (click)="cmPickAlgo(algo.id)">
+          <span class="cm-algo-label">{{ algo.label }}</span>
+          <span class="cm-algo-sub">{{ algo.sub }}</span>
+          <span *ngIf="cmAssignments[algo.id]" class="cm-algo-tag">{{ cmAssignments[algo.id] }}</span>
+        </button>
+      </div>
+
+      <div class="cm-buckets">
+        <button type="button"
+          *ngFor="let c of cmComplexities"
+          class="cm-bucket"
+          [class.cm-bucket-disabled]="!cmActiveAlgo || cmChecked"
+          (click)="cmAssign(c)">
+          {{ c }}
+        </button>
+      </div>
+    </div>
+
+    <div class="cm-footer">
+      <span class="cm-progress">
+        <strong>{{ cmAssignedCount() }}</strong> of {{ cmAlgos.length }} assigned
+        <span *ngIf="cmChecked"> &middot; <strong>{{ cmCorrectCount() }}</strong> correct</span>
+      </span>
+      <div class="artifact-actions">
+        <button type="button" class="btn-run" (click)="cmCheck()" [disabled]="cmAssignedCount() < cmAlgos.length || cmChecked">Check answers</button>
+        <button type="button" class="btn-reset" (click)="cmReset()">Reset</button>
+      </div>
+    </div>
+
+    <div *ngIf="cmChecked && cmCorrectCount() < cmAlgos.length" class="cm-key">
+      <strong>Answer key for the ones you missed:</strong>
+      <ul>
+        <li *ngFor="let algo of cmAlgos">
+          <ng-container *ngIf="cmAssignments[algo.id] !== algo.correct">
+            <em>{{ algo.label }}</em> →
+            <span class="cm-was-wrong">{{ cmAssignments[algo.id] }}</span>
+            should be
+            <span class="cm-correct-pill">{{ algo.correct }}</span>
+          </ng-container>
+        </li>
+      </ul>
+    </div>
+    <div *ngIf="cmChecked && cmCorrectCount() === cmAlgos.length" class="cm-perfect">
+      🎯 Perfect run — every algorithm matched correctly.
+    </div>
+  </section>
+
+  <!-- ─────────────────────────────────── L8: Inversion Counter ─────────── -->
+  <section *ngSwitchCase="'inversion-counter'" class="artifact-card">
+    <div class="artifact-head">
+      <span class="artifact-kicker">Visualizer</span>
+      <h3>Inversion counter</h3>
+      <p>Type an array (up to 10 numbers, space-separated). Each red arc connects a pair of out-of-order elements — that is one inversion. Insertion sort runtime grows as <code>Θ(n + I)</code>.</p>
+    </div>
+
+    <div class="inv-input-row">
+      <label>Array:</label>
+      <input type="text" class="inv-input" [(ngModel)]="invInput" placeholder="e.g. 4 1 5 2 6 3" />
+    </div>
+
+    <div class="inv-canvas-wrap">
+      <svg class="inv-svg" [attr.viewBox]="'0 0 ' + invSvgWidth() + ' 130'" xmlns="http://www.w3.org/2000/svg">
+        <path *ngFor="let p of invPairs"
+              [attr.d]="invArcPath(p)"
+              fill="none" stroke="#ef4444" stroke-width="1.6" stroke-opacity=".75"/>
+        <g *ngFor="let v of invArr; let idx = index">
+          <rect [attr.x]="invX(idx) - 18" y="68" width="36" height="34" rx="6"
+                fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+          <text [attr.x]="invX(idx)" y="92" text-anchor="middle"
+                font-size="14" font-weight="700" fill="#e2e8f0">{{ v }}</text>
+          <text [attr.x]="invX(idx)" y="118" text-anchor="middle"
+                font-size="10" fill="#64748b">[{{ idx + 1 }}]</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="inv-stats">
+      <div class="inv-stat">
+        <span class="stat-label">Inversions I</span>
+        <strong class="stat-val inv-count-val">{{ invCount }}</strong>
+      </div>
+      <div class="inv-stat">
+        <span class="stat-label">Length n</span>
+        <strong class="stat-val">{{ invArr.length }}</strong>
+      </div>
+      <div class="inv-stat inv-stat-wide">
+        <span class="stat-label">Runtime estimate</span>
+        <span class="inv-runtime-text">{{ invRuntimeNote }}</span>
+      </div>
+    </div>
+
+    <div class="inv-presets">
+      <span class="inv-preset-label">Try a preset:</span>
+      <button type="button" class="inv-preset-btn" (click)="invInput='1 2 3 4 5 6'">Sorted (best)</button>
+      <button type="button" class="inv-preset-btn" (click)="invInput='6 5 4 3 2 1'">Reverse (worst)</button>
+      <button type="button" class="inv-preset-btn" (click)="invInput='2 1 4 3 6 5'">Almost sorted</button>
+      <button type="button" class="inv-preset-btn" (click)="invInput='4 1 5 2 6 3'">Random-ish</button>
+    </div>
+  </section>
+
+  <!-- ─────────────────────────────────── L8: Spot the Proof Error ──────── -->
+  <section *ngSwitchCase="'proof-error-finder'" class="artifact-card">
+    <div class="artifact-head">
+      <span class="artifact-kicker">Detective</span>
+      <h3>Spot the bug in the proof</h3>
+      <p>Each scenario shows a loop-invariant proof with one mistake. Click the step that contains the error — or click <em>The invariant itself</em> if the invariant is too weak / too strong.</p>
+    </div>
+
+    <ng-container *ngIf="pefScenario() as sc">
+      <div class="pef-tabs">
+        <span *ngFor="let s of pefScenarios; let i = index"
+              class="pef-tab"
+              [class.pef-tab-active]="i === pefIndex">
+          Scenario {{ i + 1 }} of {{ pefScenarios.length }}
+        </span>
+      </div>
+
+      <div class="pef-algo">
+        <span class="pef-algo-tag">{{ sc.algo }}</span>
+      </div>
+
+      <button type="button"
+        class="pef-invariant"
+        [class.pef-pick]="pefSelected === 'invariant'"
+        [class.pef-pick-correct]="pefRevealed && sc.errorStep === 'invariant' && pefSelected === 'invariant'"
+        [class.pef-pick-wrong]="pefRevealed && sc.errorStep !== 'invariant' && pefSelected === 'invariant'"
+        [class.pef-reveal-target]="pefRevealed && sc.errorStep === 'invariant'"
+        (click)="pefPick('invariant')"
+        [disabled]="pefRevealed">
+        <span class="pef-inv-label">Invariant</span>
+        <span class="pef-inv-text">{{ sc.invariant }}</span>
+        <span *ngIf="sc.invariantNote" class="pef-inv-note">{{ sc.invariantNote }}</span>
+      </button>
+
+      <div class="pef-steps">
+        <button type="button"
+          *ngFor="let step of sc.steps"
+          class="pef-step"
+          [class.pef-pick]="pefSelected === step.id"
+          [class.pef-pick-correct]="pefRevealed && sc.errorStep === step.id && pefSelected === step.id"
+          [class.pef-pick-wrong]="pefRevealed && sc.errorStep !== step.id && pefSelected === step.id"
+          [class.pef-reveal-target]="pefRevealed && sc.errorStep === step.id"
+          (click)="pefPick(step.id)"
+          [disabled]="pefRevealed">
+          <span class="pef-step-label">{{ step.label }}</span>
+          <span class="pef-step-text">{{ step.text }}</span>
+        </button>
+      </div>
+
+      <div class="artifact-actions">
+        <button type="button" class="btn-run" (click)="pefReveal()" [disabled]="!pefSelected || pefRevealed">Reveal answer</button>
+        <button type="button" class="btn-step" (click)="pefNext()">Next scenario →</button>
+      </div>
+
+      <div *ngIf="pefRevealed" class="pef-explain"
+           [class.fb-correct]="pefIsCorrect()"
+           [class.fb-wrong]="pefIsCorrect() === false">
+        <strong *ngIf="pefIsCorrect()">✓ Correct.</strong>
+        <strong *ngIf="!pefIsCorrect()">✗ Not quite.</strong>
+        {{ sc.errorExplain }}
+      </div>
+    </ng-container>
   </section>
 
 </ng-container>

@@ -4,7 +4,13 @@ import { FormsModule } from '@angular/forms';
 
 // ── Classifier (L1) ─────────────────────────────────────────────────────────
 
-interface ClassItem { text: string; isAlgo: boolean; reason: string; }
+interface ClassItem {
+  text: string;
+  isAlgo: boolean;
+  reason: string;
+  tests?: string[];
+  fix?: string;
+}
 
 // ── RAM counter (L2) ────────────────────────────────────────────────────────
 
@@ -36,6 +42,18 @@ type InputPattern = 'first' | 'last' | 'absent' | 'sorted' | 'reverse';
 
 interface SweepPoint { x: number; y: number; id: number; }
 
+// ── Unit 1 review artifacts (L8) ─────────────────────────────────────────────
+
+interface CmAlgo { id: string; label: string; sub: string; correct: string; }
+interface PefScenario {
+  algo: string;
+  invariant: string;
+  steps: { id: 'init' | 'maint' | 'term'; label: string; text: string }[];
+  errorStep: 'init' | 'maint' | 'term' | 'invariant';
+  errorExplain: string;
+  invariantNote?: string;
+}
+
 @Component({
   selector: 'app-algo-ds-artifacts',
   standalone: true,
@@ -48,14 +66,100 @@ export class AlgoDsArtifactsComponent implements OnChanges {
 
   // ── L1: Algorithm Classifier ───────────────────────────────────────────────
   readonly classItems: ClassItem[] = [
-    { text: 'Try numbers until one looks good.', isAlgo: false, reason: 'No unambiguous stopping rule; may never halt.' },
-    { text: 'Scan A[1..n], keep track of the largest element seen so far, return it.', isAlgo: true, reason: 'Finite (n steps), definite, effective, clear I/O.' },
-    { text: 'Use the fastest sorting method.', isAlgo: false, reason: 'Does not specify any steps — it is a goal, not a method.' },
-    { text: 'For i = 1 to n: sum ← sum + A[i]. Return sum.', isAlgo: true, reason: 'Every step is unambiguous and the loop always terminates.' },
-    { text: 'Repeat until the array looks sorted.', isAlgo: false, reason: '"Looks sorted" is subjective; termination is not guaranteed.' },
-    { text: 'Find the median of array A in O(n) time.', isAlgo: false, reason: 'This is a problem specification, not an algorithm.' },
+    {
+      text: 'Try numbers until one looks good.',
+      isAlgo: false,
+      reason: 'This is not an algorithm yet: "looks good" is subjective and there is no guaranteed stopping rule.',
+      tests: ['definiteness fails', 'termination not guaranteed'],
+      fix: 'Repair: define a precise predicate, then try candidates in a fixed order until the predicate is true or a finite bound is reached.'
+    },
+    {
+      text: 'Scan A[1..n], keep track of the largest element seen so far, return it.',
+      isAlgo: true,
+      reason: 'This is an algorithm: the input and output are clear, the loop has exactly n positions to inspect, and each step is executable.',
+      tests: ['clear input/output', 'finite loop', 'effective steps']
+    },
+    {
+      text: 'Use the fastest sorting method.',
+      isAlgo: false,
+      reason: 'This is a goal, not a method. It does not say which comparisons, moves, or subroutine calls to perform.',
+      tests: ['missing concrete steps', 'effectiveness fails'],
+      fix: 'Repair: name a concrete algorithm such as MERGE-SORT(A) and specify its recursive split, merge, and base case.'
+    },
+    {
+      text: 'For i = 1 to n: sum = sum + A[i]. Return sum.',
+      isAlgo: true,
+      reason: 'This is an algorithm once the input array and initial value sum = 0 are specified. The loop is finite and unambiguous.',
+      tests: ['finite loop', 'definite update', 'clear output']
+    },
+    {
+      text: 'Repeat until the array looks sorted.',
+      isAlgo: false,
+      reason: 'The phrase "looks sorted" is subjective. A computer needs a precise test such as A[i] <= A[i+1] for every adjacent pair.',
+      tests: ['definiteness fails', 'ambiguous condition'],
+      fix: 'Repair: repeat a specified operation, then stop only when every adjacent pair satisfies A[i] <= A[i+1].'
+    },
+    {
+      text: 'Find the median of array A in O(n) time.',
+      isAlgo: false,
+      reason: 'This is a problem specification plus a desired bound. It says what to achieve, not how to achieve it.',
+      tests: ['problem statement only', 'missing procedure'],
+      fix: 'Repair: give a concrete selection algorithm, for example SELECT(A, k) with pivoting and recursive subproblems.'
+    },
+    {
+      text: 'If n = 0 return 1; otherwise return n * FACTORIAL(n - 1).',
+      isAlgo: true,
+      reason: 'For nonnegative integer n this is a finite recursive algorithm because each recursive call decreases n and eventually reaches 0.',
+      tests: ['base case', 'decreasing progress measure', 'clear output']
+    },
+    {
+      text: 'Keep improving the answer until it is perfect.',
+      isAlgo: false,
+      reason: '"Perfect" is undefined, and there is no finite progress measure that forces the process to stop.',
+      tests: ['ambiguous goal', 'termination not guaranteed'],
+      fix: 'Repair: define an objective function and a maximum number of improvement steps, or prove that each step reaches a finite stopping condition.'
+    },
   ];
   classAnswers: Record<number, boolean | null> = {};
+
+  readonly classCriteria = [
+    'finite',
+    'unambiguous',
+    'effective steps',
+    'clear input/output'
+  ];
+
+  get classAnsweredCount(): number {
+    return this.classItems.filter((_, i) => this.classAnswers[i] !== undefined && this.classAnswers[i] !== null).length;
+  }
+
+  get classCorrectCount(): number {
+    return this.classItems.filter((item, i) => this.classAnswers[i] === item.isAlgo).length;
+  }
+
+  get classComplete(): boolean {
+    return this.classAnsweredCount === this.classItems.length;
+  }
+
+  classPick(index: number, answer: boolean): void {
+    this.classAnswers[index] = answer;
+  }
+
+  classReset(): void {
+    this.classAnswers = {};
+  }
+
+  classAnswerLabel(item: ClassItem): string {
+    return item.isAlgo ? 'Algorithm' : 'Not an algorithm';
+  }
+
+  classTests(item: ClassItem): string[] {
+    return item.tests ?? [];
+  }
+
+  classFix(item: ClassItem): string | null {
+    return item.fix ?? null;
+  }
 
   // ── L2: RAM Cost Counter ───────────────────────────────────────────────────
   readonly ramArray = [3, 1, 4, 1, 5];
@@ -340,6 +444,161 @@ export class AlgoDsArtifactsComponent implements OnChanges {
   sweepNext(): void { if (!this.sweepDone) this.sweepStep++; }
   sweepReset(): void { this.sweepStep = 0; }
 
+  // ── L8: Complexity Match game ─────────────────────────────────────────────
+  readonly cmComplexities = ['Θ(1)', 'Θ(log n)', 'Θ(n)', 'Θ(n log n)', 'Θ(n²)'];
+  readonly cmAlgos: CmAlgo[] = [
+    { id: 'a1', label: 'Linear search (worst case)',           sub: 'scan A[1..n] for v',                 correct: 'Θ(n)' },
+    { id: 'a2', label: 'Binary search on a sorted array',      sub: 'halve the interval each step',        correct: 'Θ(log n)' },
+    { id: 'a3', label: 'Insertion sort (worst case)',          sub: 'reverse-sorted input',                correct: 'Θ(n²)' },
+    { id: 'a4', label: 'Insertion sort (best case)',           sub: 'already-sorted input',                correct: 'Θ(n)' },
+    { id: 'a5', label: 'Push or pop from a stack',             sub: 'one operation, no scan',              correct: 'Θ(1)' },
+    { id: 'a6', label: 'Plane-sweep closest pair',             sub: 'sort + active-set BST',               correct: 'Θ(n log n)' },
+    { id: 'a7', label: 'Selection sort (any input)',           sub: 'inner loop independent of values',    correct: 'Θ(n²)' },
+    { id: 'a8', label: 'Sum of array A[1..n]',                 sub: 'one accumulator pass',                correct: 'Θ(n)' },
+  ];
+  cmActiveAlgo: string | null = null;
+  cmAssignments: Record<string, string> = {};
+  cmChecked = false;
+
+  cmPickAlgo(id: string): void {
+    if (this.cmChecked) return;
+    this.cmActiveAlgo = this.cmActiveAlgo === id ? null : id;
+  }
+
+  cmAssign(complexity: string): void {
+    if (this.cmChecked) return;
+    if (!this.cmActiveAlgo) return;
+    this.cmAssignments[this.cmActiveAlgo] = complexity;
+    this.cmActiveAlgo = null;
+  }
+
+  cmCheck(): void { this.cmChecked = true; }
+
+  cmReset(): void {
+    this.cmAssignments = {};
+    this.cmActiveAlgo = null;
+    this.cmChecked = false;
+  }
+
+  cmAssignedCount(): number {
+    return Object.keys(this.cmAssignments).length;
+  }
+
+  cmCorrectCount(): number {
+    return this.cmAlgos.filter(a => this.cmAssignments[a.id] === a.correct).length;
+  }
+
+  cmIsCorrect(algoId: string): boolean | null {
+    if (!this.cmChecked) return null;
+    if (this.cmAssignments[algoId] === undefined) return null;
+    const algo = this.cmAlgos.find(a => a.id === algoId);
+    return algo ? this.cmAssignments[algoId] === algo.correct : null;
+  }
+
+  // ── L8: Inversion counter ─────────────────────────────────────────────────
+  invInput = '4 1 5 2 6 3';
+
+  get invArr(): number[] {
+    return this.invInput.split(/[\s,]+/).map(Number).filter(n => !isNaN(n)).slice(0, 10);
+  }
+
+  get invPairs(): { i: number; j: number }[] {
+    const arr = this.invArr;
+    const out: { i: number; j: number }[] = [];
+    for (let i = 0; i < arr.length; i++)
+      for (let j = i + 1; j < arr.length; j++)
+        if (arr[i] > arr[j]) out.push({ i, j });
+    return out;
+  }
+
+  get invCount(): number { return this.invPairs.length; }
+
+  get invRuntimeNote(): string {
+    const n = this.invArr.length;
+    const I = this.invCount;
+    const max = (n * (n - 1)) / 2;
+    if (I === 0) return `0 inversions — array is already sorted. Insertion sort runs in best-case Θ(n) here.`;
+    if (I === max) return `${I} inversions — the maximum possible for length ${n}. This is the reverse-sorted worst case (Θ(n²)).`;
+    const pct = max > 0 ? Math.round((I / max) * 100) : 0;
+    return `${I} of ${max} possible inversions (${pct}%). Insertion-sort time grows as Θ(n + I).`;
+  }
+
+  // SVG arc geometry for the inversion visualization
+  invX(idx: number): number { return 32 + idx * 50; }
+
+  invArcPath(p: { i: number; j: number }): string {
+    const x1 = this.invX(p.i);
+    const x2 = this.invX(p.j);
+    const cx = (x1 + x2) / 2;
+    const r  = Math.abs(x2 - x1) / 2;
+    return `M ${x1} 60 A ${r} ${Math.min(r, 38)} 0 0 1 ${x2} 60`;
+  }
+
+  invSvgWidth(): number {
+    return Math.max(360, 60 + this.invArr.length * 50);
+  }
+
+  // ── L8: Proof error finder ────────────────────────────────────────────────
+  readonly pefScenarios: PefScenario[] = [
+    {
+      algo: 'INSERTION-SORT',
+      invariant: 'At the start of iteration j, A[1..j-1] is sorted.',
+      invariantNote: '(missing the permutation clause)',
+      steps: [
+        { id: 'init',  label: 'Initialization', text: 'Before j = 2, A[1..1] has one element which is trivially sorted. ✓' },
+        { id: 'maint', label: 'Maintenance',    text: 'The while-loop shifts larger elements right and inserts key in the open slot, so A[1..j] is sorted. ✓' },
+        { id: 'term',  label: 'Termination',    text: 'After j = n, A[1..n] is sorted. ✓' }
+      ],
+      errorStep: 'invariant',
+      errorExplain: 'All three steps are technically valid for the invariant as stated. The bug is that the invariant is too weak: an algorithm that loses elements (replaces A[i] with 0 instead of shifting) would also satisfy "A[1..j-1] is sorted". The invariant must also assert "and is a permutation of the original first j-1 elements".'
+    },
+    {
+      algo: 'LINEAR-MAX (looking for the largest element)',
+      invariant: 'At the start of iteration i, best holds the maximum of A[1..i-1].',
+      steps: [
+        { id: 'init',  label: 'Initialization', text: 'Before i = 2, best = A[1], and the maximum of the one-element prefix A[1..1] is A[1]. ✓' },
+        { id: 'maint', label: 'Maintenance',    text: 'If A[i] < best, update best ← A[i]. Otherwise keep best unchanged. So best holds the maximum of A[1..i].' },
+        { id: 'term',  label: 'Termination',    text: 'After the loop, best holds the maximum of A[1..n]. ✓' }
+      ],
+      errorStep: 'maint',
+      errorExplain: 'The maintenance step has the comparison reversed: "if A[i] < best, update best ← A[i]" would actually compute the MINIMUM, not the maximum. The correct condition for finding the maximum is "if A[i] > best, update best ← A[i]". A trace on A = [3, 7, 2] with this bug would give best = 2, not 7.'
+    },
+    {
+      algo: 'BINARY-SEARCH',
+      invariant: 'At the start of each while-iteration, if v is in A then v is in A[lo..hi].',
+      steps: [
+        { id: 'init',  label: 'Initialization', text: 'Before the first iteration, lo = 1 and hi = n, so A[lo..hi] is the entire array. ✓' },
+        { id: 'maint', label: 'Maintenance',    text: 'After computing mid: if A[mid] < v we update lo ← mid + 1; if A[mid] > v we update hi ← mid - 1. So the invariant holds. ✓' },
+        { id: 'term',  label: 'Termination',    text: 'When lo > hi the search interval is empty. We return mid (the last computed midpoint).' }
+      ],
+      errorStep: 'term',
+      errorExplain: 'The termination step is wrong. When lo > hi the interval is empty, so by the invariant v cannot be in A — we should return NIL (or "not found"), NOT the last computed mid. Returning mid would falsely claim the array contains v.'
+    }
+  ];
+  pefIndex = 0;
+  pefSelected: 'init' | 'maint' | 'term' | 'invariant' | null = null;
+  pefRevealed = false;
+
+  pefScenario(): PefScenario { return this.pefScenarios[this.pefIndex]; }
+
+  pefPick(choice: 'init' | 'maint' | 'term' | 'invariant'): void {
+    if (this.pefRevealed) return;
+    this.pefSelected = choice;
+  }
+
+  pefReveal(): void { if (this.pefSelected) this.pefRevealed = true; }
+
+  pefNext(): void {
+    this.pefIndex = (this.pefIndex + 1) % this.pefScenarios.length;
+    this.pefSelected = null;
+    this.pefRevealed = false;
+  }
+
+  pefIsCorrect(): boolean | null {
+    if (!this.pefRevealed || !this.pefSelected) return null;
+    return this.pefSelected === this.pefScenario().errorStep;
+  }
+
   // ── Lifecycle ────────────────────────────────────────────────────────────
   ngOnChanges(): void { this.reset(); }
 
@@ -352,5 +611,8 @@ export class AlgoDsArtifactsComponent implements OnChanges {
     this.growthClassifyAnswer = null; this.growthClassifyChecked = false;
     this.caseAlgo = 'linear-search'; this.casePattern = null;
     this.sweepStep = 0;
+    this.cmReset();
+    this.invInput = '4 1 5 2 6 3';
+    this.pefIndex = 0; this.pefSelected = null; this.pefRevealed = false;
   }
 }
