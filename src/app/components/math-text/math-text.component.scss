@@ -10,9 +10,19 @@
 }
 
 .math-run {
-  display: inline-block;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  color: #10223a;
+  display: inline;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  font-size: .94em;
+  line-height: 1.65;
+  padding: 0 .04em;
   text-align: left;
+  unicode-bidi: isolate;
   white-space: nowrap;
+  word-break: normal;
 }
 
 .fraction-run {
