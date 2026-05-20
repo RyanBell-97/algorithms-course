@@ -62,8 +62,13 @@
           <line *ngFor="let ne of nilEdges" class="tv-edge tv-edge--nil"
                 [attr.x1]="ne.x1" [attr.y1]="ne.y1" [attr.x2]="ne.x2" [attr.y2]="ne.y2" />
           <g *ngFor="let nl of nilLeaves" [attr.transform]="'translate(' + nl.x + ',' + nl.y + ')'">
-            <rect class="tv-nil" x="-17" y="-12" width="34" height="24" rx="6" />
-            <text class="tv-nil-text" y="4">NIL</text>
+            <rect class="tv-nil"
+                  [attr.x]="-(nilW / 2)"
+                  [attr.y]="-(nilH / 2)"
+                  [attr.width]="nilW"
+                  [attr.height]="nilH"
+                  rx="6" />
+            <text class="tv-nil-text" [style.fontSize.px]="nilFontSize" y="4">NIL</text>
           </g>
           <!-- nodes -->
           <g *ngFor="let p of placed; trackBy: trackNode"
@@ -75,6 +80,7 @@
                     [attr.r]="nodeR" />
             <text class="tv-node-key"
                   [class.tv-key--light]="mode === 'rb'"
+                  [style.fontSize.px]="nodeFontSize"
                   y="5">{{ p.key }}</text>
           </g>
         </svg>

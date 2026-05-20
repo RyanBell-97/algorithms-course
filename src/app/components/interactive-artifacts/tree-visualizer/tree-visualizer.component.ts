@@ -57,13 +57,15 @@ export class TreeVisualizerComponent implements OnChanges, OnDestroy {
   nilEdges: { x1: number; y1: number; x2: number; y2: number }[] = [];
   viewW = 400;
   viewH = 240;
+  nodeR = 21;
+  nilW = 34;
+  nilH = 24;
 
   private timer: ReturnType<typeof setInterval> | null = null;
 
-  readonly nodeR = 21;
-  private readonly xGap = 56;
-  private readonly yGap = 74;
-  private readonly pad = 34;
+  private readonly baseNodeR = 21;
+  private readonly baseXGap = 56;
+  private readonly baseYGap = 74;
 
   readonly bstOps: OpDef[] = [
     { id: 'traverse', label: 'In-order traversal', needsKey: false },
@@ -167,6 +169,14 @@ export class TreeVisualizerComponent implements OnChanges, OnDestroy {
       out.push({ label: 'Recolors', value: String(m?.recolors ?? 0) });
     }
     return out;
+  }
+
+  get nodeFontSize(): number {
+    return Math.max(10, Math.round(this.nodeR * 0.76));
+  }
+
+  get nilFontSize(): number {
+    return Math.max(7, Math.round(this.nilH * 0.38));
   }
 
   /* ───────────────────────── pseudocode panel ───────────────────────── */
@@ -363,6 +373,10 @@ export class TreeVisualizerComponent implements OnChanges, OnDestroy {
   private refresh(): void {
     const s = this.displayState;
     const showNil = this.mode === 'rb';
+    const realNodeCount = Math.max(0, Object.keys(s.nodes).length - 1);
+    const currentHeight = Math.max(0, treeHeight(s));
+    this.applyResponsiveScale(realNodeCount, currentHeight, showNil);
+
     const pos: Record<number, { col: number; depth: number }> = {};
     const nils: { col: number; depth: number; parent: number }[] = [];
     let col = 0;
@@ -383,8 +397,17 @@ export class TreeVisualizerComponent implements OnChanges, OnDestroy {
     };
     rec(s.root, 0, NIL);
 
-    const X = (c: number) => this.pad + c * this.xGap + this.xGap / 2;
-    const Y = (d: number) => this.pad + d * this.yGap + this.nodeR;
+    const xGap = this.currentXGap(realNodeCount, currentHeight, showNil);
+    const yGap = this.currentYGap(realNodeCount, currentHeight, showNil);
+    const haloMargin = this.nodeR + 12;
+    const nilMarginX = this.nilW / 2 + 8;
+    const nilMarginY = this.nilH / 2 + 8;
+    const sidePad = Math.ceil(Math.max(haloMargin, nilMarginX, 30));
+    const topPad = Math.ceil(Math.max(haloMargin, nilMarginY, 30));
+    const bottomPad = Math.ceil(Math.max(haloMargin + 2, nilMarginY + 4, 32));
+
+    const X = (c: number) => sidePad + c * xGap;
+    const Y = (d: number) => topPad + d * yGap;
 
     const step = this.currentStep;
     const roleOf = (id: number): string => {
@@ -424,8 +447,52 @@ export class TreeVisualizerComponent implements OnChanges, OnDestroy {
     }));
     this.nilEdges = this.nilLeaves.map(nl => ({ x1: nl.px, y1: nl.py, x2: nl.x, y2: nl.y }));
 
-    this.viewW = Math.max(360, col * this.xGap + this.pad * 2 - this.xGap);
-    this.viewH = Math.max(200, (maxDepth + 1) * this.yGap + this.pad);
+    const usedColumns = Math.max(1, col);
+    this.viewW = Math.max(360, Math.ceil(sidePad * 2 + (usedColumns - 1) * xGap));
+    this.viewH = Math.max(200, Math.ceil(topPad + bottomPad + maxDepth * yGap));
+  }
+
+  private applyResponsiveScale(nodeCount: number, height: number, showNil: boolean): void {
+    const density = Math.max(nodeCount, height * 2, showNil ? nodeCount * 1.6 : nodeCount);
+
+    if (density >= 34) {
+      this.nodeR = 12;
+      this.nilW = 26;
+      this.nilH = 18;
+      return;
+    }
+    if (density >= 24) {
+      this.nodeR = 14;
+      this.nilW = 28;
+      this.nilH = 20;
+      return;
+    }
+    if (density >= 16) {
+      this.nodeR = 17;
+      this.nilW = 30;
+      this.nilH = 22;
+      return;
+    }
+
+    this.nodeR = this.baseNodeR;
+    this.nilW = 34;
+    this.nilH = 24;
+  }
+
+  private currentXGap(nodeCount: number, height: number, showNil: boolean): number {
+    const density = Math.max(nodeCount, height * 2, showNil ? nodeCount * 1.6 : nodeCount);
+    if (density >= 34) return 34;
+    if (density >= 24) return 40;
+    if (density >= 16) return 48;
+    return this.baseXGap;
+  }
+
+  private currentYGap(nodeCount: number, height: number, showNil: boolean): number {
+    const density = Math.max(nodeCount, height * 2, showNil ? nodeCount * 1.6 : nodeCount);
+    if (density >= 34) return 46;
+    if (density >= 24) return 52;
+    if (density >= 16) return 62;
+    return this.baseYGap;
   }
 
   trackNode = (_: number, p: Placed) => p.id;
