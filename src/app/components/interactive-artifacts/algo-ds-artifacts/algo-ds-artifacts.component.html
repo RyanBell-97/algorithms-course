@@ -7,6 +7,14 @@
 
   <app-unit1-lab *ngSwitchCase="'insertion-sort-viz'" artifact="insertion-sort-viz"></app-unit1-lab>
 
+  <app-unit2-lab *ngSwitchCase="'iteration-unroller-lab'" artifact="iteration-unroller-lab"></app-unit2-lab>
+
+  <app-unit2-lab *ngSwitchCase="'substitution-proof-lab'" artifact="substitution-proof-lab"></app-unit2-lab>
+
+  <app-unit2-lab *ngSwitchCase="'variable-transform-lab'" artifact="variable-transform-lab"></app-unit2-lab>
+
+  <app-unit2-lab *ngSwitchCase="'recurrence-method-review'" artifact="recurrence-method-review"></app-unit2-lab>
+
   <!-- ────────────────────────────────── L4: Loop Invariant Builder -->
   <section *ngSwitchCase="'merge-sort-viz'" class="artifact-card u3-artifact">
     <div class="artifact-head">
@@ -320,7 +328,11 @@
   <app-unit1-lab *ngSwitchCase="'proof-error-finder'" artifact="proof-error-finder"></app-unit1-lab>
 
   <!-- ─────────────────────────────────── U2-L2: Recursion-Tree Builder ── -->
-  <section *ngSwitchCase="'recursion-tree-builder'" class="artifact-card">
+  <app-unit2-lab *ngSwitchCase="'recursion-tree-builder'" artifact="recursion-tree-builder"></app-unit2-lab>
+
+  <app-unit2-lab *ngSwitchCase="'master-theorem-calc'" artifact="master-theorem-calc"></app-unit2-lab>
+
+  <section *ngSwitchCase="'legacy-recursion-tree-builder'" class="artifact-card">
     <div class="artifact-head">
       <span class="artifact-kicker">Visualizer</span>
       <h3>Recursion-tree builder</h3>
@@ -378,7 +390,7 @@
   </section>
 
   <!-- ─────────────────────────────────── U2-L5: Master Theorem Calc ─── -->
-  <section *ngSwitchCase="'master-theorem-calc'" class="artifact-card">
+  <section *ngSwitchCase="'legacy-master-theorem-calc'" class="artifact-card">
     <div class="artifact-head">
       <span class="artifact-kicker">Calculator</span>
       <h3>Master-theorem classifier</h3>
