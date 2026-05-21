@@ -15,8 +15,17 @@
 
   <app-unit2-lab *ngSwitchCase="'recurrence-method-review'" artifact="recurrence-method-review"></app-unit2-lab>
 
+  <app-unit3-lab *ngSwitchCase="'merge-sort-viz'" artifact="merge-sort-viz"></app-unit3-lab>
+  <app-unit3-lab *ngSwitchCase="'heapify-viz'" artifact="heapify-viz"></app-unit3-lab>
+  <app-unit3-lab *ngSwitchCase="'heapsort-viz'" artifact="heapsort-viz"></app-unit3-lab>
+  <app-unit3-lab *ngSwitchCase="'quicksort-partition-viz'" artifact="quicksort-partition-viz"></app-unit3-lab>
+  <app-unit3-lab *ngSwitchCase="'randomized-quicksort-viz'" artifact="randomized-quicksort-viz"></app-unit3-lab>
+  <app-unit3-lab *ngSwitchCase="'comparison-sort-lower-bound-viz'" artifact="comparison-sort-lower-bound-viz"></app-unit3-lab>
+  <app-unit3-lab *ngSwitchCase="'counting-radix-sort-viz'" artifact="counting-radix-sort-viz"></app-unit3-lab>
+  <app-unit3-lab *ngSwitchCase="'median-of-medians-viz'" artifact="median-of-medians-viz"></app-unit3-lab>
+
   <!-- ────────────────────────────────── L4: Loop Invariant Builder -->
-  <section *ngSwitchCase="'merge-sort-viz'" class="artifact-card u3-artifact">
+  <section *ngSwitchCase="'legacy-merge-sort-viz'" class="artifact-card u3-artifact">
     <div class="artifact-head">
       <span class="artifact-kicker">Visualizer</span>
       <h3>Merge Sort: split, then merge</h3>
@@ -74,7 +83,7 @@
     </div>
   </section>
 
-  <section *ngSwitchCase="'heapify-viz'" class="artifact-card u3-artifact">
+  <section *ngSwitchCase="'legacy-heapify-viz'" class="artifact-card u3-artifact">
     <div class="artifact-head">
       <span class="artifact-kicker">Visualizer</span>
       <h3>BUILD-MAX-HEAP trace</h3>
@@ -122,7 +131,7 @@
     </div>
   </section>
 
-  <section *ngSwitchCase="'heapsort-viz'" class="artifact-card u3-artifact">
+  <section *ngSwitchCase="'legacy-heapsort-viz'" class="artifact-card u3-artifact">
     <div class="artifact-head">
       <span class="artifact-kicker">Visualizer</span>
       <h3>Heapsort extraction loop</h3>
@@ -171,7 +180,7 @@
     </div>
   </section>
 
-  <section *ngSwitchCase="'quicksort-partition-viz'" class="artifact-card u3-artifact">
+  <section *ngSwitchCase="'legacy-quicksort-partition-viz'" class="artifact-card u3-artifact">
     <div class="artifact-head">
       <span class="artifact-kicker">Visualizer</span>
       <h3>Quicksort partition</h3>
@@ -216,7 +225,7 @@
     </div>
   </section>
 
-  <section *ngSwitchCase="'counting-radix-sort-viz'" class="artifact-card u3-artifact">
+  <section *ngSwitchCase="'legacy-counting-radix-sort-viz'" class="artifact-card u3-artifact">
     <div class="artifact-head">
       <span class="artifact-kicker">Visualizer</span>
       <h3>Counting sort and radix sort</h3>
@@ -262,7 +271,7 @@
     </div>
   </section>
 
-  <section *ngSwitchCase="'median-of-medians-viz'" class="artifact-card u3-artifact">
+  <section *ngSwitchCase="'legacy-median-of-medians-viz'" class="artifact-card u3-artifact">
     <div class="artifact-head">
       <span class="artifact-kicker">Visualizer</span>
       <h3>Median-of-medians selection</h3>

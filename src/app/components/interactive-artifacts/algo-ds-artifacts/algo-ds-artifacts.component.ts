@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { TreeVisualizerComponent } from '../tree-visualizer/tree-visualizer.component';
 import { Unit1LabComponent } from '../unit1-lab/unit1-lab.component';
 import { Unit2LabComponent } from '../unit2-lab/unit2-lab.component';
+import { Unit3LabComponent } from '../unit3-lab/unit3-lab.component';
 
 interface U3ArrayRow {
   label: string;
@@ -24,7 +25,7 @@ interface U3ArrayStage {
 @Component({
   selector: 'app-algo-ds-artifacts',
   standalone: true,
-  imports: [CommonModule, FormsModule, TreeVisualizerComponent, Unit1LabComponent, Unit2LabComponent],
+  imports: [CommonModule, FormsModule, TreeVisualizerComponent, Unit1LabComponent, Unit2LabComponent, Unit3LabComponent],
   templateUrl: './algo-ds-artifacts.component.html',
   styleUrls: ['./algo-ds-artifacts.component.scss']
 })
