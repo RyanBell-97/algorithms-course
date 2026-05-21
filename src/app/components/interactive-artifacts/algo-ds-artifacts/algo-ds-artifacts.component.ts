@@ -7,6 +7,7 @@ import { Unit2LabComponent } from '../unit2-lab/unit2-lab.component';
 import { Unit3LabComponent } from '../unit3-lab/unit3-lab.component';
 import { Unit5LabComponent } from '../unit5-lab/unit5-lab.component';
 import { Unit6LabComponent } from '../unit6-lab/unit6-lab.component';
+import { Unit7LabComponent } from '../unit7-lab/unit7-lab.component';
 
 interface U3ArrayRow {
   label: string;
@@ -27,7 +28,7 @@ interface U3ArrayStage {
 @Component({
   selector: 'app-algo-ds-artifacts',
   standalone: true,
-  imports: [CommonModule, FormsModule, TreeVisualizerComponent, Unit1LabComponent, Unit2LabComponent, Unit3LabComponent, Unit5LabComponent, Unit6LabComponent],
+  imports: [CommonModule, FormsModule, TreeVisualizerComponent, Unit1LabComponent, Unit2LabComponent, Unit3LabComponent, Unit5LabComponent, Unit6LabComponent, Unit7LabComponent],
   templateUrl: './algo-ds-artifacts.component.html',
   styleUrls: ['./algo-ds-artifacts.component.scss']
 })
