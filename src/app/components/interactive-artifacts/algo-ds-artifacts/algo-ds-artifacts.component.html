@@ -1,47 +1,10 @@
+<ng-container *ngIf="lazyArtifact as lazy; else legacyArtifacts">
+  <ng-container *ngComponentOutlet="lazy.component; inputs: lazy.inputs"></ng-container>
+</ng-container>
+
+<ng-template #legacyArtifacts>
 <ng-container [ngSwitch]="artifact">
 
-
-  <app-unit1-lab *ngSwitchCase="'algo-classifier'" artifact="algo-classifier"></app-unit1-lab>
-
-  <app-unit1-lab *ngSwitchCase="'ram-cost-counter'" artifact="ram-cost-counter"></app-unit1-lab>
-
-  <app-unit1-lab *ngSwitchCase="'insertion-sort-viz'" artifact="insertion-sort-viz"></app-unit1-lab>
-
-  <app-unit2-lab *ngSwitchCase="'iteration-unroller-lab'" artifact="iteration-unroller-lab"></app-unit2-lab>
-
-  <app-unit2-lab *ngSwitchCase="'substitution-proof-lab'" artifact="substitution-proof-lab"></app-unit2-lab>
-
-  <app-unit2-lab *ngSwitchCase="'variable-transform-lab'" artifact="variable-transform-lab"></app-unit2-lab>
-
-  <app-unit2-lab *ngSwitchCase="'recurrence-method-review'" artifact="recurrence-method-review"></app-unit2-lab>
-
-  <app-unit3-lab *ngSwitchCase="'merge-sort-viz'" artifact="merge-sort-viz"></app-unit3-lab>
-  <app-unit3-lab *ngSwitchCase="'heapify-viz'" artifact="heapify-viz"></app-unit3-lab>
-  <app-unit3-lab *ngSwitchCase="'heapsort-viz'" artifact="heapsort-viz"></app-unit3-lab>
-  <app-unit3-lab *ngSwitchCase="'quicksort-partition-viz'" artifact="quicksort-partition-viz"></app-unit3-lab>
-  <app-unit3-lab *ngSwitchCase="'randomized-quicksort-viz'" artifact="randomized-quicksort-viz"></app-unit3-lab>
-  <app-unit3-lab *ngSwitchCase="'comparison-sort-lower-bound-viz'" artifact="comparison-sort-lower-bound-viz"></app-unit3-lab>
-  <app-unit3-lab *ngSwitchCase="'counting-radix-sort-viz'" artifact="counting-radix-sort-viz"></app-unit3-lab>
-  <app-unit3-lab *ngSwitchCase="'median-of-medians-viz'" artifact="median-of-medians-viz"></app-unit3-lab>
-
-  <app-unit5-lab *ngSwitchCase="'hash-direct-address'" artifact="hash-direct-address"></app-unit5-lab>
-  <app-unit5-lab *ngSwitchCase="'hash-chaining'" artifact="hash-chaining"></app-unit5-lab>
-  <app-unit5-lab *ngSwitchCase="'hash-function-explorer'" artifact="hash-function-explorer"></app-unit5-lab>
-  <app-unit5-lab *ngSwitchCase="'hash-universal'" artifact="hash-universal"></app-unit5-lab>
-  <app-unit5-lab *ngSwitchCase="'hash-linear-probing'" artifact="hash-linear-probing"></app-unit5-lab>
-  <app-unit5-lab *ngSwitchCase="'hash-quadratic-probing'" artifact="hash-quadratic-probing"></app-unit5-lab>
-  <app-unit5-lab *ngSwitchCase="'hash-double-hashing'" artifact="hash-double-hashing"></app-unit5-lab>
-
-  <app-unit6-lab *ngSwitchCase="'binomial-tree-explorer'" artifact="binomial-tree-explorer"></app-unit6-lab>
-  <app-unit6-lab *ngSwitchCase="'binomial-heap-anatomy'" artifact="binomial-heap-anatomy"></app-unit6-lab>
-  <app-unit6-lab *ngSwitchCase="'binomial-heap-union'" artifact="binomial-heap-union"></app-unit6-lab>
-  <app-unit6-lab *ngSwitchCase="'binomial-heap-operations'" artifact="binomial-heap-operations"></app-unit6-lab>
-  <app-unit6-lab *ngSwitchCase="'binomial-heap-review'" artifact="binomial-heap-review"></app-unit6-lab>
-
-  <app-unit7-lab *ngSwitchCase="'amortized-bank'" artifact="amortized-bank"></app-unit7-lab>
-  <app-unit7-lab *ngSwitchCase="'multipop-stack'" artifact="multipop-stack"></app-unit7-lab>
-  <app-unit7-lab *ngSwitchCase="'binary-counter-amortized'" artifact="binary-counter-amortized"></app-unit7-lab>
-  <app-unit7-lab *ngSwitchCase="'potential-method'" artifact="potential-method"></app-unit7-lab>
 
   <!-- ────────────────────────────────── L4: Loop Invariant Builder -->
   <section *ngSwitchCase="'legacy-merge-sort-viz'" class="artifact-card u3-artifact">
@@ -337,29 +300,7 @@
     </div>
   </section>
 
-  <app-tree-visualizer *ngSwitchCase="'bst-tree-visualizer'" mode="bst"></app-tree-visualizer>
-
-  <app-tree-visualizer *ngSwitchCase="'rb-tree-visualizer'" mode="rb"></app-tree-visualizer>
-
-  <app-unit1-lab *ngSwitchCase="'loop-invariant-builder'" artifact="loop-invariant-builder"></app-unit1-lab>
-
-  <app-unit1-lab *ngSwitchCase="'growth-rate-explorer'" artifact="growth-rate-explorer"></app-unit1-lab>
-
-  <app-unit1-lab *ngSwitchCase="'case-analysis-sim'" artifact="case-analysis-sim"></app-unit1-lab>
-
-  <app-unit1-lab *ngSwitchCase="'sweep-line-viz'" artifact="sweep-line-viz"></app-unit1-lab>
-
-  <app-unit1-lab *ngSwitchCase="'complexity-match'" artifact="complexity-match"></app-unit1-lab>
-
-  <app-unit1-lab *ngSwitchCase="'inversion-counter'" artifact="inversion-counter"></app-unit1-lab>
-
-  <app-unit1-lab *ngSwitchCase="'proof-error-finder'" artifact="proof-error-finder"></app-unit1-lab>
-
   <!-- ─────────────────────────────────── U2-L2: Recursion-Tree Builder ── -->
-  <app-unit2-lab *ngSwitchCase="'recursion-tree-builder'" artifact="recursion-tree-builder"></app-unit2-lab>
-
-  <app-unit2-lab *ngSwitchCase="'master-theorem-calc'" artifact="master-theorem-calc"></app-unit2-lab>
-
   <section *ngSwitchCase="'legacy-recursion-tree-builder'" class="artifact-card">
     <div class="artifact-head">
       <span class="artifact-kicker">Visualizer</span>
@@ -462,3 +403,4 @@
   </section>
 
 </ng-container>
+</ng-template>

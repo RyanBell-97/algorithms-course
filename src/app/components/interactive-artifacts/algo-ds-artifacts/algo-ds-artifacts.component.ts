@@ -1,13 +1,6 @@
-import { Component, Input, OnChanges } from '@angular/core';
+import { Component, Input, OnChanges, Type } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TreeVisualizerComponent } from '../tree-visualizer/tree-visualizer.component';
-import { Unit1LabComponent } from '../unit1-lab/unit1-lab.component';
-import { Unit2LabComponent } from '../unit2-lab/unit2-lab.component';
-import { Unit3LabComponent } from '../unit3-lab/unit3-lab.component';
-import { Unit5LabComponent } from '../unit5-lab/unit5-lab.component';
-import { Unit6LabComponent } from '../unit6-lab/unit6-lab.component';
-import { Unit7LabComponent } from '../unit7-lab/unit7-lab.component';
 
 interface U3ArrayRow {
   label: string;
@@ -25,15 +18,81 @@ interface U3ArrayStage {
   sortedStart?: number;
 }
 
+interface LazyArtifactView {
+  component: Type<unknown>;
+  inputs: Record<string, unknown>;
+}
+
 @Component({
   selector: 'app-algo-ds-artifacts',
   standalone: true,
-  imports: [CommonModule, FormsModule, TreeVisualizerComponent, Unit1LabComponent, Unit2LabComponent, Unit3LabComponent, Unit5LabComponent, Unit6LabComponent, Unit7LabComponent],
+  imports: [CommonModule, FormsModule],
   templateUrl: './algo-ds-artifacts.component.html',
   styleUrls: ['./algo-ds-artifacts.component.scss']
 })
 export class AlgoDsArtifactsComponent implements OnChanges {
   @Input() artifact = '';
+  lazyArtifact: LazyArtifactView | null = null;
+  loadingLazyArtifact = false;
+  private lazyArtifactToken = 0;
+
+  private readonly unit1Artifacts = new Set([
+    'algo-classifier',
+    'ram-cost-counter',
+    'insertion-sort-viz',
+    'loop-invariant-builder',
+    'growth-rate-explorer',
+    'case-analysis-sim',
+    'sweep-line-viz',
+    'complexity-match',
+    'inversion-counter',
+    'proof-error-finder'
+  ]);
+
+  private readonly unit2Artifacts = new Set([
+    'iteration-unroller-lab',
+    'substitution-proof-lab',
+    'variable-transform-lab',
+    'recurrence-method-review',
+    'recursion-tree-builder',
+    'master-theorem-calc'
+  ]);
+
+  private readonly unit3Artifacts = new Set([
+    'merge-sort-viz',
+    'heapify-viz',
+    'heapsort-viz',
+    'quicksort-partition-viz',
+    'randomized-quicksort-viz',
+    'comparison-sort-lower-bound-viz',
+    'counting-radix-sort-viz',
+    'median-of-medians-viz'
+  ]);
+
+  private readonly unit5Artifacts = new Set([
+    'hash-direct-address',
+    'hash-chaining',
+    'hash-function-explorer',
+    'hash-universal',
+    'hash-linear-probing',
+    'hash-quadratic-probing',
+    'hash-double-hashing'
+  ]);
+
+  private readonly unit6Artifacts = new Set([
+    'binomial-tree-explorer',
+    'binomial-heap-anatomy',
+    'binomial-heap-union',
+    'binomial-heap-operations',
+    'binomial-heap-review'
+  ]);
+
+  private readonly unit7Artifacts = new Set([
+    'amortized-bank',
+    'multipop-stack',
+    'binary-counter-amortized',
+    'potential-method'
+  ]);
 
   // ── Unit 2: Recursion-tree builder (L2) ────────────────────────────────
   // Unit 3: Merge sort / heap visualizers
@@ -439,7 +498,59 @@ export class AlgoDsArtifactsComponent implements OnChanges {
   mtReset(): void { this.mtA = 2; this.mtB = 2; this.mtFExp = 1; this.mtFLogK = 0; this.mtChecked = false; }
 
   // ── Lifecycle ────────────────────────────────────────────────────────────
-  ngOnChanges(): void { this.reset(); }
+  ngOnChanges(): void {
+    this.reset();
+    void this.loadLazyArtifact();
+  }
+
+  private async loadLazyArtifact(): Promise<void> {
+    const artifact = this.artifact;
+    const token = ++this.lazyArtifactToken;
+    this.lazyArtifact = null;
+
+    const loader = this.lazyLoaderFor(artifact);
+    if (!loader) {
+      this.loadingLazyArtifact = false;
+      return;
+    }
+
+    this.loadingLazyArtifact = true;
+    const component = await loader();
+    if (token !== this.lazyArtifactToken) return;
+    this.lazyArtifact = { component, inputs: this.inputsFor(artifact) };
+    this.loadingLazyArtifact = false;
+  }
+
+  private lazyLoaderFor(artifact: string): (() => Promise<Type<unknown>>) | null {
+    if (this.unit1Artifacts.has(artifact)) {
+      return () => import('../unit1-lab/unit1-lab.component').then((m) => m.Unit1LabComponent);
+    }
+    if (this.unit2Artifacts.has(artifact)) {
+      return () => import('../unit2-lab/unit2-lab.component').then((m) => m.Unit2LabComponent);
+    }
+    if (this.unit3Artifacts.has(artifact)) {
+      return () => import('../unit3-lab/unit3-lab.component').then((m) => m.Unit3LabComponent);
+    }
+    if (this.unit5Artifacts.has(artifact)) {
+      return () => import('../unit5-lab/unit5-lab.component').then((m) => m.Unit5LabComponent);
+    }
+    if (this.unit6Artifacts.has(artifact)) {
+      return () => import('../unit6-lab/unit6-lab.component').then((m) => m.Unit6LabComponent);
+    }
+    if (this.unit7Artifacts.has(artifact)) {
+      return () => import('../unit7-lab/unit7-lab.component').then((m) => m.Unit7LabComponent);
+    }
+    if (artifact === 'bst-tree-visualizer' || artifact === 'rb-tree-visualizer') {
+      return () => import('../tree-visualizer/tree-visualizer.component').then((m) => m.TreeVisualizerComponent);
+    }
+    return null;
+  }
+
+  private inputsFor(artifact: string): Record<string, unknown> {
+    if (artifact === 'bst-tree-visualizer') return { mode: 'bst' };
+    if (artifact === 'rb-tree-visualizer') return { mode: 'rb' };
+    return { artifact };
+  }
 
   private reset(): void {
     this.mergeStepIndex = 0; this.heapifyStepIndex = 0; this.heapSortStepIndex = 0; this.quickSortStepIndex = 0; this.countingSortStepIndex = 0; this.medianSelectStepIndex = 0;
