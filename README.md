@@ -4,6 +4,11 @@ A free, self-contained university course for learning how algorithms work, how t
 
 [Open the course website](https://ryanbell-97.github.io/algorithms-course/) · [Report a problem](https://github.com/RyanBell-97/algorithms-course/issues) · [License guide](LICENSES.md)
 
+The course began inside TutorConnect in May 2026 and became a standalone public
+application in August 2026. Its Git history includes 14 recovered course-component
+commits with their original dates. See [Development history](HISTORY.md) for the
+import scope and commit map.
+
 ## What is included
 
 - 11 units and 69 lessons
