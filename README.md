@@ -2,12 +2,7 @@
 
 A free, self-contained university course for learning how algorithms work, how to prove them correct, and how to analyze their efficiency.
 
-[Open the course website](https://ryanbell-97.github.io/algorithms-course/) · [Report a problem](https://github.com/RyanBell-97/algorithms-course/issues) · [License guide](LICENSES.md)
-
-The course began inside TutorConnect in May 2026 and became a standalone public
-application in August 2026. Its Git history includes 14 recovered course-component
-commits with their original dates. See [Development history](HISTORY.md) for the
-import scope and commit map.
+[Open the course website](https://ryanbell-97.github.io/algorithms-course/) · [Report a problem](https://github.com/RyanBell-97/algorithms-course/issues) · [Licensing and reuse](#licensing-and-reuse)
 
 ## What is included
 
@@ -17,6 +12,7 @@ import scope and commit map.
 - worked examples, graduated exercises, full solutions, and multiple-choice knowledge checks
 - local progress tracking without an account, analytics, or a backend
 - responsive, keyboard-friendly presentation with KaTeX math rendering
+- guided insertion-sort predictions, stable item identities, and precise operation counts
 
 The repository contains only the course application. It does not include the tutoring platform, authentication code, user data, operational material, or third-party textbook and lecture-note PDFs from the original workspace.
 
@@ -53,16 +49,16 @@ Before submitting a change, run:
 npm run verify
 ```
 
-This checks the course inventory, rich lesson content, artifact count, public-content policy, and production build.
+This checks the course inventory, rich lesson content, artifact count, public-content policy, insertion-sort logic and practice behavior, and production build.
 
-## Reusing the course and artifacts
+## Licensing and reuse
 
 Yes—you can use the interactive artifacts outside this site or adapt them for another learning application.
 
 - Educational content in `src/app/course-data.ts`, including original prose, exercises, diagrams, and course-specific tables, is licensed under [CC BY 4.0](LICENSE-CONTENT.md).
 - Software in `src/`, including all interactive artifact components, is licensed under the [MIT License](LICENSE).
 
-CC BY 4.0 requires attribution when you share or adapt the educational material. MIT permits broad reuse of the software as long as its copyright and permission notice are preserved. See [LICENSES.md](LICENSES.md) for the practical boundary between the two.
+When reusing educational material, credit RyanBell-97 and contributors, link to the course and CC BY 4.0 license, and indicate changes. Preserve the MIT notice when reusing software. An artifact containing both code and original teaching content uses both licenses. Dependency licenses remain their own.
 
 The artifact components are Angular standalone components. The dispatcher is located at:
 
@@ -82,15 +78,18 @@ src/app/components/math-text/          Inline math-aware text rendering
 src/app/components/interactive-artifacts/
                                        The 42 interactive learning tools
 scripts/check-course.mjs               Content and inventory checks
+scripts/check-insertion-sort.mjs       Focused trace, playback, and practice checks
 .github/workflows/                     Verification and GitHub Pages deployment
 ```
 
 ## Academic references and source policy
 
-The course uses standard algorithms terminology and was informed by established university-level references, including *Introduction to Algorithms* by Cormen, Leiserson, Rivest, and Stein, and an Algorithmen und Datenstrukturen lecture script used for topic sequencing. See [ATTRIBUTION.md](ATTRIBUTION.md).
+The course's original prose, exercise selection, solutions, diagrams, and interactive learning implementations are maintained by RyanBell-97 and contributors.
+
+Standard terminology and topic coverage were informed by *Introduction to Algorithms* by Thomas H. Cormen, Charles E. Leiserson, Ronald L. Rivest, and Clifford Stein, and *Algodat SS 2019 Skript*, a German-language lecture script used as a topic-order reference.
 
 No source book, scan, or lecture-note PDF is distributed here. Reference names are descriptive and do not imply affiliation or endorsement.
 
 ## Contributing
 
-Corrections, clearer explanations, accessibility improvements, new exercises, and additional interactive tools are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+Corrections, clearer explanations, accessibility improvements, new exercises, and additional interactive tools are welcome. Use original prose and diagrams, include explanations for exercises, and run `npm run verify` before opening a pull request. Check changes to an activity on desktop, at a narrow width, and with the keyboard.
