@@ -1,0 +1,62 @@
+<section class="bfs-lab" aria-labelledby="bfs-title">
+  <header><span class="kicker">Graph explorer</span><h3 id="bfs-title">BFS: follow the frontier</h3><p>Discover by distance, finish one vertex at a time. The graph, queue, parent tree and code all show the same execution step.</p></header>
+  <div class="selectors">
+    <label>Graph preset<select [ngModel]="preset.id" (ngModelChange)="changePreset($event)"><option *ngFor="let item of presets" [value]="item.id">{{ item.label }}</option></select></label>
+    <label>Source<select [ngModel]="player.trace.source" (ngModelChange)="changeSource($event)"><option *ngFor="let id of player.trace.graph.vertices" [value]="id">{{ id }}</option></select></label>
+    <label>Path target<select [ngModel]="target" (ngModelChange)="changeTarget($event)"><option *ngFor="let id of player.trace.graph.vertices" [value]="id">{{ id }}</option></select></label>
+  </div>
+  <p class="hint">{{ player.trace.graph.directed ? 'Directed: follow arrowheads.' : 'Undirected: each edge appears in both endpoint lists.' }} Read neighbors in the exact order shown below. Another order can change tied parents while preserving shortest distances.</p>
+  <div class="controls" role="group" aria-label="BFS playback">
+    <button type="button" (click)="player.previous()" [disabled]="player.cursor===0">‹ Previous</button>
+    <button type="button" class="primary" [attr.aria-label]="player.playing?'Pause BFS':'Play BFS'" (click)="player.playing?player.pause():player.play()" [disabled]="player.blocked||player.done">{{ player.playing?'❚❚ Pause':'▶ Play' }}</button>
+    <button type="button" (click)="player.next()" [disabled]="player.blocked||player.done">Next ›</button><button type="button" (click)="restart()">Restart</button>
+    <label class="speed">Speed<select [ngModel]="player.speed" (ngModelChange)="player.setSpeed(+$event)"><option *ngFor="let speed of speeds" [ngValue]="speed">{{speed}}×</option></select></label>
+  </div>
+  <p class="hint step-number">Step {{player.cursor+1}} / {{player.trace.steps.length}} · {{ lineLabel }} · speed changes viewing time, never counts</p>
+  <section class="practice" aria-labelledby="bfs-predict-title">
+    <h4 id="bfs-predict-title">Pause and predict</h4><label class="toggle"><input type="checkbox" [ngModel]="player.guided" (ngModelChange)="guided($event)" /> Guided predictions</label>
+    <p class="hint">Up to four checkpoints: queue order, first discovery distance and a skipped discovery. Previous or mode changes clear current/future answers; Restart, source or preset changes clear all answers.</p>
+    <ng-container *ngIf="player.guided">
+      <div *ngIf="player.checkpoint as question; else betweenQuestions" class="question">
+        <p class="prompt">{{question.prompt}}</p>
+        <form *ngIf="player.blocked" (ngSubmit)="check()" class="answer-form">
+          <label for="bfs-answer">Your prediction</label>
+          <input *ngIf="question.kind==='distance'" id="bfs-answer" name="answer" [(ngModel)]="answer" inputmode="numeric" required autocomplete="off" />
+          <select *ngIf="question.kind!=='distance'" id="bfs-answer" name="answer" [(ngModel)]="answer" required><option value="" disabled>Choose…</option><ng-container *ngIf="question.kind==='dequeue'"><option *ngFor="let id of player.trace.graph.vertices" [value]="id">{{id}}</option></ng-container><ng-container *ngIf="question.kind==='decision'"><option value="discover">Discover / enqueue</option><option value="skip">Skip discovery</option></ng-container></select>
+          <button type="submit" class="primary">Check prediction</button><button type="button" (click)="resolve('revealed')">Reveal answer</button><button type="button" (click)="resolve('skipped')">Skip prediction</button>
+        </form>
+        <p class="feedback" #predictionFeedback role="status" tabindex="-1">{{result?.feedback || 'Paused before the result. Predict, reveal or skip to continue.'}}</p><p *ngIf="!player.blocked" class="hint">Use Next or Play to continue.</p>
+      </div><ng-template #betweenQuestions><p class="hint">Continue inspecting. Playback pauses before the next prediction.</p></ng-template>
+    </ng-container>
+    <p class="hint practice-summary">This run: {{summary.firstTry}} correct first try · {{summary.retried}} solved after retry · {{summary.revealed}} revealed · {{summary.skipped}} skipped. Reveals/skips are not independent correct answers.</p>
+  </section>
+  <p class="explanation" aria-live="polite" aria-atomic="true">{{step.explanation}}</p>
+  <div class="work-grid">
+    <div class="state-column">
+      <div class="panel graph-panel">
+        <h4>Graph &amp; current parent path</h4>
+        <svg viewBox="0 0 440 340" role="img" aria-label="BFS graph. Arrowheads indicate direction; vertex states and exact neighbor order are also listed in the table and adjacency lists.">
+          <defs><marker id="bfs-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" /></marker></defs>
+          <line *ngFor="let edge of edges" [attr.x1]="edge.x1" [attr.y1]="edge.y1" [attr.x2]="edge.x2" [attr.y2]="edge.y2" [attr.marker-end]="player.trace.graph.directed?'url(#bfs-arrow)':null" [class.active-edge]="isActiveEdge(edge.from,edge.to)" [class.path-edge]="isPathEdge(edge.from,edge.to)" />
+          <g *ngFor="let vertex of step.vertices" [attr.transform]="'translate('+preset.positions[vertex.id].x+','+preset.positions[vertex.id].y+')'" [attr.data-node]="vertex.id" [class.white]="vertex.status==='WHITE'" [class.gray]="vertex.status==='GRAY'" [class.black]="vertex.status==='BLACK'" [class.active-node]="step.active===vertex.id">
+            <title>{{vertex.id}}: {{vertex.status}}, d={{vertex.distance===Infinity?'infinity':vertex.distance}}, parent {{vertex.parent||'NIL'}}</title>
+            <circle r="24" /><circle *ngIf="vertex.status==='BLACK'" r="19" class="finished-ring"/><text text-anchor="middle" dominant-baseline="central">{{vertex.id}}</text><circle *ngIf="step.active===vertex.id" r="30" class="active-ring" />
+          </g>
+        </svg>
+        <p class="hint">Dashed outline: WHITE · single ring: GRAY · double ring: BLACK · outer ring: active vertex. Highlighted edge is named below; dashed blue edges form the selected path.</p>
+        <p class="active-description">Active vertex: <strong data-state="active">{{step.active||'none'}}</strong> · Current entry: <strong data-state="edge">{{step.edge?step.edge.from+' → '+step.edge.to:'none'}}</strong></p>
+        <p class="path-description">{{path.message}}</p>
+      </div>
+      <div class="panel queue-panel"><h4>FIFO queue · front on the left</h4><ol class="queue" aria-label="BFS queue, front first"><li *ngFor="let id of step.queue;let i=index">{{i===0?'Front: ':''}}{{id}}</li></ol><p *ngIf="!step.queue.length" class="hint queue-empty">Empty queue</p><p class="hint dequeue-order">Dequeued so far: {{step.dequeued.join(', ')||'none'}}</p></div>
+      <div class="panel"><h4>Vertex state</h4><div class="table-region" tabindex="0" role="region" aria-label="BFS vertex state table"><table><thead><tr><th scope="col">Vertex</th><th scope="col">Status</th><th scope="col">d</th><th scope="col">Parent π</th></tr></thead><tbody><tr *ngFor="let vertex of step.vertices" [attr.data-vertex]="vertex.id" [class.current]="step.active===vertex.id"><th scope="row">{{vertex.id}}</th><td>{{vertex.status}}</td><td>{{vertex.distance===Infinity?'∞':vertex.distance}}</td><td>{{vertex.parent||'NIL'}}</td></tr></tbody></table></div><p class="hint">WHITE: undiscovered · GRAY: discovered, unfinished (including the active vertex) · BLACK: outgoing entries fully scanned.</p></div>
+    </div>
+    <div class="detail-column">
+      <details class="panel" open><summary>Pseudocode · {{lineLabel}}</summary><div class="code" role="list" aria-label="BFS pseudocode"><div *ngFor="let line of code;let i=index" role="listitem" [attr.data-line]="i" [class.highlight]="step.lines.includes(i)" [attr.aria-current]="step.lines.includes(i)?'step':null"><span>{{i||''}}</span><code>{{line}}</code></div></div><p class="hint">Initialization (1–8) and discovery (14–17) group related assignments. All highlighted rows belong to that teaching step.</p></details>
+      <div class="panel"><h4>Work so far</h4><dl class="counts"><div><dt>Enqueues</dt><dd data-cost="enqueues">{{step.costs.enqueues}}</dd></div><div><dt>Dequeues</dt><dd data-cost="dequeues">{{step.costs.dequeues}}</dd></div><div><dt>Entries scanned</dt><dd data-cost="scans">{{step.costs.scans}}</dd></div></dl><p class="hint">Counts start at zero before execution. Scans count outgoing adjacency entries; undirected edges normally contribute two entries.</p></div>
+      <details class="panel" open><summary>Exact neighbor order</summary><ul class="adjacency"><li *ngFor="let id of player.trace.graph.vertices"><strong>{{id}}:</strong> {{player.trace.graph.adjacency[id].join(', ')||'(none)'}}</li></ul><p class="hint">Lists are scanned left to right. Duplicate entries are rejected; one self-loop is allowed. Undirected lists must be reciprocal.</p></details>
+    </div>
+  </div>
+  <p class="hint complexity">Adjacency-list BFS takes O(V + E) worst-case time and O(V) auxiliary space. It initializes all vertices, but this source traversal scans only reachable vertices’ outgoing entries. Snapshot storage and drawing cost belong to this lab, not BFS’s space bound.</p>
+  <p class="hint viewed">{{player.viewedEnd?'Trace end visited this run.':'Trace end not yet visited this run.'}} Viewing, practice results and the lesson-completion button remain separate.</p>
+  <section class="panel transfer" aria-labelledby="bfs-transfer-title"><h4 id="bfs-transfer-title">Transfer · a different graph and source</h4><p class="prompt">{{transfer.prompt}}</p><form class="answer-form" (ngSubmit)="checkTransfer()"><label for="bfs-transfer">Distance to y</label><select id="bfs-transfer" name="transferAnswer" [(ngModel)]="transferAnswer" required [disabled]="resolved(transferResult)"><option value="" disabled>Choose…</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="∞">∞ (unreachable)</option></select><button type="submit" class="primary" [disabled]="resolved(transferResult)">Check transfer answer</button><button type="button" (click)="revealTransfer()" [disabled]="resolved(transferResult)">Reveal explanation</button></form><p class="feedback" role="status">{{transferResult?.feedback}}</p></section>
+</section>

@@ -522,6 +522,9 @@ export class AlgoDsArtifactsComponent implements OnChanges {
   }
 
   private lazyLoaderFor(artifact: string): (() => Promise<Type<unknown>>) | null {
+    if (artifact === 'bfs-viz') {
+      return () => import('../bfs/bfs.component').then((m) => m.BfsComponent);
+    }
     if (this.unit1Artifacts.has(artifact)) {
       return () => import('../unit1-lab/unit1-lab.component').then((m) => m.Unit1LabComponent);
     }
@@ -547,6 +550,7 @@ export class AlgoDsArtifactsComponent implements OnChanges {
   }
 
   private inputsFor(artifact: string): Record<string, unknown> {
+    if (artifact === 'bfs-viz') return {};
     if (artifact === 'bst-tree-visualizer') return { mode: 'bst' };
     if (artifact === 'rb-tree-visualizer') return { mode: 'rb' };
     return { artifact };

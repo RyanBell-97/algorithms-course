@@ -15938,7 +15938,7 @@ const u10 = {
           columns: ['Color', 'Meaning'],
           rows: [
             ['WHITE', 'Undiscovered.'],
-            ['GRAY', 'Discovered and currently in the queue; some outgoing edges may remain unscanned.'],
+            ['GRAY', 'Discovered but not finished. This includes vertices waiting in the queue and the active dequeued vertex; some outgoing entries may remain unscanned.'],
             ['BLACK', 'Finished; all outgoing adjacency-list entries have been scanned.']
           ]
         },
@@ -15962,6 +15962,7 @@ const u10 = {
             ['7', 'f', 'f', 'none', 'finished']
           ]
         },
+        { type: 'interactive', artifact: 'bfs-viz' },
         {
           type: 'heading',
           text: 'Correctness',
@@ -15990,9 +15991,9 @@ const u10 = {
           columns: ['Component', 'Cost'],
           rows: [
             ['Initialization', 'Theta(n)'],
-            ['Queue operations', 'Theta(n), because each vertex is enqueued at most once'],
-            ['Adjacency scans', 'Theta(m) for directed graphs, Theta(2m) for undirected graphs'],
-            ['Total time', 'Theta(n + m)'],
+            ['Queue operations', 'Theta(r), where r is the number of vertices reachable from the source; each is enqueued and dequeued once'],
+            ['Adjacency scans', 'Theta(m_R), where m_R counts entries in reachable vertices’ lists; a non-loop undirected edge contributes two entries when its component is reached'],
+            ['Total time', 'Theta(n + m_R) for this source traversal; O(n + m) worst-case time'],
             ['Extra space', 'Theta(n) for colors, distances, parents, and queue']
           ]
         },
@@ -16034,7 +16035,7 @@ const u10 = {
               id: 'u10l2-M2',
               source: 'Representation',
               question: 'How would the BFS time change on an adjacency matrix?',
-              solution: 'For each dequeued vertex, BFS must scan a full row of n possible neighbors. Over n vertices this gives Theta(n^2) time, regardless of the number of actual edges.'
+              solution: 'For each reachable vertex, BFS scans a full row of n possible neighbors. Including initialization, the source traversal takes Theta(n + n*r), where r is the number of reachable vertices; its worst case is Theta(n^2).'
             }
           ]
         }
@@ -16046,7 +16047,7 @@ const u10 = {
         intuition: 'expand a frontier outward, one ring at a time.',
         formal: 'BFS(G, s): colour all white; queue Q; enqueue s as grey; while Q non-empty: dequeue u, for each neighbour v: if white, set distance and parent, enqueue.',
         algorithm: 'see formal.',
-        worked: 'BFS from s in a 6-node graph; record distances.',
+        worked: 'BFS from s in the seven-vertex worked graph; record distances.',
         correctness: 'the queue invariant ensures distance order.',
         complexity: 'O(n + m).',
         trace: 'animate BFS layer by layer.',

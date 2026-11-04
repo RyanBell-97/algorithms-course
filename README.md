@@ -7,7 +7,7 @@ A free, self-contained university course for learning how algorithms work, how t
 ## What is included
 
 - 11 units and 69 lessons
-- 42 interactive visualizers and learning labs
+- 43 interactive visualizers and learning labs
 - 1,700+ structured learning blocks with diagrams, formulas, proofs, tables, and code
 - worked examples, graduated exercises, full solutions, and multiple-choice knowledge checks
 - local progress tracking without an account, analytics, or a backend
@@ -49,7 +49,7 @@ Before submitting a change, run:
 npm run verify
 ```
 
-This checks the course inventory, rich lesson content, artifact count, public-content policy, insertion-sort logic and practice behavior, and production build.
+This checks the course inventory, rich lesson content, artifact count, public-content policy, insertion-sort and BFS logic/practice behavior, and production build. Run `npm run test:bfs` for focused BFS checks.
 
 ## Licensing and reuse
 
@@ -76,9 +76,10 @@ src/app/course-page/                   Standalone learner interface
 src/app/components/formula-renderer/   KaTeX display rendering
 src/app/components/math-text/          Inline math-aware text rendering
 src/app/components/interactive-artifacts/
-                                       The 42 interactive learning tools
+                                       The 43 interactive learning tools
 scripts/check-course.mjs               Content and inventory checks
 scripts/check-insertion-sort.mjs       Focused trace, playback, and practice checks
+scripts/check-bfs.mjs                  Focused graph, traversal, and practice checks
 .github/workflows/                     Verification and GitHub Pages deployment
 ```
 

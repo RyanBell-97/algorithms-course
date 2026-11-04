@@ -12,7 +12,8 @@
     "check:content": "node scripts/check-course.mjs",
     "test": "npm run check:content",
     "test:insertion": "node scripts/check-insertion-sort.mjs",
-    "verify": "npm run check:content && npm run test:insertion && npm run build"
+    "test:bfs": "node scripts/check-bfs.mjs",
+    "verify": "npm run check:content && npm run test:insertion && npm run test:bfs && npm run build"
   },
   "private": true,
   "dependencies": {

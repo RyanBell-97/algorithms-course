@@ -25,7 +25,7 @@ const artifactIds = new Set(
   blocks.filter((block) => block.type === 'interactive').map((block) => block.artifact)
 );
 
-const expected = { units: 11, lessons: 69, artifacts: 42 };
+const expected = { units: 11, lessons: 69, artifacts: 43 };
 const actual = {
   units: course.units.length,
   lessons: lessons.length,

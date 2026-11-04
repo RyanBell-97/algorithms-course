@@ -29,6 +29,7 @@ jobs:
       - run: npm ci
       - run: npm run check:content
       - run: npm run test:insertion
+      - run: npm run test:bfs
       - run: npm run build:github
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
