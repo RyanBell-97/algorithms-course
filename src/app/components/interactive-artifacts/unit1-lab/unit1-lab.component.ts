@@ -1,6 +1,7 @@
-import { Component, Input, OnChanges, OnDestroy } from '@angular/core';
+import { Component, Input, OnChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { InsertionSortComponent } from '../insertion-sort/insertion-sort.component';
 
 /* ===========================================================================
  * Unit 1 — Introduction & Algorithm Analysis: interactive analysis laboratory.
@@ -48,21 +49,6 @@ interface RamProgram {
   symbolic: string;
   asymptotic: string;
   guardNote: string;
-}
-
-/* ── L3: Insertion Sort ─────────────────────────────────────────────────── */
-interface SortFrame {
-  arr: number[];
-  line: number;
-  roles: string[];
-  j: number;
-  i: number;
-  key: number | null;
-  comparisons: number;
-  shifts: number;
-  writes: number;
-  inversions: number;
-  note: string;
 }
 
 /* ── L4: Loop Invariant Builder ─────────────────────────────────────────── */
@@ -125,21 +111,19 @@ interface PefScenario {
 @Component({
   selector: 'app-unit1-lab',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, InsertionSortComponent],
   templateUrl: './unit1-lab.component.html',
   styleUrls: ['./unit1-lab.component.scss']
 })
-export class Unit1LabComponent implements OnChanges, OnDestroy {
+export class Unit1LabComponent implements OnChanges {
   @Input() artifact = '';
 
   ngOnChanges(): void { this.resetAll(); }
-  ngOnDestroy(): void { this.sortStopPlay(); }
 
   private resetAll(): void {
     this.classAnswers = {};
     this.classRepair = {};
     this.ramSelect('sum-array');
-    this.sortPreset('random');
     this.liSelect('linear');
     this.growthSelected = new Set(['n', 'nlogn', 'n2', '2n']);
     this.growthProofC = 6;
@@ -449,179 +433,6 @@ export class Unit1LabComponent implements OnChanges, OnDestroy {
   ramRun(): void { this.ramStep = this.ramFrames.length - 1; }
   ramRestart(): void { this.ramStep = 0; }
   ramN(): number { return this.ramProgram.array.length; }
-
-  /* =====================================================================
-   * L3 — INSERTION SORT VISUALIZER
-   * =================================================================== */
-  readonly sortPseudocode = [
-    'INSERTION-SORT(A)',
-    'for j = 2 to A.length',
-    '    key = A[j]',
-    '    // insert A[j] into the sorted A[1..j-1]',
-    '    i = j - 1',
-    '    while i > 0 and A[i] > key',
-    '        A[i + 1] = A[i]',
-    '        i = i - 1',
-    '    A[i + 1] = key'
-  ];
-
-  readonly sortPresets: { id: string; label: string; values: number[] }[] = [
-    { id: 'sorted', label: 'Sorted', values: [1, 2, 3, 4, 5, 6, 7] },
-    { id: 'reverse', label: 'Reverse', values: [7, 6, 5, 4, 3, 2, 1] },
-    { id: 'random', label: 'Random', values: [5, 2, 4, 6, 1, 3] },
-    { id: 'nearly', label: 'Nearly sorted', values: [1, 2, 4, 3, 5, 7, 6] },
-    { id: 'dups', label: 'Duplicates', values: [4, 2, 4, 2, 3, 4, 1] }
-  ];
-
-  sortPresetId = 'random';
-  sortInput = '5 2 4 6 1 3';
-  sortFrames: SortFrame[] = [];
-  sortStep = 0;
-  sortPlaying = false;
-  sortSpeed = 1;
-  private sortTimer: ReturnType<typeof setInterval> | null = null;
-
-  sortPreset(id: string): void {
-    const preset = this.sortPresets.find(p => p.id === id);
-    if (!preset) return;
-    this.sortPresetId = id;
-    this.sortInput = preset.values.join(' ');
-    this.sortBuild(preset.values);
-  }
-
-  sortApplyInput(): void {
-    const nums = this.sortInput.split(/[\s,]+/).map(Number).filter(x => !isNaN(x)).slice(0, 9);
-    if (nums.length < 2) return;
-    this.sortPresetId = 'custom';
-    this.sortBuild(nums);
-  }
-
-  private sortBuild(values: number[]): void {
-    this.sortStopPlay();
-    this.sortFrames = this.buildSortTrace(values);
-    this.sortStep = 0;
-  }
-
-  private countInversions(a: number[]): number {
-    let c = 0;
-    for (let x = 0; x < a.length; x++)
-      for (let y = x + 1; y < a.length; y++)
-        if (a[x] > a[y]) c++;
-    return c;
-  }
-
-  private buildSortTrace(values: number[]): SortFrame[] {
-    const arr = [...values];
-    const n = arr.length;
-    const frames: SortFrame[] = [];
-    let comparisons = 0, shifts = 0, writes = 0;
-
-    const snapshot = (line: number, j: number, i: number, key: number | null,
-                      roleSpec: { i?: number; key?: number; gap?: number; sortedTo?: number },
-                      note: string) => {
-      const roles = new Array(n).fill('');
-      const sortedTo = roleSpec.sortedTo ?? -1;
-      for (let k = 0; k <= sortedTo && k < n; k++) roles[k] = 'sorted';
-      if (roleSpec.gap !== undefined && roleSpec.gap >= 0 && roleSpec.gap < n) roles[roleSpec.gap] = 'gap';
-      if (roleSpec.i !== undefined && roleSpec.i >= 0 && roleSpec.i < n) roles[roleSpec.i] = 'compare';
-      if (roleSpec.key !== undefined && roleSpec.key >= 0 && roleSpec.key < n) roles[roleSpec.key] = 'key';
-      frames.push({
-        arr: [...arr], line, roles, j, i, key,
-        comparisons, shifts, writes,
-        inversions: this.countInversions(arr), note
-      });
-    };
-
-    snapshot(0, 1, 0, null, { sortedTo: 0 },
-      'Start. By convention A[1] alone is a trivially sorted prefix of length 1.');
-
-    for (let j = 2; j <= n; j++) {
-      const j0 = j - 1;
-      snapshot(1, j, 0, null, { sortedTo: j0 - 1, key: j0 },
-        `Line 1: outer loop, j = ${j}. The sorted prefix is A[1..${j - 1}]; A[${j}] is the next element to insert.`);
-      const key = arr[j0];
-      snapshot(2, j, 0, key, { sortedTo: j0 - 1, key: j0 },
-        `Line 2: key = A[${j}] = ${key}. This value is lifted out, leaving a gap.`);
-      let i = j0 - 1;
-      snapshot(4, j, i, key, { sortedTo: j0 - 1, gap: j0, i },
-        `Line 4: i = j - 1 = ${j}. The pointer i starts at the right end of the sorted prefix.`);
-
-      while (i >= 0 && arr[i] > key) {
-        comparisons++;
-        snapshot(5, j, i, key, { sortedTo: j0 - 1, gap: i + 1, i },
-          `Line 5: i = ${i + 1} > 0 and A[${i + 1}] = ${arr[i]} > key = ${key}? Both true — shift.`);
-        arr[i + 1] = arr[i];
-        shifts++; writes++;
-        snapshot(6, j, i, key, { sortedTo: j0 - 1, gap: i, i },
-          `Line 6: A[${i + 2}] = A[${i + 1}] = ${arr[i]}. The larger value slides one place right; the gap moves left.`);
-        i--;
-        snapshot(7, j, i, key, { sortedTo: j0 - 1, gap: i + 1, i: i >= 0 ? i : -1 },
-          `Line 7: i = i - 1 = ${i + 1}. Step the pointer left and re-test the while guard.`);
-      }
-      if (i >= 0) {
-        comparisons++;
-        snapshot(5, j, i, key, { sortedTo: j0 - 1, gap: i + 1, i },
-          `Line 5: A[${i + 1}] = ${arr[i]} > key = ${key}? False — stop shifting. The gap at index ${i + 2} is key's home.`);
-      } else {
-        snapshot(5, j, -1, key, { sortedTo: j0 - 1, gap: 0 },
-          `Line 5: i = 0, the guard i > 0 is false — stop. key = ${key} is the new smallest, it belongs at index 1.`);
-      }
-      arr[i + 1] = key;
-      writes++;
-      snapshot(8, j, i, key, { sortedTo: j0 },
-        `Line 8: A[${i + 2}] = key = ${key}. The sorted prefix is now A[1..${j}].`);
-    }
-
-    const finalRoles = new Array(n).fill('sorted');
-    frames.push({
-      arr: [...arr], line: 9, roles: finalRoles, j: n + 1, i: 0, key: null,
-      comparisons, shifts, writes, inversions: 0,
-      note: `Done. j reached A.length + 1, so the for-loop exits. The whole array A[1..${n}] is sorted.`
-    });
-    return frames;
-  }
-
-  get sortFrame(): SortFrame { return this.sortFrames[this.sortStep]; }
-  get sortDone(): boolean { return this.sortStep >= this.sortFrames.length - 1; }
-  get sortN(): number { return this.sortFrames.length ? this.sortFrames[0].arr.length : 0; }
-  get sortLineActive(): number { return this.sortFrame ? this.sortFrame.line : -1; }
-
-  sortNext(): void { if (!this.sortDone) this.sortStep++; else this.sortStopPlay(); }
-  sortPrev(): void { this.sortStopPlay(); if (this.sortStep > 0) this.sortStep--; }
-  sortRestart(): void { this.sortStopPlay(); this.sortStep = 0; }
-
-  sortTogglePlay(): void {
-    if (this.sortPlaying) { this.sortStopPlay(); return; }
-    if (this.sortDone) this.sortStep = 0;
-    this.sortPlaying = true;
-    this.sortTimer = setInterval(() => {
-      if (this.sortDone) { this.sortStopPlay(); return; }
-      this.sortStep++;
-    }, 900 / this.sortSpeed);
-  }
-
-  sortStopPlay(): void {
-    this.sortPlaying = false;
-    if (this.sortTimer) { clearInterval(this.sortTimer); this.sortTimer = null; }
-  }
-
-  sortSetSpeed(s: number): void {
-    this.sortSpeed = s;
-    if (this.sortPlaying) { this.sortStopPlay(); this.sortTogglePlay(); }
-  }
-
-  get sortInversionStart(): number {
-    return this.sortFrames.length ? this.countInversions(this.sortFrames[0].arr) : 0;
-  }
-
-  get sortBehaviour(): { tag: string; text: string } {
-    const inv = this.sortInversionStart;
-    const n = this.sortN;
-    const max = (n * (n - 1)) / 2;
-    if (inv === 0) return { tag: 'Θ(n) — best case', text: 'Already sorted: the while-guard fails immediately every time, so no shifts occur. Only n-1 comparisons.' };
-    if (inv === max) return { tag: 'Θ(n²) — worst case', text: 'Reverse sorted: every element shifts past the entire prefix. Shifts = n(n-1)/2, the maximum possible.' };
-    return { tag: 'Θ(n + I) — input sensitive', text: `This input has I = ${inv} inversions. Insertion sort does exactly ${inv} shifts — its running time grows as Θ(n + I).` };
-  }
 
   /* =====================================================================
    * L4 — LOOP INVARIANT PROOF BUILDER

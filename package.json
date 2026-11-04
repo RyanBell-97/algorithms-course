@@ -11,7 +11,8 @@
     "watch": "ng build --watch --configuration development",
     "check:content": "node scripts/check-course.mjs",
     "test": "npm run check:content",
-    "verify": "npm run check:content && npm run build"
+    "test:insertion": "node scripts/check-insertion-sort.mjs",
+    "verify": "npm run check:content && npm run test:insertion && npm run build"
   },
   "private": true,
   "dependencies": {

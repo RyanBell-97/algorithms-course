@@ -1,0 +1,88 @@
+<section class="u1-card" aria-labelledby="insertion-sort-title">
+  <header class="u1-head">
+    <span class="u1-kicker">Algorithm Visualizer</span>
+    <h3 id="insertion-sort-title">Insertion Sort Visualizer</h3>
+    <p>Connect each operation to its code, saved key, logical gap and cost. Turn on predictions to test the rule before the result appears.</p>
+  </header>
+  <div class="is-presets" role="group" aria-label="Insertion sort presets">
+    <span class="u1-label">Preset:</span>
+    <button type="button" *ngFor="let pr of presets" class="is-preset" [class.active]="presetId === pr.id" [attr.aria-pressed]="presetId === pr.id" (click)="preset(pr.id)">{{ pr.label }}</button>
+  </div>
+  <form class="is-custom" (ngSubmit)="applyInput()">
+    <label for="sort-input">Custom array</label>
+    <input id="sort-input" name="sortInput" class="u1-input" [(ngModel)]="input" aria-describedby="sort-input-help sort-input-error" [attr.aria-invalid]="inputError ? 'true' : null" autocomplete="off" />
+    <button class="u1-btn" type="submit">Load</button>
+  </form>
+  <p id="sort-input-help" class="u1-hint">1–9 finite numbers, from −999 to 999, separated by spaces or commas. Every comma needs a number on both sides.</p>
+  <p id="sort-input-error" role="alert" class="is-error">{{ inputError }}</p>
+  <div class="u1-split">
+    <div class="u1-main">
+      <p class="u1-hint is-step">Step {{ player.cursor + 1 }} / {{ player.trace.steps.length }} · all positions are one-based</p>
+      <div class="is-array" role="list" aria-label="Insertion sort logical array">
+        <div *ngFor="let item of step.array; let idx = index" class="is-cell" role="listitem" [attr.aria-label]="cellLabel(item, idx + 1)"
+             [class.sorted]="idx + 1 <= prefixEnd" [class.gap]="step.gap === idx + 1" [class.compare]="step.i === idx + 1">
+          <span class="is-identity">{{ step.gap === idx + 1 ? 'gap' : '#' + item.id }}</span>
+          <span class="is-val">{{ step.gap === idx + 1 ? '□' : item.value }}</span>
+          <span class="is-idx">{{ idx + 1 }}{{ step.i === idx + 1 ? ' ← i' : '' }}{{ step.j === idx + 1 ? ' · j' : '' }}</span>
+        </div>
+      </div>
+      <div class="is-keybar" aria-label="Insertion sort variables">
+        <span class="is-jchip">j = <strong data-var="j">{{ step.j ?? '—' }}</strong></span>
+        <span class="is-ichip">i = <strong data-var="i">{{ step.i ?? '—' }}</strong>{{ step.i === 0 ? ' (bound; no A[0])' : '' }}</span>
+        <span class="is-keychip">key = <strong data-var="key">{{ step.key ? step.key.value + ' (#' + step.key.id + ')' : '—' }}</strong></span>
+        <span class="is-gapchip">gap = <strong data-var="gap">{{ step.gap ?? '—' }}</strong></span>
+      </div>
+      <p class="u1-hint">{{ step.gap !== null ? 'Saved key is outside the array; ignore the gap’s stored value.' : step.operation === 'place' ? 'Key is back in the array; the gap is closed.' : 'Each # is an item’s original position, so equal values have distinct identities.' }}</p>
+      <div class="is-legend"><span class="lg sorted">▰ sorted prefix</span><span class="lg gap">□ open gap</span><span class="lg compare">← i: scan position</span></div>
+      <p class="is-note" aria-live="polite" aria-atomic="true">{{ step.explanation }}</p>
+      <p class="u1-hint is-invariant">{{ step.gap !== null ? 'During insertion, array items excluding the gap plus the saved key preserve the original items. The sorted-prefix invariant is restored at placement.' : player.done ? 'At termination the whole array is a sorted permutation of the input. Equal identities keep their original order.' : step.operation === 'place' ? 'Pass boundary: A[1..j] is now a sorted permutation of the original first j items.' : 'Outer invariant: before pass j, A[1..j−1] is a sorted permutation of the original first j−1 items.' }}</p>
+      <details class="is-raw"><summary>Inspect raw array storage</summary><p class="u1-hint">Raw storage may contain a duplicate while the key is saved outside. It is not the full logical sequence; counting its inversions would be misleading.</p><code>[{{ rawStorage }}]</code></details>
+      <div class="u1-controls" role="group" aria-label="Insertion sort playback">
+        <button type="button" class="u1-btn" (click)="player.previous()" [disabled]="player.cursor === 0">‹ Prev</button>
+        <button type="button" class="u1-btn primary" (click)="player.playing ? player.pause() : player.play()" [disabled]="player.blocked || player.done" [attr.aria-label]="player.playing ? 'Pause insertion sort' : 'Play insertion sort'">{{ player.playing ? '❚❚ Pause' : '▶ Play' }}</button>
+        <button type="button" class="u1-btn" (click)="player.next()" [disabled]="player.done || player.blocked">Next ›</button>
+        <button type="button" class="u1-btn ghost" (click)="restart()">Restart</button>
+        <span class="is-speed" role="group" aria-label="Insertion sort speed"><span class="u1-label">Speed</span><button type="button" *ngFor="let speed of speeds" class="is-spd" [class.active]="player.speed === speed" [attr.aria-pressed]="player.speed === speed" (click)="player.setSpeed(speed)">{{ speed }}×</button></span>
+      </div>
+      <p class="u1-hint">Speed changes viewing time, never operation counts. Every step works using Next without animation.</p>
+      <p class="u1-hint is-viewed">{{ player.viewedEnd ? 'Trace end visited this run.' : 'Trace end not yet visited this run.' }} Viewing, prediction results and course completion are separate.</p>
+    </div>
+    <aside class="u1-side">
+      <div class="u1-panel"><h4 class="u1-panel-title">INSERTION-SORT(A)</h4><div class="is-code" role="list" aria-label="Insertion sort pseudocode">
+        <div class="is-cline" *ngFor="let ln of pseudocode; let li = index" role="listitem" [attr.data-line]="li" [attr.aria-current]="step.line === li ? 'step' : null" [class.active]="step.line === li" [class.comment]="li === 3"><span class="is-clnum">{{ li === 0 ? '' : li }}</span><code>{{ ln }}</code></div>
+      </div></div>
+      <div class="u1-panel"><h4 class="u1-panel-title">RAM metrics</h4><div class="is-metrics">
+        <div class="is-metric"><span>Element comparisons</span><strong data-cost="comparisons">{{ step.costs.comparisons }}</strong></div>
+        <div class="is-metric"><span>Shifts</span><strong data-cost="shifts">{{ step.costs.shifts }}</strong></div>
+        <div class="is-metric"><span>Array writes</span><strong data-cost="writes">{{ step.costs.writes }}</strong></div>
+        <div class="is-metric"><span>Initial inversions I</span><strong>{{ player.trace.inversions }}</strong></div>
+      </div><p class="u1-hint">Count A[i] &gt; key only when i &gt; 0. Each shift is one write; each key placement is another write, even if the key stays in place.</p>
+      <p class="u1-hint" *ngIf="player.done">Final shifts = I = {{ player.trace.inversions }}. Writes = shifts + {{ player.trace.input.length > 0 ? player.trace.input.length - 1 : 0 }} placements = {{ step.costs.writes }}.</p></div>
+      <div class="u1-panel" data-tone="gold"><h4 class="u1-panel-title">This input</h4><p class="is-behaviour-tag">Θ(n + I) — input sensitive</p><p class="u1-hint">Sorted inputs have I = 0 and take Θ(n) time. Reverse order with distinct values has I = n(n−1)/2 and takes Θ(n²). Strict &gt; keeps equal keys in their original order.</p><p class="u1-hint">This trace illustrates one execution. Use the lesson’s invariant proof for the argument over all inputs. The lab stores snapshots for navigation; insertion sort itself uses constant extra space.</p></div>
+    </aside>
+  </div>
+  <section class="u1-panel is-practice" aria-labelledby="sort-guided-title">
+    <h4 id="sort-guided-title" class="u1-panel-title">Pause and predict</h4>
+    <label class="is-toggle"><input type="checkbox" [ngModel]="player.guided" (ngModelChange)="setGuided($event)" /> Guided predictions</label>
+    <p class="u1-hint">Predict a final insertion position before a pass and a comparison before it runs. Rewinding or changing mode clears answers at and after the current step; Restart or loading an input clears the whole run.</p>
+    <ng-container *ngIf="player.guided">
+      <div *ngIf="player.checkpoint as question; else betweenQuestions" class="is-question">
+        <p class="is-prompt">{{ question.prompt }}</p>
+        <ng-container *ngIf="player.blocked">
+          <div *ngIf="question.kind === 'comparison'" class="u1-controls" role="group" aria-label="Comparison prediction"><button type="button" class="u1-btn" (click)="answer('true')">True · shift</button><button type="button" class="u1-btn" (click)="answer('false')">False · stop</button></div>
+          <form *ngIf="question.kind === 'position'" class="is-answer-form" (ngSubmit)="answer(positionAnswer)"><label for="sort-position">Final one-based position</label><input id="sort-position" name="positionAnswer" class="u1-input" [(ngModel)]="positionAnswer" inputmode="numeric" required autocomplete="off" /><button type="submit" class="u1-btn primary">Check position</button></form>
+          <div class="u1-controls"><button type="button" class="u1-btn ghost" (click)="resolve('revealed')">Reveal answer</button><button type="button" class="u1-btn ghost" (click)="resolve('skipped')">Skip prediction</button></div>
+        </ng-container>
+        <p #checkpointFeedback tabindex="-1" role="status" class="is-feedback">{{ result?.feedback || 'Paused before the result. Predict, reveal or skip to continue.' }}</p>
+        <p class="u1-hint" *ngIf="!player.blocked">Use Next or Play to continue.</p>
+      </div>
+      <ng-template #betweenQuestions><p class="u1-hint">Use Next or Play. Playback will pause before the next prediction.</p></ng-template>
+    </ng-container>
+    <p class="u1-hint is-summary">This run: {{ summary.firstTry }} correct first try · {{ summary.retried }} solved after retry · {{ summary.revealed }} revealed · {{ summary.skipped }} skipped. Reveals and skips are not independent correct answers.</p>
+  </section>
+  <section class="u1-panel is-transfer" aria-labelledby="sort-transfer-title">
+    <h4 id="sort-transfer-title" class="u1-panel-title">Try a new input without playback</h4><p class="is-prompt">{{ transfer.prompt }}</p>
+    <form class="is-answer-form" (ngSubmit)="checkTransfer()"><label for="sort-transfer">Total shifts</label><input id="sort-transfer" name="transferAnswer" class="u1-input" [(ngModel)]="transferAnswer" inputmode="numeric" required autocomplete="off" [readonly]="isResolved(transferResult)" /><button type="submit" class="u1-btn primary" [disabled]="isResolved(transferResult)">Check transfer answer</button><button type="button" class="u1-btn ghost" (click)="revealTransfer()" [disabled]="isResolved(transferResult)">Reveal explanation</button></form>
+    <p role="status" class="is-feedback">{{ transferResult?.feedback }}</p><p class="u1-hint">Separate from checkpoint results and course completion. Restart or loading an input gives a fresh transfer attempt.</p>
+  </section>
+</section>
