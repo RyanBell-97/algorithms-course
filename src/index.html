@@ -1,12 +1,45 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <title>Proof &amp; Process · Algorithms and Data Structures</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="A free, open-source university course in algorithms and data structures with proofs, exercises, and interactive visualizations.">
-  <meta name="theme-color" content="#071726">
+  <meta name="theme-color" content="#111b24">
+  <script id="theme-init">
+    // Resolve the palette synchronously, before styles or application content.
+    (function () {
+      'use strict';
+      var key = 'algorithms-course.theme.v1';
+      var theme = 'dark';
+      try {
+        var saved = window.localStorage.getItem(key);
+        if (saved === 'light' || saved === 'dark') theme = saved;
+      } catch (_) { /* Keep the default when storage is restricted. */ }
+      function apply(value) {
+        document.documentElement.setAttribute('data-theme', value);
+        document.documentElement.style.colorScheme = value;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', value === 'dark' ? '#111b24' : '#ffffff');
+      }
+      apply(theme);
+      window.courseTheme = {
+        get current() { return theme; },
+        set: function (value) {
+          if (value !== 'light' && value !== 'dark') return;
+          theme = value;
+          apply(theme);
+          try { window.localStorage.setItem(key, theme); } catch (_) { /* Keep the session choice. */ }
+        }
+      };
+    }());
+  </script>
+  <style>
+    html { background: #111b24; color: #e4edf2; color-scheme: dark; }
+    html[data-theme="light"] { background: #fff; color: #23323b; color-scheme: light; }
+    body { margin: 0; background: inherit; }
+  </style>
   <link rel="icon" type="image/png" href="course-mark.png">
   <link rel="apple-touch-icon" href="course-mark.png">
 </head>

@@ -125,7 +125,7 @@
 
     <!-- code panel -->
     <div class="tv-code" [class.tv-code--collapsed]="!showCode">
-      <button type="button" class="tv-code-toggle" (click)="showCode = !showCode">
+      <button type="button" class="tv-code-toggle" [attr.aria-expanded]="showCode" (click)="showCode = !showCode">
         <span>CLRS pseudocode</span>
         <span class="tv-code-caret">{{ showCode ? '▾' : '▸' }}</span>
       </button>
@@ -147,13 +147,13 @@
   <!-- ── playback ──────────────────────────────────────────────────────── -->
   <div class="tv-playback">
     <div class="tv-transport">
-      <button type="button" class="tv-pb" (click)="jumpStart()" [disabled]="!hasSteps || atStart" title="First step">⏮</button>
-      <button type="button" class="tv-pb" (click)="prev()" [disabled]="!hasSteps || atStart" title="Previous">◀</button>
-      <button type="button" class="tv-pb tv-pb--play" (click)="togglePlay()" [disabled]="!hasSteps" title="Play / Pause">
+      <button type="button" class="tv-pb" (click)="jumpStart()" [disabled]="!hasSteps || atStart" title="First step" aria-label="First tree step">⏮</button>
+      <button type="button" class="tv-pb" (click)="prev()" [disabled]="!hasSteps || atStart" title="Previous" aria-label="Previous tree step">◀</button>
+      <button type="button" class="tv-pb tv-pb--play" (click)="togglePlay()" [disabled]="!hasSteps" title="Play / Pause" [attr.aria-label]="playing ? 'Pause tree playback' : 'Play tree playback'">
         {{ playing ? '⏸' : '▶' }}
       </button>
-      <button type="button" class="tv-pb" (click)="next()" [disabled]="!hasSteps || atEnd" title="Next">▶</button>
-      <button type="button" class="tv-pb" (click)="jumpEnd()" [disabled]="!hasSteps || atEnd" title="Last step">⏭</button>
+      <button type="button" class="tv-pb" (click)="next()" [disabled]="!hasSteps || atEnd" title="Next" aria-label="Next tree step">▶</button>
+      <button type="button" class="tv-pb" (click)="jumpEnd()" [disabled]="!hasSteps || atEnd" title="Last step" aria-label="Last tree step">⏭</button>
     </div>
 
     <div class="tv-progress" *ngIf="hasSteps">

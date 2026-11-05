@@ -13,7 +13,8 @@
     "test": "npm run check:content",
     "test:insertion": "node scripts/check-insertion-sort.mjs",
     "test:bfs": "node scripts/check-bfs.mjs",
-    "verify": "npm run check:content && npm run test:insertion && npm run test:bfs && npm run build"
+    "test:theme": "node scripts/check-theme.mjs",
+    "verify": "npm run check:content && npm run test:insertion && npm run test:bfs && npm run test:theme && npm run build"
   },
   "private": true,
   "dependencies": {

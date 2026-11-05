@@ -1,0 +1,71 @@
+// Labs deliberately keep this palette in either reader theme. State colors live
+// in their individual components; these tokens only describe shared UI chrome.
+@mixin tokens {
+  :host {
+    display: block;
+    min-width: 0;
+    --lab-bg: #111e2d;
+    --lab-panel: #152538;
+    --lab-canvas: #0b1624;
+    --lab-control: #1c2d42;
+    --lab-border: #354b61;
+    --lab-border-strong: #526d87;
+    --lab-text: #e5edf6;
+    --lab-secondary: #c9d7e5;
+    --lab-muted: #b0bfd1;
+    --lab-subtle: #9cacc2;
+    --lab-accent: #7de1cf;
+    --lab-accent-hover: #a2eedf;
+    --lab-accent-soft: #163d3c;
+    --lab-on-accent: #092d29;
+    --lab-focus: #96eadb;
+    color: var(--lab-text);
+    color-scheme: dark;
+    font-family: var(--font-body);
+  }
+  input,
+  select,
+  button {
+    max-width: 100%;
+  }
+  input,
+  select {
+    color-scheme: dark;
+  }
+  option {
+    color: var(--lab-text);
+    background: var(--lab-control);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :host *,
+    :host *::before,
+    :host *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  summary:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--lab-focus);
+    outline-offset: 3px;
+  }
+}
+
+@mixin shell {
+  background: var(--lab-bg);
+  border: 1px solid var(--lab-border);
+  border-radius: 12px;
+  color: var(--lab-text);
+  container-type: inline-size;
+  font: 14px/1.6 var(--font-body);
+  margin: 28px 0;
+  padding: 24px;
+  min-width: 0;
+  @media (max-width: 560px) {
+    padding: 16px;
+    border-radius: 10px;
+  }
+}
