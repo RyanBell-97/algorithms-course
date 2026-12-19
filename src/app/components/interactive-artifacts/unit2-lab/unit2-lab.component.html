@@ -22,6 +22,7 @@
           <strong>{{ iterFrame.title }}</strong>
           <span>{{ iterStep + 1 }} / {{ iterPreset.steps.length }}</span>
         </div>
+        <p>{{ iterPreset.baseCase }}</p>
         <div class="u2-expression">{{ iterFrame.expression }}</div>
         <p>{{ iterFrame.rule }}</p>
         <div class="u2-result-strip">
@@ -69,19 +70,27 @@
     <div class="u2-grid u2-grid-wide">
       <article class="u2-panel">
         <div class="u2-recurrence">{{ treePreset.recurrence }}</div>
-        <p>{{ treePreset.example }}</p>
-        <svg class="u2-tree-svg" viewBox="0 0 500 340" role="img" aria-label="Recursion tree">
-          <g *ngFor="let level of treeVisibleLevels">
-            <line *ngIf="level.level > 0" x1="250" [attr.y1]="treeNodeY(level) - 38"
-                  x2="250" [attr.y2]="treeNodeY(level) - 18" class="u2-tree-spine" />
-            <g *ngFor="let i of nodeSlots(level.displayNodes)"
-               [attr.transform]="'translate(' + treeNodeX(level, i) + ',' + treeNodeY(level) + ')'">
-              <circle class="u2-tree-node" [class.is-active]="level.level === treeLevel" [attr.r]="treeNodeR(level)" />
-              <text y="4">{{ level.level }}</text>
-            </g>
-            <text *ngIf="level.compressed" x="470" [attr.y]="treeNodeY(level) + 4" class="u2-tree-more">x{{ level.nodes }}</text>
+        <p>{{ treePreset.example }} Start at n = {{ treeLevels[0].size }} with T(1) = 1.</p>
+        <svg class="u2-tree-svg" viewBox="0 0 320 258" role="img"
+             [attr.aria-label]="treePreset.label + ' through depth ' + treeLevel + '. Work so far ' + treeWork">
+          <g *ngFor="let row of treeLevels" [attr.transform]="'translate(0,' + (24 + row.level * 42) + ')'">
+            <text x="15" y="5" class="u2-depth">{{ row.level }}</text>
+            <line *ngIf="row.level > treeLevel" x1="34" x2="300" y1="0" y2="0" class="u2-guide" />
+            <ng-container *ngIf="row.level <= treeLevel">
+              <g *ngFor="let x of row.positions; let j = index">
+                <line *ngIf="row.level" [attr.x1]="parentX(row.level, j)" y1="-32" [attr.x2]="x" y2="-6" class="u2-branch" />
+                <circle [attr.cx]="x" [attr.r]="row.nodes > 10 ? 5 : 8" class="u2-tree-node" [class.is-active]="row.level === treeLevel" />
+              </g>
+              <ng-container *ngIf="!row.positions.length">
+                <path d="M168 -30v15" class="u2-guide"/>
+                <rect x="34" y="-14" width="268" height="28" rx="5" class="u2-tree-node" [class.is-active]="row.level === treeLevel" />
+                <text x="168" y="5">{{ row.nodes | number }} calls of size {{ row.size }}</text>
+              </ng-container>
+            </ng-container>
           </g>
         </svg>
+        <p>Each dot represents one call. Rows with more than {{ maxNodes }} calls show the full count in a bar.</p>
+        <p aria-live="polite">{{ treeLevel === treeHeight ? 'Total including leaves' : 'Work so far' }} · <strong>{{ treeWork | number }}</strong> units</p>
       </article>
 
       <aside class="u2-panel">
@@ -93,12 +102,12 @@
                 <th>Level</th>
                 <th>Nodes</th>
                 <th>Size</th>
-                <th>Cost/Node</th>
+                <th>Cost per call</th>
                 <th>Total</th>
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let lv of treeLevels" [class.is-active]="lv.level === treeLevel">
+              <tr *ngFor="let lv of treeVisibleLevels" [class.is-active]="lv.level === treeLevel">
                 <td>{{ lv.level }}</td>
                 <td>{{ lv.nodes }}</td>
                 <td>{{ lv.size }}</td>
@@ -109,7 +118,7 @@
           </table>
         </div>
         <div class="u2-result-card" [ngClass]="'pattern-' + treePattern">
-          <span>ratio a / b^k = {{ treeRatio | number:'1.0-3' }}</span>
+          <span>Level ratio {{ treePreset.a }} / {{ treePreset.b }}<sup>{{ treePreset.k }}</sup> = {{ treeRatio }}</span>
           <strong>{{ treeAnswer }}</strong>
         </div>
       </aside>
@@ -117,7 +126,7 @@
 
     <div class="u2-actions">
       <button type="button" (click)="treePrev()" [disabled]="treeLevel === 0">Previous level</button>
-      <button type="button" class="primary" (click)="treeNext()" [disabled]="treeLevel === 5">Expand level</button>
+      <button type="button" class="primary" (click)="treeNext()" [disabled]="treeLevel === treeHeight">Expand level</button>
       <button type="button" (click)="treeReset()">Reset</button>
     </div>
   </section>
@@ -181,7 +190,7 @@
   <section *ngSwitchCase="'variable-transform-lab'" class="u2-card">
     <header class="u2-head">
       <span class="u2-kicker">Transform Lab</span>
-      <h3>Variable transformation: turn sqrt(n) into m/2</h3>
+      <h3>Variable transformation with m = lg n</h3>
       <p>Use m = lg n to convert awkward subproblem sizes into standard divide-and-conquer form.</p>
     </header>
 
@@ -221,7 +230,7 @@
           </table>
         </div>
         <div class="u2-callout compact">
-          The key identity is sqrt(n) = sqrt(2^m) = 2^(m/2), so T(sqrt(n)) becomes S(m/2).
+          {{ transformScenario.rows[1].before }} becomes {{ transformScenario.rows[1].after }}, so the call becomes {{ transformScenario.rows[2].after }}.
         </div>
       </aside>
     </div>
@@ -237,7 +246,7 @@
     <header class="u2-head">
       <span class="u2-kicker">Classifier</span>
       <h3>Master theorem: compare f(n) to n^log_b(a)</h3>
-      <p>Enter T(n) = aT(n/b) + Theta(n^k lg^p n). The classifier shows the critical exponent and the case.</p>
+      <p>Enter T(n) = aT(n/b) + n^k lg^p n. The classifier shows the critical exponent and the case.</p>
     </header>
 
     <div class="u2-input-grid">
@@ -261,14 +270,17 @@
 
     <div class="u2-grid">
       <article class="u2-panel">
-        <div class="u2-recurrence">T(n) = {{ mtA }}T(n/{{ mtB }}) + Theta({{ mtFLabel }})</div>
-        <div class="u2-comparison">
-          <span>critical exponent</span>
-          <strong>log_{{ mtB }} {{ mtA }} = {{ mtCritical | number:'1.0-3' }}</strong>
-          <span>vs k = {{ mtK }}</span>
-        </div>
+        <p *ngIf="!mtValid" role="alert">Use integers a from 1 to 20, b from 2 to 20 and p from 0 to 4. Choose k from 0 to 8 in steps of 0.5.</p>
+        <ng-container *ngIf="mtValid">
+          <div class="u2-recurrence">T(n) = {{ mtA }}T(n/{{ mtB }}) + {{ mtFLabel }}</div>
+          <div class="u2-comparison">
+            <span>critical exponent</span>
+            <strong>log<sub>{{ mtB }}</sub> {{ mtA }} ≈ {{ mtCritical | number:'1.0-3' }}</strong>
+            <span>vs k = {{ mtK }}</span>
+          </div>
+        </ng-container>
         <div class="u2-actions inline">
-          <button type="button" class="primary" (click)="mtClassify()">Classify</button>
+          <button type="button" class="primary" (click)="mtClassify()" [disabled]="!mtValid">Classify</button>
           <button type="button" (click)="mtReset()">Reset</button>
         </div>
       </article>
@@ -299,7 +311,7 @@
     <header class="u2-head">
       <span class="u2-kicker">Review Drill</span>
       <h3>Choose the right recurrence method</h3>
-      <p>Before solving, classify the recurrence. Choosing the right method is often half the work.</p>
+      <p>Several methods may solve a recurrence. Choose the one described in each prompt.</p>
     </header>
 
     <div class="u2-review-list">
@@ -310,6 +322,7 @@
           <strong>{{ p.recurrence }}</strong>
           <span *ngIf="reviewChecked">{{ p.answer }}</span>
         </div>
+        <p>{{ p.cue }}</p>
         <div class="u2-method-row">
           <button type="button" *ngFor="let m of methodOrder"
                   [class.is-picked]="reviewAnswers[p.id] === m"
@@ -318,7 +331,7 @@
             {{ methodNames[m] }}
           </button>
         </div>
-        <p *ngIf="reviewChecked">{{ p.why }}</p>
+        <p *ngIf="reviewChecked"><strong>{{ methodNames[p.method] }}.</strong> {{ p.why }}</p>
       </article>
     </div>
 

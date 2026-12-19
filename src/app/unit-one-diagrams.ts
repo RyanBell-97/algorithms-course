@@ -1,59 +1,10 @@
 // Original Unit 1 figures (CC BY 4.0). Each pair can read across or stack on a phone.
 // All markup comes from course constants, never learner input.
 import { insertionTrace } from './components/interactive-artifacts/insertion-sort/insertion-trace';
-
-const ink = 'var(--text)';
-const muted = 'var(--text-secondary)';
-const rule = 'var(--border)';
-const paper = 'var(--surface)';
-const idle = 'var(--surface-raised)';
-const teal = 'var(--accent)';
-const blue = 'var(--info)';
-const gold = 'var(--warning)';
-const coral = 'var(--danger)';
-const soft = 'var(--accent-soft)';
-const warm = 'var(--warning-soft)';
-const cool = 'var(--info-soft)';
-
-function panel(description: string, height: number, body: string) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 ${height}" role="img" aria-label="${description}">${body}</svg>`;
-}
-
-function text(x: number, y: number, value: string | number, color = ink, size = 14, weight = 500, anchor = 'start') {
-  const label = String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;');
-  return `<text x="${x}" y="${y}" fill="${color}" font-size="${size}" font-weight="${weight}" text-anchor="${anchor}">${label}</text>`;
-}
-
-function center(x: number, y: number, value: string | number, color = ink, size = 14, weight = 600) {
-  return text(x, y, value, color, size, weight, 'middle');
-}
-
-function rect(x: number, y: number, w: number, h: number, fill: string, stroke = 'none', r = 5) {
-  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}"/>`;
-}
-
-function path(d: string, stroke: string, width = 1.5, dash = '', fill = 'none') {
-  return `<path d="${d}" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"
-    stroke-dasharray="${dash || 'none'}" fill="${fill}"/>`;
-}
-
-function dot(x: number, y: number, radius: number, fill: string, stroke = 'none', width = 1.5) {
-  return `<circle cx="${x}" cy="${y}" r="${radius}" fill="${fill}" stroke="${stroke}" stroke-width="${width}"/>`;
-}
-
-function repeat(n: number, draw: (i: number) => string) {
-  return Array.from({ length: n }, (_, i) => draw(i)).join('');
-}
-
-function cell(x: number, y: number, value: number | string, tone = muted, w = 36, h = w) {
-  const bg = tone === gold ? warm : tone === teal ? soft : tone === blue ? cool : idle;
-  return rect(x - w / 2, y - h / 2, w, h, bg, tone === muted ? rule : tone)
-    + center(x, y + 5, value, tone, w > 30 ? 17 : 14, 650);
-}
-
-function heading(value: string, aside = '') {
-  return text(18, 28, value, ink, 16, 650) + text(302, 28, aside, muted, 13, 500, 'end');
-}
+import {
+  blue, cell, center, cool, coral, dot, gold, heading, idle, ink, muted, panel, paper,
+  path, rect, repeat, rule, soft, teal, text, warm
+} from './diagram-svg';
 
 // Three linked steps use the same positions and type scale across worked examples.
 function steps(description: string, items: [string, string, string][]) {

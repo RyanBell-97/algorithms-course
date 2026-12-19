@@ -1,3 +1,4 @@
+import { leafPower, recurrenceLevels } from '../../../recurrence';
 import { Component, Input, OnChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -32,17 +33,6 @@ interface RecurrencePreset {
   example: string;
 }
 
-interface TreeLevel {
-  level: number;
-  nodes: number;
-  displayNodes: number;
-  compressed: boolean;
-  size: string;
-  perNode: string;
-  total: string;
-  trend: 'root' | 'flat' | 'leaf';
-}
-
 interface ProofScenario {
   id: string;
   label: string;
@@ -68,6 +58,7 @@ interface ReviewProblem {
   id: string;
   recurrence: string;
   method: MethodId;
+  cue: string;
   answer: string;
   why: string;
 }
@@ -117,7 +108,7 @@ export class Unit2LabComponent implements OnChanges {
     { id: 'expand', text: '2. Replace recursive T(...) terms using the same recurrence.' },
     { id: 'collect', text: '3. Collect non-recursive work into a level sum or series.' },
     { id: 'solve-sum', text: '4. Evaluate the arithmetic/geometric/logarithmic sum.' },
-    { id: 'theta', text: '5. Drop constants and lower-order terms to state Theta.' }
+    { id: 'theta', text: '5. State the tight asymptotic bound.' }
   ];
 
   /* ------------------------------------------------------------------
@@ -134,13 +125,13 @@ export class Unit2LabComponent implements OnChanges {
         { title: 'First substitution', expression: 'T(n) = T(n - 2) + (n - 1) + n', rule: 'Replace T(n-1) by T(n-2) + (n-1).', active: 'expand' },
         { title: 'After i substitutions', expression: 'T(n) = T(n - i) + (n - i + 1) + ... + (n - 1) + n', rule: 'The added terms form the tail of the arithmetic series.', active: 'collect' },
         { title: 'Stop at the base case', expression: 'T(n) = T(1) + 2 + 3 + ... + n', rule: 'Stop when n - i = 1, so i = n - 1.', active: 'base' },
-        { title: 'Evaluate the sum', expression: 'T(n) = c + sum_{k=2}^{n} k = n(n + 1)/2 + O(1)', rule: 'Use the arithmetic-series identity.', active: 'solve-sum' },
-        { title: 'Asymptotic result', expression: 'T(n) = Theta(n^2)', rule: 'The n^2 term dominates.', active: 'theta' }
+        { title: 'Evaluate the sum', expression: 'T(n) = c + 2 + … + n = n(n + 1)/2 + c − 1', rule: 'Use the arithmetic-series identity.', active: 'solve-sum' },
+        { title: 'Asymptotic result', expression: 'T(n) = Θ(n^2)', rule: 'The n^2 term dominates.', active: 'theta' }
       ],
       series: '1 + 2 + ... + n = n(n + 1)/2',
-      closed: 'n(n + 1)/2 + O(1)',
-      theta: 'Theta(n^2)',
-      trap: 'Do not write Theta(n) just because there are n substitutions. Each substitution contributes a different amount of work.'
+      closed: 'n(n + 1)/2 + c − 1',
+      theta: 'Θ(n^2)',
+      trap: 'Do not write Θ(n) just because there are n substitutions. Each substitution contributes a different amount of work.'
     },
     {
       id: 'geometric',
@@ -153,11 +144,11 @@ export class Unit2LabComponent implements OnChanges {
         { title: 'After i substitutions', expression: 'T(n) = 2^i T(n / 2^i) + (2^i - 1)', rule: 'The constants form 1 + 2 + 4 + ... + 2^{i-1}.', active: 'collect' },
         { title: 'Stop at leaves', expression: 'n / 2^i = 1, so i = lg n', rule: 'The tree depth is lg n.', active: 'base' },
         { title: 'Evaluate', expression: 'T(n) = nT(1) + (n - 1)', rule: 'Substitute 2^i = n.', active: 'solve-sum' },
-        { title: 'Asymptotic result', expression: 'T(n) = Theta(n)', rule: 'The total number of leaves is n.', active: 'theta' }
+        { title: 'Asymptotic result', expression: 'T(n) = Θ(n)', rule: 'The total number of leaves is n.', active: 'theta' }
       ],
       series: '1 + 2 + 4 + ... + n/2 = n - 1',
       closed: 'nT(1) + n - 1',
-      theta: 'Theta(n)',
+      theta: 'Θ(n)',
       trap: 'The depth is lg n, but the number of leaves is n. The leaves dominate here.'
     },
     {
@@ -170,12 +161,12 @@ export class Unit2LabComponent implements OnChanges {
         { title: 'First substitution', expression: 'T(n) = T(n - 2) + (n - 1)^2 + n^2', rule: 'Replace T(n-1) with its recurrence.', active: 'expand' },
         { title: 'Pattern', expression: 'T(n) = T(n - i) + (n - i + 1)^2 + ... + n^2', rule: 'The terms form a sum of squares.', active: 'collect' },
         { title: 'Base case', expression: 'T(n) = T(1) + 2^2 + 3^2 + ... + n^2', rule: 'Stop when n - i = 1.', active: 'base' },
-        { title: 'Evaluate', expression: 'T(n) = sum_{k=1}^{n} k^2 = n(n+1)(2n+1)/6', rule: 'Use the sum-of-squares identity.', active: 'solve-sum' },
-        { title: 'Asymptotic result', expression: 'T(n) = Theta(n^3)', rule: 'The cubic term dominates.', active: 'theta' }
+        { title: 'Evaluate', expression: 'T(n) = n(n+1)(2n+1)/6 + c − 1', rule: 'Use the sum-of-squares identity.', active: 'solve-sum' },
+        { title: 'Asymptotic result', expression: 'T(n) = Θ(n^3)', rule: 'The cubic term dominates.', active: 'theta' }
       ],
       series: '1^2 + 2^2 + ... + n^2 = n(n+1)(2n+1)/6',
-      closed: 'n(n+1)(2n+1)/6 + O(1)',
-      theta: 'Theta(n^3)',
+      closed: 'n(n+1)(2n+1)/6 + c − 1',
+      theta: 'Θ(n^3)',
       trap: 'The last term is n^2, but the sum of n squared terms grows as n^3.'
     }
   ];
@@ -194,7 +185,7 @@ export class Unit2LabComponent implements OnChanges {
    * ------------------------------------------------------------------ */
   readonly treePresets: RecurrencePreset[] = [
     { id: 'merge', label: 'Merge sort', recurrence: 'T(n) = 2T(n/2) + n', a: 2, b: 2, k: 1, fLabel: 'n', example: 'Uniform: each level costs n.' },
-    { id: 'binary', label: 'Binary search', recurrence: 'T(n) = T(n/2) + 1', a: 1, b: 2, k: 0, fLabel: '1', example: 'Uniform in constant work per level: lg n levels.' },
+    { id: 'binary', label: 'Binary search', recurrence: 'T(n) = T(n/2) + 1', a: 1, b: 2, k: 0, fLabel: '1', example: 'One unit per level, including the final leaf.' },
     { id: 'root-heavy', label: 'Root-heavy', recurrence: 'T(n) = 3T(n/4) + n^2', a: 3, b: 4, k: 2, fLabel: 'n^2', example: 'Work shrinks by 3/16 each level.' },
     { id: 'leaf-heavy', label: 'Leaf-heavy', recurrence: 'T(n) = 4T(n/2) + n', a: 4, b: 2, k: 1, fLabel: 'n', example: 'Work doubles each level; leaves dominate.' },
     { id: 'strassen', label: 'Strassen shape', recurrence: 'T(n) = 7T(n/2) + n^2', a: 7, b: 2, k: 2, fLabel: 'n^2', example: 'Leaf-heavy: n^(lg 7) dominates n^2.' }
@@ -203,64 +194,41 @@ export class Unit2LabComponent implements OnChanges {
   treeLevel = 0;
 
   get treePreset(): RecurrencePreset { return this.treePresets[this.treeIdx]; }
-  get treeCritical(): number { return Math.log(this.treePreset.a) / Math.log(this.treePreset.b); }
+  readonly treeHeight = 5;
   get treeRatio(): number { return this.treePreset.a / Math.pow(this.treePreset.b, this.treePreset.k); }
   get treePattern(): 'root' | 'flat' | 'leaf' {
     const r = this.treeRatio;
-    if (Math.abs(r - 1) < 0.0001) return 'flat';
+    if (r === 1) return 'flat';
     return r < 1 ? 'root' : 'leaf';
   }
   get treeAnswer(): string {
     const p = this.treePreset;
-    const c = this.treeCritical;
-    if (p.k < c - 0.0001) return `Theta(n^${this.round(c)}) -- leaves dominate.`;
-    if (Math.abs(p.k - c) < 0.0001) {
-      return p.k === 0 ? 'Theta(log n) -- one constant-cost level per depth.' : `Theta(${p.fLabel} log n) -- every level has the same cost.`;
+    if (this.treePattern === 'leaf') return `Θ(${leafPower(p.a, p.b)}) — leaves dominate.`;
+    if (this.treePattern === 'flat') {
+      return p.k === 0 ? 'Θ(lg n) — constant work at each depth.' : `Θ(${p.fLabel} lg n) — every level has the same cost.`;
     }
-    return `Theta(${p.fLabel}) -- the root-level work dominates.`;
+    return `Θ(${p.fLabel}) — root work dominates.`;
   }
-  get treeLevels(): TreeLevel[] {
-    const p = this.treePreset;
-    const levels: TreeLevel[] = [];
-    for (let i = 0; i <= 5; i++) {
-      const nodes = Math.pow(p.a, i);
-      const denominator = Math.pow(p.b, i);
-      const ratioPow = Math.pow(this.treeRatio, i);
-      const trend = this.treePattern;
-      levels.push({
-        level: i,
-        nodes,
-        displayNodes: Math.min(nodes, 18),
-        compressed: nodes > 18,
-        size: i === 0 ? 'n' : `n/${denominator}`,
-        perNode: p.k === 0 ? '1' : (i === 0 ? p.fLabel : `(n/${denominator})^${p.k}`),
-        total: this.levelCostLabel(i, ratioPow),
-        trend
-      });
-    }
-    return levels;
+  // Group crowded rows into a labelled band instead of drawing a partial tree.
+  readonly maxNodes = 16;
+  readonly trees = this.treePresets.map(preset =>
+    recurrenceLevels(preset.a, preset.b, preset.k, this.treeHeight).map(row => ({
+      ...row,
+      positions: row.nodes > this.maxNodes ? [] :
+        Array.from({ length: row.nodes }, (_, i) => 32 + (i + 0.5) * 272 / row.nodes)
+    }))
+  );
+  get treeLevels() { return this.trees[this.treeIdx]; }
+  get treeVisibleLevels() { return this.treeLevels.slice(0, this.treeLevel + 1); }
+  get treeWork() { return this.treeVisibleLevels.reduce((sum, row) => sum + row.total, 0); }
+
+  parentX(level: number, index: number) {
+    return this.treeLevels[level - 1].positions[Math.floor(index / this.treePreset.a)];
   }
-  get treeVisibleLevels(): TreeLevel[] { return this.treeLevels.slice(0, this.treeLevel + 1); }
   treeSelect(index: number): void { this.treeIdx = index; this.treeLevel = 0; }
   treePrev(): void { this.treeLevel = Math.max(0, this.treeLevel - 1); }
-  treeNext(): void { this.treeLevel = Math.min(5, this.treeLevel + 1); }
+  treeNext(): void { this.treeLevel = Math.min(this.treeHeight, this.treeLevel + 1); }
   treeReset(): void { this.treeLevel = 0; }
-
-  treeNodeX(level: TreeLevel, idx: number): number {
-    const count = level.displayNodes;
-    return 34 + (idx + 0.5) * (432 / Math.max(1, count));
-  }
-  treeNodeY(level: TreeLevel): number { return 34 + level.level * 54; }
-  treeNodeR(level: TreeLevel): number { return level.displayNodes > 12 ? 9 : 13; }
-  nodeSlots(count: number): number[] { return Array.from({ length: count }, (_, i) => i); }
-
-  private levelCostLabel(i: number, ratioPow: number): string {
-    const p = this.treePreset;
-    if (i === 0) return p.fLabel;
-    if (this.treePattern === 'flat') return p.fLabel === '1' ? '1' : p.fLabel;
-    if (p.k === 0) return `${Math.pow(p.a, i)}`;
-    return `${p.fLabel} * ${this.round(ratioPow)}`;
-  }
 
   /* ------------------------------------------------------------------
    * L3: substitution proof
@@ -270,14 +238,14 @@ export class Unit2LabComponent implements OnChanges {
       id: 'merge-proof',
       label: 'Merge-sort upper bound',
       recurrence: 'T(n) = 2T(n/2) + n',
-      claim: 'Claim: T(n) <= c n lg n for a sufficiently large c.',
-      answer: 'T(n) = O(n lg n). A matching tree lower bound gives Theta(n lg n).',
+      claim: 'For powers of two n ≥ 2, prove T(n) ≤ c n lg n.',
+      answer: 'T(n) = O(n lg n). A matching tree lower bound gives Θ(n lg n).',
       steps: [
-        { phase: 'Guess', statement: 'Use the recursion tree: every level costs n and there are lg n levels.', active: 'guess', note: 'The tree gives the shape n lg n.' },
-        { phase: 'Induction hypothesis', statement: 'Assume T(k) <= c k lg k for every smaller k.', active: 'ih', note: 'Strong induction applies to recursive subproblem sizes.' },
-        { phase: 'Substitute', statement: 'T(n) <= 2[c(n/2)lg(n/2)] + n = c n lg n - c n + n.', active: 'sub', note: 'The active source of truth is the recurrence line.' },
+        { phase: 'Guess', statement: 'Use the recursion tree: each of the lg n internal levels costs n.', active: 'guess', note: 'The tree gives the shape n lg n.' },
+        { phase: 'Induction hypothesis', statement: 'Assume T(k) ≤ c k lg k for powers of two 2 ≤ k < n.', active: 'ih', note: 'Strong induction applies to recursive subproblem sizes.' },
+        { phase: 'Substitute', statement: 'T(n) <= 2[c(n/2)lg(n/2)] + n = c n lg n - c n + n.', active: 'sub', note: 'Use lg(n/2) = lg n − 1 to separate the two terms.' },
         { phase: 'Choose constants', statement: 'If c >= 1, then -c n + n <= 0, so T(n) <= c n lg n.', active: 'constant', note: 'The negative slack absorbs the +n.' },
-        { phase: 'Base range', statement: 'Increase c if needed so the claim holds for all small n.', active: 'base', note: 'Never skip base cases in a formal proof.' }
+        { phase: 'Base range', statement: 'Start at n = 2. Choose c ≥ max(1, T(2)/2).', active: 'base', note: 'For n ≥ 4, both child sizes are at least 2.' }
       ],
       mistakes: [
         { label: 'Forgetting the -c n slack', fix: 'Use lg(n/2) = lg n - 1. That subtraction is what absorbs the +n.' },
@@ -289,13 +257,13 @@ export class Unit2LabComponent implements OnChanges {
       label: 'Arithmetic-series upper bound',
       recurrence: 'T(n) = T(n-1) + n',
       claim: 'Claim: T(n) <= c n^2.',
-      answer: 'T(n) = O(n^2), and iteration gives Theta(n^2).',
+      answer: 'T(n) = O(n^2), and iteration gives Θ(n^2).',
       steps: [
-        { phase: 'Guess', statement: 'Unrolling gives 1 + 2 + ... + n, so guess n^2.', active: 'guess', note: 'Iteration supplies the target form.' },
+        { phase: 'Guess', statement: 'Unrolling gives T(1) + 2 + … + n, so try n².', active: 'guess', note: 'Iteration supplies the target form.' },
         { phase: 'Induction hypothesis', statement: 'Assume T(n-1) <= c(n-1)^2.', active: 'ih', note: 'Only the smaller argument n-1 is allowed.' },
         { phase: 'Substitute', statement: 'T(n) <= c(n-1)^2 + n = c n^2 - 2cn + c + n.', active: 'sub', note: 'Expand carefully; this is where algebra errors happen.' },
         { phase: 'Choose constants', statement: 'For c >= 1 and n large enough, -2cn + c + n <= 0.', active: 'constant', note: 'The negative linear term absorbs the extra +n.' },
-        { phase: 'Conclusion', statement: 'Therefore T(n) <= c n^2 for all sufficiently large n.', active: 'base', note: 'Small n are handled by increasing c.' }
+        { phase: 'Conclusion', statement: 'Therefore T(n) <= c n^2 for all sufficiently large n.', active: 'base', note: 'Take c ≥ max(1, T(1)) to cover the base as well.' }
       ],
       mistakes: [
         { label: 'Using T(n) in the IH', fix: 'The IH only applies to smaller arguments, here T(n-1).' },
@@ -306,14 +274,14 @@ export class Unit2LabComponent implements OnChanges {
       id: 'unequal-proof',
       label: 'Unequal split upper bound',
       recurrence: 'T(n) = T(n/3) + T(2n/3) + n',
-      claim: 'Claim: T(n) <= c n lg n.',
+      claim: 'Prove T(n) ≤ c n lg n for n ≥ 2 with bounded base costs below 6.',
       answer: 'T(n) = O(n lg n); the split is unequal, so standard Master theorem does not apply.',
       steps: [
         { phase: 'Guess', statement: 'The recursion tree has O(lg n) levels and each level costs at most n.', active: 'guess', note: 'The tree still gives the right guess.' },
-        { phase: 'Induction hypothesis', statement: 'Assume the claim for n/3 and 2n/3.', active: 'ih', note: 'Both subproblem sizes are smaller than n.' },
+        { phase: 'Induction hypothesis', statement: 'Assume the claim for n/3 and 2n/3.', active: 'ih', note: 'For n ≥ 6, both children are at least 2 and smaller than n.' },
         { phase: 'Substitute', statement: 'T(n) <= c(n/3)lg(n/3) + c(2n/3)lg(2n/3) + n.', active: 'sub', note: 'The two recursive terms keep their own sizes.' },
         { phase: 'Slack term', statement: 'This equals c n lg n - c n[lg 3 - (2/3)lg 2] + n.', active: 'constant', note: 'The bracket is a positive constant.' },
-        { phase: 'Choose c', statement: 'Choose c large enough that the negative slack absorbs +n.', active: 'base', note: 'This is the same lower-order trick as merge sort, but with a different constant.' }
+        { phase: 'Choose c', statement: 'Take c ≥ 1/(lg 3 − 2/3) and cover 2 ≤ n < 6.', active: 'base', note: 'The logarithmic bound holds on this base range for sufficiently large c.' }
       ],
       mistakes: [
         { label: 'Applying standard Master theorem', fix: 'The subproblems are n/3 and 2n/3, not a copies of n/b.' },
@@ -339,8 +307,8 @@ export class Unit2LabComponent implements OnChanges {
       original: 'T(n) = T(sqrt(n)) + 1',
       substitution: 'Let m = lg n and S(m) = T(2^m).',
       transformed: 'S(m) = S(m/2) + 1',
-      solved: 'S(m) = Theta(lg m)',
-      back: 'T(n) = Theta(lg lg n)',
+      solved: 'S(m) = Θ(lg m)',
+      back: 'T(n) = Θ(lg lg n)',
       rows: [
         { item: 'n', before: 'n', after: '2^m' },
         { item: 'sqrt(n)', before: 'sqrt(n)', after: '2^(m/2)' },
@@ -354,8 +322,8 @@ export class Unit2LabComponent implements OnChanges {
       original: 'T(n) = 2T(sqrt(n)) + lg n',
       substitution: 'Let m = lg n and S(m) = T(2^m).',
       transformed: 'S(m) = 2S(m/2) + m',
-      solved: 'S(m) = Theta(m lg m)',
-      back: 'T(n) = Theta(lg n * lg lg n)',
+      solved: 'S(m) = Θ(m lg m)',
+      back: 'T(n) = Θ(lg n * lg lg n)',
       rows: [
         { item: 'n', before: 'n', after: '2^m' },
         { item: 'sqrt(n)', before: 'sqrt(n)', after: '2^(m/2)' },
@@ -369,8 +337,8 @@ export class Unit2LabComponent implements OnChanges {
       original: 'T(n) = T(n^(1/3)) + 1',
       substitution: 'Let m = lg n and S(m) = T(2^m).',
       transformed: 'S(m) = S(m/3) + 1',
-      solved: 'S(m) = Theta(log_3 m)',
-      back: 'T(n) = Theta(lg lg n)',
+      solved: 'S(m) = Θ(log_3 m)',
+      back: 'T(n) = Θ(lg lg n)',
       rows: [
         { item: 'n', before: 'n', after: '2^m' },
         { item: 'n^(1/3)', before: 'n^(1/3)', after: '2^(m/3)' },
@@ -395,6 +363,12 @@ export class Unit2LabComponent implements OnChanges {
   mtLogPower = 0;
   mtChecked = false;
 
+  get mtValid(): boolean {
+    return Number.isInteger(this.mtA) && this.mtA >= 1 && this.mtA <= 20
+      && Number.isInteger(this.mtB) && this.mtB >= 2 && this.mtB <= 20
+      && Number.isFinite(this.mtK) && this.mtK >= 0 && this.mtK <= 8 && Number.isInteger(this.mtK * 2)
+      && Number.isInteger(this.mtLogPower) && this.mtLogPower >= 0 && this.mtLogPower <= 4;
+  }
   get mtCritical(): number { return Math.log(this.mtA) / Math.log(this.mtB); }
   get mtFLabel(): string {
     const base = this.mtK === 0 ? '1' : (this.mtK === 1 ? 'n' : `n^${this.mtK}`);
@@ -403,54 +377,54 @@ export class Unit2LabComponent implements OnChanges {
     return base === '1' ? log : `${base} ${log}`;
   }
   get mtResult(): { caseName: string; answer: string; explanation: string; tone: string; regularity: string } {
-    const c = this.mtCritical;
     const k = this.mtK;
-    const eps = 0.0001;
-    if (k < c - eps) {
+    // With integer a, b and half-integer k, square both sides to avoid rounding log_b(a).
+    const compare = this.mtB ** (2 * k) - this.mtA ** 2;
+    if (compare < 0) {
       return {
         caseName: 'Case 1: leaf-heavy',
-        answer: `Theta(n^${this.round(c)})`,
-        explanation: `f(n) = ${this.mtFLabel} is polynomially smaller than n^log_b(a). Leaves dominate.`,
+        answer: `Θ(${leafPower(this.mtA, this.mtB)})`,
+        explanation: `f(n) = ${this.mtFLabel} is polynomially smaller than n^(log_b a). Leaves dominate.`,
         tone: 'leaf',
         regularity: 'No regularity check is needed for Case 1.'
       };
     }
-    if (Math.abs(k - c) <= eps) {
+    if (compare === 0) {
       const logPower = this.mtLogPower + 1;
-      const base = k === 0 ? '' : (k === 1 ? 'n ' : `n^${this.round(k)} `);
+      const base = k === 0 ? '' : (k === 1 ? 'n ' : `n^${k} `);
       const log = logPower === 1 ? 'lg n' : `lg^${logPower} n`;
       const logFactor = this.mtLogPower === 0 ? 'one log factor' : `one more log factor, from log^${this.mtLogPower} n to ${log}`;
       return {
         caseName: 'Case 2: balanced',
-        answer: `Theta(${base}${log})`,
-        explanation: `f(n) matches the critical function, so multiply by ${logFactor}.`,
+        answer: `Θ(${base}${log})`,
+        explanation: `The polynomial exponents match. Add ${logFactor}.`,
         tone: 'flat',
         regularity: 'This is the extended CLRS-style Case 2 for nonnegative log powers.'
       };
     }
     return {
       caseName: 'Case 3: root-heavy',
-      answer: `Theta(${this.mtFLabel})`,
-      explanation: `f(n) is polynomially larger than n^log_b(a). Root work dominates if the regularity condition holds.`,
+      answer: `Θ(${this.mtFLabel})`,
+      explanation: `f(n) is polynomially larger than n^(log_b a). Root work dominates if the regularity condition holds.`,
       tone: 'root',
-      regularity: `Regularity check: a f(n/b) <= c f(n). Here the polynomial ratio is about ${this.round(this.mtA / Math.pow(this.mtB, this.mtK))}, below 1 for large n.`
+      regularity: `For n > b the log factor cannot increase after a split. The ratio a f(n/b) / f(n) is at most ${this.mtA} / ${this.mtB}^${this.mtK} < 1.`
     };
   }
-  mtClassify(): void { this.mtChecked = true; }
+  mtClassify(): void { this.mtChecked = this.mtValid; }
   mtReset(): void { this.mtA = 2; this.mtB = 2; this.mtK = 1; this.mtLogPower = 0; this.mtChecked = false; }
 
   /* ------------------------------------------------------------------
    * L6: review / method selection
    * ------------------------------------------------------------------ */
   readonly reviewProblems: ReviewProblem[] = [
-    { id: 'r1', recurrence: 'T(n) = T(n-1) + n^2', method: 'iteration', answer: 'Theta(n^3)', why: 'Linear decrement plus a polynomial toll: unroll into sum k^2.' },
-    { id: 'r2', recurrence: 'T(n) = 2T(n/2) + n', method: 'master', answer: 'Theta(n lg n)', why: 'Standard Master form; Case 2.' },
-    { id: 'r3', recurrence: 'T(n) = T(n/3) + T(2n/3) + n', method: 'substitution', answer: 'Theta(n lg n)', why: 'Unequal split, so standard Master theorem does not apply. Tree gives the guess; substitution proves it.' },
-    { id: 'r4', recurrence: 'T(n) = 2T(sqrt(n)) + lg n', method: 'transform', answer: 'Theta(lg n lg lg n)', why: 'Use m = lg n, then solve S(m)=2S(m/2)+m.' },
-    { id: 'r5', recurrence: 'T(n) = 3T(n/4) + n^2', method: 'master', answer: 'Theta(n^2)', why: 'Standard Master form; f(n) is polynomially larger than n^log_4 3.' },
-    { id: 'r6', recurrence: 'T(n) = 4T(n/2) + n', method: 'tree', answer: 'Theta(n^2)', why: 'Master works too, but the tree makes the leaf-heavy geometric growth obvious.' },
-    { id: 'r7', recurrence: 'T(n) = T(n/2) + 1', method: 'master', answer: 'Theta(lg n)', why: 'a=1, b=2, critical exponent 0; Case 2.' },
-    { id: 'r8', recurrence: 'T(n) = T(n-1) + 1', method: 'iteration', answer: 'Theta(n)', why: 'Unroll into 1+1+...+1.' }
+    { id: 'r1', cue: 'Expand the successive square costs directly.', recurrence: 'T(n) = T(n-1) + n^2', method: 'iteration', answer: 'Θ(n^3)', why: 'Linear decrement plus a polynomial toll: unroll into sum k^2.' },
+    { id: 'r2', cue: 'Classify the two equal calls with the three cases.', recurrence: 'T(n) = 2T(n/2) + n', method: 'master', answer: 'Θ(n lg n)', why: 'Standard Master form; Case 2.' },
+    { id: 'r3', cue: 'Prove a proposed upper bound by induction.', recurrence: 'T(n) = T(n/3) + T(2n/3) + n', method: 'substitution', answer: 'Θ(n lg n)', why: 'Unequal split, so standard Master theorem does not apply. Tree gives the guess; substitution proves it.' },
+    { id: 'r4', cue: 'Rewrite the sizes using m = lg n.', recurrence: 'T(n) = 2T(sqrt(n)) + lg n', method: 'transform', answer: 'Θ(lg n lg lg n)', why: 'Use m = lg n, then solve S(m)=2S(m/2)+m.' },
+    { id: 'r5', cue: 'Check the regularity condition for Case 3.', recurrence: 'T(n) = 3T(n/4) + n^2', method: 'master', answer: 'Θ(n^2)', why: 'The exponent 2 exceeds log₄ 3. Regularity holds because 3(n/4)² = (3/16)n².' },
+    { id: 'r6', cue: 'Draw the calls and compare the work at each depth.', recurrence: 'T(n) = 4T(n/2) + n', method: 'tree', answer: 'Θ(n^2)', why: 'Master works too, but the tree makes the leaf-heavy geometric growth obvious.' },
+    { id: 'r7', cue: 'Test the critical exponent using the three cases.', recurrence: 'T(n) = T(n/2) + 1', method: 'master', answer: 'Θ(lg n)', why: 'a=1, b=2, critical exponent 0; Case 2.' },
+    { id: 'r8', cue: 'Repeatedly expand until the base case.', recurrence: 'T(n) = T(n-1) + 1', method: 'iteration', answer: 'Θ(n)', why: 'Unroll into 1+1+...+1.' }
   ];
   readonly methodOrder: MethodId[] = ['iteration', 'tree', 'substitution', 'transform', 'master'];
   reviewAnswers: Record<string, MethodId> = {};
@@ -465,10 +439,5 @@ export class Unit2LabComponent implements OnChanges {
   reviewState(problem: ReviewProblem): 'correct' | 'wrong' | null {
     if (!this.reviewChecked || !this.reviewAnswers[problem.id]) return null;
     return this.reviewAnswers[problem.id] === problem.method ? 'correct' : 'wrong';
-  }
-
-  private round(n: number): string {
-    if (Math.abs(n - Math.round(n)) < 0.0001) return String(Math.round(n));
-    return n.toFixed(3).replace(/0+$/, '').replace(/\.$/, '');
   }
 }

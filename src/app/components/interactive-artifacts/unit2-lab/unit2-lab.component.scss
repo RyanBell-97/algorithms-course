@@ -265,38 +265,40 @@
   border-radius: 12px;
   display: block;
   height: auto;
+  max-height: 340px;
   max-width: 100%;
   width: 100%;
 }
 
 .u2-tree-node {
-  fill: #172554;
-  stroke: #3b82f6;
-  stroke-width: 2;
+  fill: #18304a;
+  stroke: #8cbff5;
+  stroke-width: 1.4;
 
   &.is-active {
-    fill: #78350f;
-    stroke: #f59e0b;
+    fill: #164139;
+    stroke: var(--lab-accent);
   }
 }
 
-.u2-tree-spine {
-  stroke: #334155;
-  stroke-dasharray: 4 4;
-  stroke-width: 2;
+.u2-branch,
+.u2-guide {
+  stroke: #8297b0;
+  stroke-width: 1.3;
 }
-
+.u2-guide {
+  stroke: var(--lab-border-strong);
+  stroke-dasharray: 3 4;
+}
 .u2-tree-svg text {
-  fill: #e2e8f0;
-  font-size: 10px;
+  fill: var(--lab-text);
+  font-size: 13px;
   font-weight: 600;
   text-anchor: middle;
-}
 
-.u2-tree-more {
-  fill: #94a3b8 !important;
-  font-size: 12px !important;
-  text-anchor: end !important;
+  &.u2-depth {
+    fill: var(--lab-muted);
+  }
 }
 
 .u2-table-wrap {
@@ -618,5 +620,6 @@
   .u2-table th,
   .u2-table td {
     white-space: normal;
+    padding-inline: 5px;
   }
 }
