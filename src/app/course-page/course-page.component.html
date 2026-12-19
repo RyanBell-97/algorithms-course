@@ -106,7 +106,7 @@
     </div>
   </header>
 
-  <main id="lesson-content" class="lesson-page" tabindex="-1" [inert]="menuOpen">
+  <main id="lesson-content" class="lesson-page" [class.recurrences]="unit.id === 'algods-u2'" tabindex="-1" [inert]="menuOpen">
     <header class="lesson-hero">
       <div class="hero-copy">
         <p class="lesson-chapter"><span>Unit {{ currentUnitIndex + 1 }}</span>{{ unit.title }}</p>
@@ -149,6 +149,8 @@
             <figcaption *ngIf="block.caption"><app-math-text [text]="block.caption"></app-math-text></figcaption>
           </figure>
 
+          <app-derivation *ngSwitchCase="'derivation'" [title]="block.title || ''" [steps]="block.steps || []"></app-derivation>
+
           <figure *ngSwitchCase="'code'" class="rich-code">
             <figcaption *ngIf="block.title">
               <span>{{ block.title }}</span><small *ngIf="block.language">{{ block.language }}</small>
@@ -163,19 +165,32 @@
             <small *ngIf="block.caption"><app-math-text [text]="block.caption"></app-math-text></small>
           </figure>
 
-          <figure *ngSwitchCase="'table'" class="rich-table-wrap">
-            <figcaption *ngIf="block.caption"><app-math-text [text]="block.caption"></app-math-text></figcaption>
-            <div class="rich-table-scroll">
-              <table class="rich-table">
-                <thead><tr><th *ngFor="let column of block.columns || []"><app-math-text [text]="column"></app-math-text></th></tr></thead>
-                <tbody><tr *ngFor="let row of block.rows || []"><td *ngFor="let cell of row"><app-math-text [text]="cell"></app-math-text></td></tr></tbody>
-              </table>
-            </div>
-          </figure>
+          <ng-container *ngSwitchCase="'table'">
+            <app-study-table *ngIf="block.columnStyles; else basicTable" [block]="block" [captionId]="'table-' + blockIndex"></app-study-table>
+            <ng-template #basicTable>
+              <figure class="rich-table-wrap">
+                <figcaption *ngIf="block.caption"><app-math-text [text]="block.caption"></app-math-text></figcaption>
+                <div class="rich-table-scroll">
+                  <table class="rich-table">
+                    <thead><tr><th *ngFor="let column of block.columns || []"><app-math-text [text]="column"></app-math-text></th></tr></thead>
+                    <tbody><tr *ngFor="let row of block.rows || []"><td *ngFor="let cell of row"><app-math-text [text]="cell"></app-math-text></td></tr></tbody>
+                  </table>
+                </div>
+              </figure>
+            </ng-template>
+          </ng-container>
 
-          <ul *ngSwitchCase="'list'" class="rich-list">
-            <li *ngFor="let item of block.items || []"><app-math-text [text]="item"></app-math-text></li>
-          </ul>
+          <ng-container *ngSwitchCase="'list'">
+            @if (block.ordered) {
+              <ol class="rich-list procedure">
+                <li *ngFor="let item of block.items"><app-math-text [text]="item"></app-math-text></li>
+              </ol>
+            } @else {
+              <ul class="rich-list">
+                <li *ngFor="let item of block.items"><app-math-text [text]="item"></app-math-text></li>
+              </ul>
+            }
+          </ng-container>
 
           <app-algo-ds-artifacts
             *ngSwitchCase="'interactive'"
@@ -185,13 +200,13 @@
           <section *ngSwitchCase="'exercises'" class="rich-exercises" [attr.data-difficulty]="block.difficulty || 'easy'">
             <article *ngFor="let item of block.exercises || []" class="exercise-card">
               <header>
-                <span>{{ item.id }}</span>
+                <span>{{ unit.id === 'algods-u2' ? 'Exercise ' + item.id.split('-').pop() : item.id }}</span>
                 <span *ngIf="item.source"><app-math-text [text]="item.source"></app-math-text></span>
                 <strong>{{ block.difficulty || 'easy' }}</strong>
               </header>
               <div class="exercise-question"><app-math-text [text]="item.question"></app-math-text></div>
               <details *ngIf="item.solution">
-                <summary>Show solution</summary>
+                <summary>{{ unit.id === 'algods-u2' ? 'Solution' : 'Show solution' }}</summary>
                 <div><app-math-text [text]="item.solution"></app-math-text></div>
               </details>
             </article>
@@ -229,7 +244,7 @@
               [disabled]="state.checked"
               [attr.aria-pressed]="state.selected === optionIndex"
               (click)="selectAnswer(question, optionIndex)">
-              <span>{{ optionIndex + 1 }}</span><app-math-text [text]="option"></app-math-text>
+              <span>{{ optionIndex + 1 }}</span><span class="option-text"><app-math-text [text]="option"></app-math-text></span>
             </button>
           </div>
           <div class="question-actions">

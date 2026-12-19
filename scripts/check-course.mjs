@@ -2,6 +2,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import vm from 'node:vm';
 import ts from 'typescript';
+import katex from 'katex';
 
 const root = resolve(import.meta.dirname, '..');
 // Evaluate the actual course and its pure diagram dependencies in isolation.
@@ -44,11 +45,43 @@ for (const [a, b, k] of [[2, 2, 0], [2, 2, 1], [1, 2, 0], [3, 4, 2], [4, 2, 1], 
     }
   }
 }
-if (leafPower(7, 2) !== 'n^(log_2 7)' || leafPower(4, 2) !== 'n^2') {
+if (leafPower(7, 2) !== 'n^{\\log_{2} 7}' || leafPower(4, 2) !== 'n^2') {
   throw new Error('Leaf exponents must be exact.');
 }
 
 const lessons = course.units.flatMap((unit) => unit.lessons || []);
+
+// Check the authored TeX before it reaches the browser's forgiving renderer.
+function checkMath(value, key = '') {
+  if (key === 'svg') return;
+  if (typeof value === 'string') {
+    const parts = value.split('$');
+    if (parts.length % 2 !== 1) throw new Error(`Unmatched math delimiter in ${value}`);
+    const expressions = key === 'latex' ? [value] : parts.filter((_, i) => i % 2);
+    for (const expression of expressions) {
+      if (!expression.trim()) throw new Error('Empty math expression.');
+      katex.renderToString(expression, { throwOnError: true, trust: false });
+    }
+  } else if (value && typeof value === 'object') {
+    for (const [k, child] of Object.entries(value)) checkMath(child, k);
+  }
+}
+
+for (const lesson of course.units[1].lessons) {
+  checkMath(lesson.richContent);
+  checkMath(lesson.practice);
+  for (const block of lesson.richContent) {
+    if (block.type === 'derivation' && (!block.title || !block.steps?.length ||
+        block.steps.some(step => !step.latex || !step.note))) {
+      throw new Error(`Incomplete derivation in ${lesson.title}`);
+    }
+    if (block.type === 'table' && (!block.caption || !block.rows?.length ||
+        block.columnStyles?.length !== block.columns.length ||
+        block.rows.some(row => row.length !== block.columns.length || row.some(cell => !cell)))) {
+      throw new Error(`Incomplete study table in ${lesson.title}`);
+    }
+  }
+}
 const blocks = lessons.flatMap((lesson) => lesson.richContent || []);
 const artifactIds = new Set(
   blocks.filter((block) => block.type === 'interactive').map((block) => block.artifact)

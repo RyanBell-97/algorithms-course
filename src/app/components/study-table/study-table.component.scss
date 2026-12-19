@@ -1,0 +1,162 @@
+:host {
+  display: block;
+  container-type: inline-size;
+  margin: 20px 0 30px;
+}
+.tools, button, [data-pattern] {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.tools {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px 24px;
+  margin-bottom: 14px;
+}
+p {
+  margin: 0;
+  flex: 1 1 320px;
+  max-width: 76ch;
+  font-size: 15px;
+  color: var(--text-secondary);
+  line-height: 1.65;
+}
+button {
+  background: var(--surface);
+  color: var(--accent);
+  font-weight: 550;
+  padding: 8px 11px;
+  font-size: 13px;
+  line-height: 1.4;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  cursor: pointer;
+}
+button:hover { background: var(--accent-soft); border-color: var(--accent); }
+i { font-size: 17px; }
+.reveal {
+  display: inline-flex;
+  margin: 2px 6px 2px 0;
+  padding: 5px 9px;
+}
+table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 15px;
+  line-height: 1.6;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+th, td {
+  text-align: inherit;
+  vertical-align: middle;
+  padding: 13px clamp(10px, 1.7cqi, 20px);
+}
+thead th {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--surface-raised);
+}
+thead th:first-child { border-top-left-radius: var(--radius); }
+thead th:last-child { border-top-right-radius: var(--radius); }
+tbody :is(th, td) { border-top: 1px solid var(--border); }
+tbody th {
+  color: var(--text);
+  font-weight: 560;
+  min-width: 9em;
+}
+tbody tr:nth-child(even) { background: color-mix(in srgb, var(--surface-raised) 40%, transparent); }
+tbody tr:hover, tbody tr:focus-within { background: var(--surface-hover); }
+tbody tr:last-child th { border-bottom-left-radius: var(--radius); }
+tbody tr:last-child td:last-child { border-bottom-right-radius: var(--radius); }
+[data-kind="result"] {
+  color: var(--accent-strong);
+  background: color-mix(in srgb, var(--accent-soft) 44%, transparent);
+  border-left: 1px solid var(--border);
+}
+thead [data-kind="result"] { background: var(--accent-soft); }
+[data-kind="parameter"] { text-align: center; }
+[data-pattern] {
+  font-size: 13px;
+  font-weight: 560;
+  white-space: nowrap;
+  color: var(--accent);
+}
+[data-pattern="Root-heavy"] { color: var(--warning); }
+[data-pattern="Leaf-heavy"] { color: var(--info); }
+.key { display: none; }
+.wide :is(th, td) { padding-inline: clamp(7px, 1.1cqi, 16px); }
+.wide th:first-child { padding-left: 15px; }
+.wide tbody th { min-width: 7em; }
+.wide tbody { font-size: 14px; }
+
+// Keep a single accessible table and repeat column labels visually on narrow layouts.
+@mixin stacked {
+  &, tbody { display: block; border: 0; }
+  thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  tbody th, tbody td {
+    display: block;
+    text-align: left;
+    flex: 1 0 100%;
+    padding: 10px 14px;
+    border: 0;
+    min-width: 0;
+  }
+  tbody th:first-child {
+    background: var(--surface-raised);
+    border-radius: var(--radius) var(--radius) 0 0;
+    color: var(--text);
+    font-size: 16px;
+  }
+  tbody [data-kind="parameter"] { flex: 1 0 30%; }
+  tbody [data-kind="result"] {
+    border-top: 1px solid var(--border);
+    border-radius: 0 0 var(--radius) var(--radius);
+  }
+  .key {
+    display: block;
+    color: var(--text-muted);
+    font-weight: 550;
+    font-size: 12px;
+    margin-bottom: 2px;
+  }
+  .value { display: inline; }
+  .value[data-pattern] { display: inline-flex; }
+  tbody td[data-kind="result"], tbody td[data-kind="pattern"] {
+    display: flex;
+    align-items: center;
+    gap: 6px 12px;
+    flex-wrap: wrap;
+    .key { margin: 0 auto 0 0; }
+  }
+  .reveal { margin: 0; }
+  @container (min-width: 390px) {
+    tbody [data-kind="text"] { flex: 1 0 50%; }
+  }
+}
+@container (max-width: 779px) {
+  table.wide { @include stacked; }
+}
+@container (max-width: 555px) {
+  table:not(.wide) { @include stacked; }
+}

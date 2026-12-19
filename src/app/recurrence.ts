@@ -8,9 +8,9 @@ export function recurrenceLevels(a: number, b: number, k: number, height: number
   });
 }
 
-// Keep nonintegral exponents symbolic. Rounding them changes the Θ class.
+// Return TeX and keep nonintegral exponents symbolic. Rounding changes the Θ class.
 export function leafPower(a: number, b: number): string {
   const power = Math.round(Math.log(a) / Math.log(b));
-  if (b ** power !== a) return `n^(log_${b} ${a})`;
+  if (b ** power !== a) return `n^{\\log_{${b}} ${a}}`;
   return power === 0 ? '1' : power === 1 ? 'n' : `n^${power}`;
 }

@@ -1,0 +1,54 @@
+<div class="tools">
+  <p [id]="captionId"><app-math-text [text]="block.caption"></app-math-text></p>
+  @if (block.columnStyles?.includes('result')) {
+    <button type="button" class="practice" (click)="togglePractice()">
+      <i class="ph" [class.ph-eye]="practicing" [class.ph-eye-slash]="!practicing" aria-hidden="true"></i>
+      {{ practicing ? 'Show all results' : 'Hide results' }}
+    </button>
+  }
+</div>
+<table [attr.aria-labelledby]="captionId" role="table"
+       [class.wide]="(block.columns?.length || 0) > 4">
+  <thead role="rowgroup">
+    <tr role="row">
+      @for (column of block.columns; track $index) {
+        <th role="columnheader" scope="col" [attr.data-kind]="block.columnStyles?.[$index]">
+          <app-math-text [text]="column"></app-math-text>
+        </th>
+      }
+    </tr>
+  </thead>
+  <tbody role="rowgroup">
+    @for (row of block.rows; track $index; let r = $index) {
+      <tr role="row">
+        @for (cell of row; track $index; let c = $index) {
+          @let kind = block.columnStyles?.[c];
+          @if (c === 0) {
+            <th role="rowheader" scope="row" [attr.data-kind]="kind">
+              <app-math-text [text]="cell"></app-math-text>
+            </th>
+          } @else {
+            <td role="cell" [attr.data-kind]="kind">
+              <span class="key" aria-hidden="true"><app-math-text [text]="block.columns?.[c]"></app-math-text></span>
+              @if (kind === 'result' && practicing) {
+                <button type="button" class="reveal" (click)="toggleRow(r)" [attr.aria-expanded]="revealed.has(r)"
+                        [attr.aria-label]="(revealed.has(r) ? 'Hide' : 'Reveal') + ' result for row ' + (r + 1)">
+                  {{ revealed.has(r) ? 'Hide' : 'Reveal' }}
+                </button>
+                <span aria-live="polite">@if (revealed.has(r)) {<app-math-text [text]="cell"></app-math-text>}</span>
+              } @else {
+                <span class="value" [attr.data-pattern]="kind === 'pattern' ? cell : null">
+                  @if (kind === 'pattern') {
+                    <i class="ph" aria-hidden="true" [class.ph-trend-down]="cell === 'Root-heavy'"
+                       [class.ph-trend-up]="cell === 'Leaf-heavy'" [class.ph-equals]="cell === 'Uniform'"></i>
+                  }
+                  <app-math-text [text]="cell"></app-math-text>
+                </span>
+              }
+            </td>
+          }
+        }
+      </tr>
+    }
+  </tbody>
+</table>

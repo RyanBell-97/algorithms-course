@@ -8,6 +8,8 @@ import { COURSE } from '../course';
 import { Lesson, PracticeQuestion, RichLessonBlock, Unit } from '../course.models';
 import { FormulaRendererComponent } from '../components/formula-renderer/formula-renderer.component';
 import { MathTextComponent } from '../components/math-text/math-text.component';
+import { DerivationComponent } from '../components/derivation/derivation.component';
+import { StudyTableComponent } from '../components/study-table/study-table.component';
 import { AlgoDsArtifactsComponent } from '../components/interactive-artifacts/algo-ds-artifacts/algo-ds-artifacts.component';
 import { ThemeService } from '../theme.service';
 
@@ -27,6 +29,8 @@ const COMPLETION_KEY = 'algorithms-course.completed-lessons.v1';
     RouterLink,
     FormulaRendererComponent,
     MathTextComponent,
+    DerivationComponent,
+    StudyTableComponent,
     AlgoDsArtifactsComponent
   ],
   templateUrl: './course-page.component.html',

@@ -46,8 +46,13 @@ export interface ExerciseItem {
   solution?: string;
 }
 
+export interface DerivationStep {
+  latex: string;
+  note: string;
+}
+
 export interface RichLessonBlock {
-  type: 'heading' | 'paragraph' | 'callout' | 'formula' | 'code' | 'diagram' | 'table' | 'list' | 'interactive' | 'exercises';
+  type: 'heading' | 'paragraph' | 'callout' | 'formula' | 'derivation' | 'code' | 'diagram' | 'table' | 'list' | 'interactive' | 'exercises';
   artifact?: string;
   text?: string;
   title?: string;
@@ -55,13 +60,16 @@ export interface RichLessonBlock {
   tone?: 'intuition' | 'warning' | 'proof' | 'tip';
   latex?: string;
   display?: boolean;
+  steps?: DerivationStep[];
   language?: string;
   code?: string;
   svg?: string;
   layout?: 'paired';
   caption?: string;
   columns?: string[];
+  columnStyles?: ('subject' | 'text' | 'parameter' | 'pattern' | 'result')[];
   rows?: string[][];
+  ordered?: boolean;
   items?: string[];
   exercises?: ExerciseItem[];
   difficulty?: 'easy' | 'medium' | 'hard';

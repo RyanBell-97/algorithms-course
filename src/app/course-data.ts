@@ -3324,13 +3324,13 @@ const u2 = {
         },
         {
           type: 'paragraph',
-          text: 'A recurrence describes a cost T(n) using costs on smaller inputs. To solve it, we can find an exact formula or give a tight asymptotic bound. Iteration means repeatedly expanding the recursive calls until we can see a sum.'
+          text: 'A recurrence describes the cost $T(n)$ using costs on smaller inputs. A solution can be an exact formula or a tight asymptotic bound. In iteration, you keep expanding the recursive calls until you can see a sum.'
         },
         {
           type: 'callout',
           tone: 'intuition',
           title: 'Why this matters',
-          text: 'A merge sort model gives T(n) = 2T(n/2) + n. How can two calls and one linear merge lead to Θ(n log n)? We will count the work at each depth. Throughout this unit lg means log₂. For exact equal splits, assume n is a power of the divisor unless rounding is shown.'
+          text: 'Merge sort makes two calls and pays for one linear merge. Why does $T(n)=2T(n/2)+n$ give $\\Theta(n\\log n)$? Count the work at each depth. Throughout this unit, $\\lg n=\\log_2 n$. For exact equal splits, assume $n$ is a power of the divisor unless rounding is shown.'
         },
         // ── 2. The mechanical procedure ─────────────────────────────────
         {
@@ -3340,103 +3340,106 @@ const u2 = {
         },
         {
           type: 'list',
+          ordered: true,
           items: [
-            'Start with the recurrence T(n) = (recursive part) + (non-recursive cost).',
-            'Replace the T(...) on the right-hand side using the same recurrence.',
-            'Repeat until you reach the base case T(1) or T(0).',
-            'Collect the non-recursive costs into a single sum over all levels.',
-            'Evaluate the sum using a known series identity (arithmetic, geometric, etc.).',
-            'State the result in Θ-notation.'
+            'Separate the recursive calls from the work done by the current call.',
+            'Expand each remaining call using the same recurrence.',
+            'Stop at the base case, often $T(1)$ or $T(0)$.',
+            'Sum the work at the internal levels and add the base costs.',
+            'Evaluate the sum using an arithmetic or geometric series when possible.',
+            'Keep the leading term to give a tight $\\Theta$ bound.'
           ]
         },
         // ── 3. Worked example 1 ─────────────────────────────────────────
         {
           type: 'heading',
-          text: 'Worked example 1: T(n) = T(n − 1) + n',
+          text: 'Example 1 · Adding consecutive numbers',
           level: 2
         },
         {
           type: 'paragraph',
-          text: 'Suppose each call on size k adds k units of work and makes one call on size k − 1. Use T(1) = c, a fixed positive cost. Start with c = 1 to count the tiles in this example.'
+          text: 'In $T(n)=T(n-1)+n$, a call of size $k>1$ does $k$ units of work before calling size $k-1$. Let $T(1)=c$ for a fixed $c>0$. The picture uses $c=1$.'
         },
         {
           type: 'diagram',
           layout: 'paired',
           title: 'From five calls to a triangle',
-          caption: 'Let T(1) = 1. Each row records one call. Rotate a copy of the staircase to fill the missing tiles. Together the copies form a rectangle with n rows and n + 1 columns, so one costs n(n + 1)/2.',
+          caption: 'Each row represents one call. Two copies of the staircase fill a rectangle with $n$ rows and $n+1$ columns. One staircase therefore contains $n(n+1)/2$ tiles.',
           svg: recurrenceDiagrams.unroll
         },
         {
-          type: 'code',
-          title: 'Unrolling step by step',
-          code: 'T(n) = T(n−1) + n\n     = T(n−2) + (n−1) + n\n     = T(n−3) + (n−2) + (n−1) + n\n     ...\n     = T(1) + 2 + 3 + ... + n\n     = c − 1 + (1 + 2 + ... + n)\n     = c − 1 + n(n+1)/2'
-        },
-        {
-          type: 'formula',
-          latex: 'T(n) = c - 1 + \\frac{n(n+1)}{2} = \\Theta(n^2)',
-          display: true,
-          caption: 'The sum starts at 2. Adding 1 to use the arithmetic series requires subtracting 1 as well.'
+          type: 'derivation',
+          title: 'Unroll to the base case',
+          steps: [
+            { latex: 'T(n)=T(n-1)+n', note: 'Set aside the cost of the first call.' },
+            { latex: 'T(n)=T(n-2)+(n-1)+n', note: 'Expand the call of size $n-1$.' },
+            { latex: 'T(n)=T(1)+2+3+\\cdots+n', note: 'Stop at size one after $n-1$ steps.' },
+            { latex: 'T(n)=c-1+\\sum_{k=1}^{n}k', note: 'Include the missing $1$ in the sum and subtract it outside.' },
+            { latex: 'T(n)=c-1+\\dfrac{n(n+1)}{2}', note: 'Use the sum of the first $n$ integers.' },
+            { latex: 'T(n)=\\Theta(n^2)', note: 'The leading term is $n^2/2$.' }
+          ]
         },
         {
           type: 'callout',
           tone: 'practice',
-          title: 'Useful shortcut',
-          text: 'Whenever unrolling produces 1 + 2 + ... + n, the answer is Θ(n²). Memorize this series identity — it appears constantly.'
+          title: 'Check the picture',
+          text: 'For $n=5$ and $c=1$, the formula gives $5\\cdot6/2=15$. Check that against the staircase above.'
         },
         // ── 4. Worked example 2 ─────────────────────────────────────────
         {
           type: 'heading',
-          text: 'Worked example 2: T(n) = 2 T(n/2) + 1',
+          text: 'Example 2 · Two calls and one extra operation',
           level: 2
         },
         {
           type: 'paragraph',
-          text: 'Each internal call splits into two half-size calls and adds one unit of work. As the number of calls doubles, so does the work per internal level. Let n be a power of two and T(1) = c.'
+          text: 'In $T(n)=2T(n/2)+1$, each internal call costs one unit and creates two children. As the number of calls doubles, so does the work per internal level. Let $n$ be a power of two and $T(1)=c>0$.'
         },
         {
-          type: 'code',
-          title: 'Unrolling',
-          code: 'T(n) = 2 T(n/2) + 1\n     = 2 [2 T(n/4) + 1] + 1         = 4 T(n/4) + 2 + 1\n     = 4 [2 T(n/8) + 1] + 2 + 1     = 8 T(n/8) + 4 + 2 + 1\n     ...\nAfter i steps:  T(n) = 2ⁱ T(n/2ⁱ) + (2ⁱ - 1)\nBase case at n/2ⁱ = 1  =>  i = lg n\n     T(n) = n * T(1) + (n - 1) = n * c + n - 1'
-        },
-        {
-          type: 'formula',
-          latex: 'T(n) = n \\cdot T(1) + (n - 1) = \\Theta(n)',
-          display: true,
-          caption: 'The geometric series 1 + 2 + 4 + ... + n/2 = n − 1 gives a linear closed form.'
+          type: 'derivation',
+          title: 'Count the calls at each depth',
+          steps: [
+            { latex: 'T(n)=2T(n/2)+1', note: 'Two child calls remain after the root.' },
+            { latex: 'T(n)=4T(n/4)+2+1', note: 'Expand both children. Each adds one unit.' },
+            { latex: 'T(n)=8T(n/8)+4+2+1', note: 'The next four calls add four more units.' },
+            { latex: 'T(n)=2^i T(n/2^i)+(2^i-1)', note: 'After $i$ splits, the internal costs sum to $1+2+\\cdots+2^{i-1}=2^i-1$.' },
+            { latex: 'n/2^i=1\\ \\Rightarrow\\ i=\\lg n', note: 'At this depth there are $2^i=n$ leaves.' },
+            { latex: 'T(n)=nc+n-1=\\Theta(n)', note: 'Add $n$ base calls at cost $c$ to the $n-1$ internal operations.' }
+          ]
         },
         {
           type: 'diagram',
           layout: 'paired',
           title: 'One unit per call can still mean linear work',
-          caption: 'For T(n) = 2T(n/2) + 1 with T(1) = 1, each split doubles the number of calls. There are n − 1 internal calls and n leaves, giving 2n − 1 units.',
+          caption: 'With $T(1)=1$, the $n-1$ internal calls and $n$ leaves together cost $2n-1$ units.',
           svg: recurrenceDiagrams.constantSplit
         },
         // ── 5. Worked example 3 ─────────────────────────────────────────
         {
           type: 'heading',
-          text: 'Worked example 3: T(n) = T(n − 1) + n²',
+          text: 'Example 3 · Adding squares',
           level: 2
         },
         {
           type: 'paragraph',
-          text: 'Same structure as example 1, but the per-level cost is quadratic instead of linear.'
+          text: 'In $T(n)=T(n-1)+n^2$, the input still shrinks by one at each step. This time a size-$k$ internal call costs $k^2$. Keep $T(1)=c>0$.'
         },
         {
-          type: 'code',
-          title: 'Unrolling',
-          code: 'T(n) = T(n−1) + n²\n     = T(n−2) + (n−1)² + n²\n     ...\n     = T(1) + 2² + 3² + ... + n²\n     = c − 1 + n(n+1)(2n+1)/6'
-        },
-        {
-          type: 'formula',
-          latex: 'T(n) = c - 1 + \\frac{n(n+1)(2n+1)}{6} = \\Theta(n^3)',
-          display: true,
-          caption: 'The sum of squares gives a cubic closed form.'
+          type: 'derivation',
+          title: 'Sum the square costs',
+          steps: [
+            { latex: 'T(n)=T(n-1)+n^2', note: 'The first call contributes $n^2$.' },
+            { latex: 'T(n)=T(n-2)+(n-1)^2+n^2', note: 'Expand once more to see the next square.' },
+            { latex: 'T(n)=c+\\sum_{k=2}^{n}k^2', note: 'Stop at $T(1)$ and add the internal costs.' },
+            { latex: 'T(n)=c-1+\\dfrac{n(n+1)(2n+1)}{6}', note: 'Use the sum of squares and remove the extra $1^2$.' },
+            { latex: 'T(n)=\\Theta(n^3)', note: 'The leading term is $n^3/3$.' }
+          ]
         },
         {
           type: 'diagram',
           layout: 'paired',
           title: 'How square costs add up to cubic work',
-          caption: 'At n = 8 the gold rectangle fits under the last four bars. In general at least half the terms are at least (n/2)², and all n terms are at most n². Here T(1) = 1.',
+          caption: 'The gold rectangle fits under the last four bars at $n=8$. In general, at least half the terms are at least $(n/2)^2$, and all $n$ terms are at most $n^2$. Here $T(1)=1$.',
           svg: recurrenceDiagrams.squares
         },
         // ── 6. Pattern table ────────────────────────────────────────────
@@ -3447,18 +3450,19 @@ const u2 = {
         },
         {
           type: 'table',
-          caption: 'Each sum covers the internal calls only. Add the base costs in the third column. Here k ≥ 0 is fixed and T(1) is a positive constant.',
+          caption: 'Add internal work to base work to get the total. Assume fixed $k\\ge 0$, $c>0$ and positive constant $T(1)$.',
+          columnStyles: ['subject', 'text', 'parameter', 'result'],
           columns: ['Recurrence', 'Internal work', 'Base work', 'Growth'],
           rows: [
-            ['T(n) = T(n−1) + c',    'c(n − 1) for c > 0',   'T(1)',  'Θ(n)'],
-            ['T(n) = T(n−1) + n',    '2 + 3 + … + n',        'T(1)',  'Θ(n²)'],
-            ['T(n) = T(n−1) + n²',   '2² + 3² + … + n²',     'T(1)',  'Θ(n³)'],
-            ['T(n) = T(n−1) + nᵏ',   '2ᵏ + 3ᵏ + … + nᵏ',     'T(1)',  'Θ(nᵏ⁺¹)'],
-            ['T(n) = 2T(n/2) + 1',   '1 + 2 + … + n/2',      'nT(1)', 'Θ(n)'],
-            ['T(n) = 2T(n/2) + n',   'n lg n',               'nT(1)', 'Θ(n log n)'],
-            ['T(n) = 2T(n/2) + n²',  'n² + n²/2 + … + 2n',   'nT(1)', 'Θ(n²)'],
-            ['T(n) = 3T(n/3) + n',   'n log₃ n',             'nT(1)', 'Θ(n log n)'],
-            ['T(n) = T(n/2) + 1',    'lg n',                 'T(1)',  'Θ(log n)']
+            ['$T(n)=T(n-1)+c$', '$c(n-1)$', '$T(1)$', '$\\Theta(n)$'],
+            ['$T(n)=T(n-1)+n$', '$2+3+\\cdots+n$', '$T(1)$', '$\\Theta(n^2)$'],
+            ['$T(n)=T(n-1)+n^2$', '$2^2+3^2+\\cdots+n^2$', '$T(1)$', '$\\Theta(n^3)$'],
+            ['$T(n)=T(n-1)+n^k$', '$2^k+3^k+\\cdots+n^k$', '$T(1)$', '$\\Theta(n^{k+1})$'],
+            ['$T(n)=2T(n/2)+1$', '$1+2+4+\\cdots+n/2$', '$nT(1)$', '$\\Theta(n)$'],
+            ['$T(n)=2T(n/2)+n$', '$n\\lg n$', '$nT(1)$', '$\\Theta(n\\log n)$'],
+            ['$T(n)=2T(n/2)+n^2$', '$n^2+n^2/2+\\cdots+2n$', '$nT(1)$', '$\\Theta(n^2)$'],
+            ['$T(n)=3T(n/3)+n$', '$n\\log_3 n$', '$nT(1)$', '$\\Theta(n\\log n)$'],
+            ['$T(n)=T(n/2)+1$', '$\\lg n$', '$T(1)$', '$\\Theta(\\log n)$']
           ]
         },
         // ── 7. Common pitfalls ──────────────────────────────────────────
@@ -3471,7 +3475,7 @@ const u2 = {
           type: 'callout',
           tone: 'warning',
           title: 'Watch out for these mistakes',
-          text: 'Count the base calls as well as the internal calls. There can be many leaves, even when each one costs a constant. For example, 2T(n/2) + n has lg n internal levels costing n each, followed by n leaves. Distinguish the arithmetic sum 1 + 2 + … + n from the geometric sum 1 + 2 + 4 + … + n.'
+          text: 'Count the leaves exactly once. For $T(n)=2T(n/2)+n$, there are $\\lg n$ internal levels costing $n$ each, followed by $n$ leaves. Check whether successive terms differ by a fixed amount, as in $1+2+3+\\cdots+n$, or a fixed factor, as in $1+2+4+\\cdots+n$.'
         },
         // ── 8. Exercises ────────────────────────────────────────────────
         {
@@ -3490,14 +3494,14 @@ const u2 = {
             {
               id: 'u2l1-E1',
               source: 'L1 · unrolling',
-              question: 'Solve T(n) = T(n − 1) + 5 with T(1) = 5 by iteration.',
-              solution: 'Unroll: T(n) = T(n−1) + 5 = T(n−2) + 5 + 5 = ... = T(1) + 5(n−1) = 5 + 5(n−1) = 5n. So T(n) = Θ(n).'
+              question: 'Solve $T(n)=T(n-1)+5$ with $T(1)=5$ by iteration.',
+              solution: 'After $n-1$ expansions, $T(n)=T(1)+5(n-1)$. Substituting $T(1)=5$ gives $T(n)=5n=\\Theta(n)$.'
             },
             {
               id: 'u2l1-E2',
               source: 'L1 · series',
-              question: 'Identify the sum that results from unrolling T(n) = T(n − 1) + 3n, and give the Θ-class.',
-              solution: 'The sum is T(1) + 3(2 + 3 + … + n) = T(1) − 3 + 3n(n+1)/2. Any fixed base cost gives Θ(n²).'
+              question: 'What sum results from unrolling $T(n)=T(n-1)+3n$? Give its growth rate.',
+              solution: 'The sum is $T(1)+3(2+3+\\cdots+n)$. It equals $T(1)-3+3n(n+1)/2$. Any fixed base cost gives $\\Theta(n^2)$.'
             }
           ]
         },
@@ -3508,14 +3512,14 @@ const u2 = {
             {
               id: 'u2l1-M1',
               source: 'L1 · divide-and-conquer',
-              question: 'Solve T(n) = 4 T(n/2) + n by iteration. Show the per-level cost, count the levels, and identify the dominating term.',
-              solution: 'At depth i, 4ⁱ calls each pay n/2ⁱ, so the first three levels cost n, 2n and 4n. The lg n internal levels sum to n(1 + 2 + … + n/2) = n(n − 1). The n² leaves add n²T(1). The whole tree costs Θ(n²).'
+              question: 'Solve $T(n)=4T(n/2)+n$ by iteration. Find the cost per level, count the levels and identify the dominant term.',
+              solution: 'At depth $i$, each of $4^i$ calls pays $n/2^i$. The first three internal levels cost $n$, $2n$ and $4n$. The $\\lg n$ internal levels sum to $n(1+2+\\cdots+n/2)=n(n-1)$. The $n^2$ leaves add $n^2T(1)$, giving $\\Theta(n^2)$ overall.'
             },
             {
               id: 'u2l1-M2',
               source: 'L1 · sum of cubes',
-              question: 'Solve T(n) = T(n − 1) + n³ with T(1) = 1 and express the answer in Θ-notation.',
-              solution: 'Unrolling gives 1³ + 2³ + ... + n³ = [n(n+1)/2]² = Θ(n⁴). The sum of cubes equals the square of the arithmetic series.'
+              question: 'Solve $T(n)=T(n-1)+n^3$ with $T(1)=1$. Give a tight bound.',
+              solution: 'The sum of cubes equals the square of the sum of integers. Thus $1^3+2^3+\\cdots+n^3=[n(n+1)/2]^2=\\Theta(n^4)$.'
             }
           ]
         }
@@ -3534,12 +3538,12 @@ const u2 = {
         practice: 'apply iteration to T(n) = T(n-1) + n².'
       }),
       practice: [
-        mcq('algods-u2-l1-q1', 'With T(1) = 1, which sum equals T(n) for T(n) = T(n−1) + n?',
-          ['n', '1 + 2 + ... + n', 'n²', '2ⁿ'],
-          1, 'Each unrolling adds one extra term equal to the current n; the total is the standard arithmetic series.'),
-        mcq('algods-u2-l1-q2', 'What is the growth rate of T(n) = 2T(n/2) + 1 with T(1) = 1?',
-          ['Θ(log n)', 'Θ(n)', 'Θ(n log n)', 'Θ(n²)'],
-          1, 'The n − 1 internal calls and n unit leaves give exactly 2n − 1 for powers of two. This is Θ(n).')
+        mcq('algods-u2-l1-q1', 'With $T(1)=1$, which sum equals $T(n)$ for $T(n)=T(n-1)+n$?',
+          ['$n$', '$1+2+\\cdots+n$', '$n^2$', '$2^n$'],
+          1, 'Each expansion adds the current input size. The base case supplies the last unit.'),
+        mcq('algods-u2-l1-q2', 'What is the growth rate of $T(n)=2T(n/2)+1$ with $T(1)=1$?',
+          ['$\\Theta(\\log n)$', '$\\Theta(n)$', '$\\Theta(n\\log n)$', '$\\Theta(n^2)$'],
+          1, 'The $n-1$ internal calls and $n$ unit leaves give exactly $2n-1$ for powers of two. This is $\\Theta(n)$.')
       ]
     },
     // ═══════════════════════════════════════════════════════════════════════
@@ -3559,13 +3563,13 @@ const u2 = {
         },
         {
           type: 'paragraph',
-          text: 'In T(n) = aT(n/b) + f(n), the positive integer a counts child calls. Each internal call on size s does f(s) work and creates those calls on size s/b. A leaf pays T(1). Assume b > 1 and n = bʰ. The root is at depth 0 and the leaves are at depth h = log_b n.'
+          text: 'In $T(n)=aT(n/b)+f(n)$, each internal call of size $s$ does $f(s)$ work and creates $a$ children of size $s/b$. Each leaf costs $T(1)$. Assume $a$ is a positive integer, $b>1$ and $n=b^h$ for an integer $h\\ge 0$. The root is at depth $0$ and the leaves are at depth $h=\\log_b n$.'
         },
         {
           type: 'callout',
           tone: 'intuition',
           title: 'Key insight',
-          text: 'Multiply the number of calls by the work per call. There are h internal levels, numbered 0 through h − 1, and one leaf level. The tree has h + 1 levels in total.'
+          text: 'Multiply the number of calls by the work per call. Internal depths run from $0$ through $h-1$. The leaves occupy one more level, so the tree has $h+1$ levels in all.'
         },
         // ── 2. Per-level cost formula ───────────────────────────────────
         {
@@ -3575,15 +3579,15 @@ const u2 = {
         },
         {
           type: 'formula',
-          latex: 'W_i = a^i f(n/b^i), \\quad 0 \\le i < h',
+          latex: 'W_i=a^i f(n/b^i),\\qquad 0\\le i<h',
           display: true,
-          caption: 'At an internal depth i, there are aⁱ calls of size n/bⁱ.'
+          caption: 'At internal depth $i$, there are $a^i$ calls of size $n/b^i$.'
         },
         {
           type: 'formula',
-          latex: 'T(n) = \\sum_{i=0}^{h-1} a^i f(n/b^i) + a^h T(1)',
+          latex: 'T(n)=\\sum_{i=0}^{h-1}W_i+a^h T(1)',
           display: true,
-          caption: 'The last term counts the leaves. There are aʰ of them. The internal sum stops one level earlier.'
+          caption: 'The sum covers internal work. The final term adds the cost of all $a^h$ leaves.'
         },
         // ── 3. Three patterns ───────────────────────────────────────────
         {
@@ -3593,31 +3597,32 @@ const u2 = {
         },
         {
           type: 'table',
-          caption: 'For f(n) = c nᵏ with fixed c > 0, the ratio between successive internal levels is a/bᵏ. Assume T(1) is a positive constant.',
-          columns: ['Pattern', 'Per-level cost trend', 'Who dominates?', 'Result'],
+          caption: 'For $f(n)=cn^k$, successive internal levels have cost ratio $r=a/b^k$. Assume fixed $c>0$, fixed $k$ and positive constant $T(1)$.',
+          columnStyles: ['subject', 'parameter', 'text', 'result'],
+          columns: ['Pattern', 'Ratio', 'Work by depth', 'Total cost'],
           rows: [
-            ['Uniform',    'Same at every level',  'All levels equally',  'Θ(f(n) · log n)'],
-            ['Root-heavy', 'Decreasing geometrically', 'Root (level 0)', 'Θ(f(n))'],
-            ['Leaf-heavy', 'Increasing geometrically', 'Leaves (last level)', 'Θ(n^{log_b a})']
+            ['Uniform', '$r=1$', 'Each internal level costs the same.', '$\\Theta(f(n)\\log n)$'],
+            ['Root-heavy', '$r<1$', 'Costs shrink geometrically from the root.', '$\\Theta(f(n))$'],
+            ['Leaf-heavy', '$r>1$', 'Costs grow geometrically toward the leaves.', '$\\Theta(n^{\\log_b a})$']
           ]
         },
         {
           type: 'callout',
           tone: 'tip',
           title: 'Quick check',
-          text: 'For a power cost f(n) = c nᵏ, multiply the number of calls by a and the cost per call by 1/bᵏ at each split. A ratio below 1 favors the root, a ratio of 1 gives equal internal levels, and a ratio above 1 favors the leaves. With other functions the ratio may change with depth.'
+          text: 'Each split multiplies the number of calls by $a$ and the power cost per call by $1/b^k$. Multiply those factors to get $r$. For other functions the ratio may change with depth.'
         },
         // ── 4. Merge-sort recursion tree diagram ────────────────────────
         {
           type: 'heading',
-          text: 'Visual: merge sort recursion tree',
+          text: 'Merge sort’s recursion tree',
           level: 2
         },
         {
           type: 'diagram',
           layout: 'paired',
           title: 'Why every merge level costs eight units',
-          caption: 'Each box represents a call and each dot is one unit of work. With T(1) = 1 there are three merge levels plus one row of leaves. Count the leaves only once.',
+          caption: 'Each box represents a call and each dot is one unit of work. With $T(1)=1$ there are three merge levels plus one row of leaves. Count the leaves only once.',
           svg: recurrenceDiagrams.merge
         },
         // ── 5. Interactive ──────────────────────────────────────────────
@@ -3634,36 +3639,38 @@ const u2 = {
         // ── 6. Worked example: T(n) = 3T(n/4) + cn² ────────────────────
         {
           type: 'heading',
-          text: 'Worked example: T(n) = 3 T(n/4) + cn²',
+          text: 'Example · A root-heavy tree',
           level: 2
         },
         {
           type: 'paragraph',
-          text: 'This is a root-heavy recurrence. At each level the per-level cost shrinks geometrically.'
+          text: 'Consider $T(n)=3T(n/4)+cn^2$ with fixed $c>0$, $n=4^h$ and positive constant $T(1)$. How much of the total cost comes from the root?'
         },
         {
           type: 'diagram',
           layout: 'paired',
           title: 'Why the root does most of the work',
-          caption: 'For T(n) = 3T(n/4) + n² and T(1) = 1, each highlighted square represents one child’s work. Together the three children cost 3/16 as much as the parent.',
+          caption: 'The picture uses $c=1$ and $T(1)=1$. Each highlighted square represents one child’s work. Together the three children cost $3/16$ as much as the parent.',
           svg: recurrenceDiagrams.shrinking
         },
         {
-          type: 'code',
-          title: 'Level-by-level costs',
-          code: 'Level 0     1 × cn²           = cn²\nLevel 1     3 × c(n/4)²       = (3/16)cn²\nLevel 2     9 × c(n/16)²      = (3/16)²cn²\nLevel i     3ⁱ × c(n/4ⁱ)²     = (3/16)ⁱcn²\n\nLet h = log₄ n and r = 3/16.\nInternal work = cn²(1 + r + … + r^(h−1))\n              = cn²(1 − r^h)/(1 − r)\n              ≤ (16/13)cn²\nLeaves        = 3^h T(1) ≤ n T(1)'
-        },
-        {
-          type: 'formula',
-          latex: 'T(n) = \\Theta(n^{2})',
-          display: true,
-          caption: 'The root alone costs cn². The finite series is bounded above by the infinite series, and the leaves add at most linear work.'
+          type: 'derivation',
+          title: 'Sum the work by level',
+          steps: [
+            { latex: 'W_0=cn^2', note: 'The root does all the work at depth zero.' },
+            { latex: 'W_1=3c(n/4)^2=\\tfrac{3}{16}cn^2', note: 'Each of the three children works on a quarter of the input.' },
+            { latex: 'W_2=9c(n/16)^2=(\\tfrac{3}{16})^2cn^2', note: 'Nine calls repeat the same reduction.' },
+            { latex: 'W_i=3^ic(n/4^i)^2=cn^2 r^i', note: 'Use $r=3/16$ at each internal depth $i<h$, where $h=\\log_4 n$.' },
+            { latex: '\\sum_{i=0}^{h-1}W_i=cn^2\\dfrac{1-r^h}{1-r}', note: 'Sum the geometric series. Since $0<r<1$, this is at most $(16/13)cn^2$.' },
+            { latex: '3^h T(1)\\le nT(1)', note: 'Add the leaves separately. Their count satisfies $3^h\\le4^h=n$.' },
+            { latex: 'T(n)=\\Theta(n^2)', note: 'The root alone costs $cn^2$. Internal work is at most a constant times that, and leaf work is at most linear.' }
+          ]
         },
         {
           type: 'callout',
           tone: 'practice',
           title: 'Root-heavy indicator',
-          text: 'If the ratio of level-(i+1) cost to level-i cost is a/b² < 1 (for f(n) = n²), the root dominates and T(n) = Θ(f(n)).'
+          text: 'With $f(n)=n^2$, the ratio is $a/b^2$. If $a<b^2$, internal costs shrink by a fixed factor and $T(n)=\\Theta(f(n))$.'
         },
         // ── 7. Comparison table ─────────────────────────────────────────
         {
@@ -3673,14 +3680,15 @@ const u2 = {
         },
         {
           type: 'table',
-          caption: 'Three classic recurrences and their tree patterns.',
-          columns: ['Recurrence', 'a', 'b', 'f(n)', 'Per-level ratio', 'Pattern', 'Result'],
+          caption: 'Five recurrences, three patterns. Compare the internal cost ratio $r$ with $1$ to predict which levels matter most.',
+          columnStyles: ['subject', 'parameter', 'parameter', 'parameter', 'pattern', 'result'],
+          columns: ['Recurrence', '$(a,b)$', '$f(n)$', 'Ratio $r$', 'Pattern', 'Total cost'],
           rows: [
-            ['T(n) = 2T(n/2) + n',    '2', '2', 'n',   '2·(1/2) = 1', 'Uniform',    'Θ(n log n)'],
-            ['T(n) = 3T(n/4) + n²',   '3', '4', 'n²',  '3/16 < 1',    'Root-heavy', 'Θ(n²)'],
-            ['T(n) = 4T(n/2) + n',    '4', '2', 'n',   '4·(1/2) = 2', 'Leaf-heavy', 'Θ(n²)'],
-            ['T(n) = 7T(n/2) + n²',   '7', '2', 'n²',  '7/4 > 1',     'Leaf-heavy', 'Θ(n^{lg 7})'],
-            ['T(n) = T(n/2) + 1',     '1', '2', '1',   '1·1 = 1',     'Uniform',    'Θ(log n)']
+            ['$T(n)=2T(n/2)+n$', '$(2,2)$', '$n$', '$2/2=1$', 'Uniform', '$\\Theta(n\\log n)$'],
+            ['$T(n)=3T(n/4)+n^2$', '$(3,4)$', '$n^2$', '$3/16<1$', 'Root-heavy', '$\\Theta(n^2)$'],
+            ['$T(n)=4T(n/2)+n$', '$(4,2)$', '$n$', '$4/2=2$', 'Leaf-heavy', '$\\Theta(n^2)$'],
+            ['$T(n)=7T(n/2)+n^2$', '$(7,2)$', '$n^2$', '$7/4>1$', 'Leaf-heavy', '$\\Theta(n^{\\lg 7})$'],
+            ['$T(n)=T(n/2)+1$', '$(1,2)$', '$1$', '$1/1=1$', 'Uniform', '$\\Theta(\\log n)$']
           ]
         },
         // ── 8. Exercises ────────────────────────────────────────────────
@@ -3696,14 +3704,14 @@ const u2 = {
             {
               id: 'u2l2-E1',
               source: 'L2 · level cost',
-              question: 'For T(n) = 3 T(n/3) + n, what is the total cost at level 1 of the recursion tree?',
-              solution: '3 nodes each doing n/3 work = 3 · (n/3) = n. The per-level cost is uniform.'
+              question: 'For $T(n)=3T(n/3)+n$, what is the total cost at depth one when the children are internal calls?',
+              solution: 'Each of three calls does $n/3$ work. Together they cost $3(n/3)=n$, just like the root.'
             },
             {
               id: 'u2l2-E2',
               source: 'L2 · tree depth',
-              question: 'How many levels does the recursion tree for T(n) = 2 T(n/4) + 1 have?',
-              solution: 'The subproblem size at level i is n/4ⁱ. Base case when n/4ⁱ = 1, so i = log₄ n. The tree has log₄ n + 1 levels (including level 0).'
+              question: 'How many levels does the tree for $T(n)=2T(n/4)+1$ have, including the leaves?',
+              solution: 'At depth $i$, the size is $n/4^i$. It reaches $1$ at $i=\\log_4 n$. Counting the root gives $\\log_4 n+1$ levels.'
             }
           ]
         },
@@ -3714,14 +3722,14 @@ const u2 = {
             {
               id: 'u2l2-M1',
               source: 'L2 · leaf-heavy',
-              question: 'Use a recursion tree to solve T(n) = 4 T(n/2) + n. Show the per-level cost at levels 0, 1, 2 and identify the pattern.',
-              solution: 'The first internal levels cost n, 2n and 4n. At depth i the cost is 2ⁱn. There are n² leaves, each with constant cost, and the internal sum is n(n − 1). The total is Θ(n²).'
+              question: 'Solve $T(n)=4T(n/2)+n$ with a recursion tree. Give the first three internal level costs and identify the pattern.',
+              solution: 'The first levels cost $n$, $2n$ and $4n$. Depth $i$ costs $2^i n$, so the tree is leaf-heavy. Internal work totals $n(n-1)$. The $n^2$ leaves each cost a constant, giving $\\Theta(n^2)$ overall.'
             },
             {
               id: 'u2l2-M2',
               source: 'L2 · Strassen',
-              question: 'Draw (or describe) the recursion tree for Strassen: T(n) = 7 T(n/2) + Θ(n²). Compute the per-level ratio and determine whether the tree is root-heavy, uniform, or leaf-heavy.',
-              solution: 'Model the extra work as cn². At depth 1, seven calls cost 7c(n/2)², a factor 7/4 times the root. This geometric increase makes the tree leaf-heavy. The 7 raised to lg n leaves give Θ(nᵖ) with p = lg 7 ≈ 2.807. Constant upper and lower multiples of n² give the same order.'
+              question: 'Describe the tree for Strassen’s $T(n)=7T(n/2)+\\Theta(n^2)$. Model the extra work as $cn^2$. What is the internal ratio and which levels dominate?',
+              solution: 'Seven children cost $7c(n/2)^2$, a factor of $7/4$ times the root. The tree is leaf-heavy. The $7^{\\lg n}=n^{\\lg 7}$ leaves give $\\Theta(n^{\\lg 7})$, where $\\lg 7\\approx2.807$. Constant upper and lower multiples of $n^2$ give the same order.'
             }
           ]
         }
@@ -3740,15 +3748,15 @@ const u2 = {
         practice: 'derive Θ(nˡᵍ ⁷) for Strassen via the tree of T(n) = 7 T(n/2) + Θ(n²).'
       }),
       practice: [
-        mcq('algods-u2-l2-q1', 'For T(n) = 2T(n/2) + n with T(1) = 1, how is work distributed?',
+        mcq('algods-u2-l2-q1', 'For $T(n)=2T(n/2)+n$ with $T(1)=1$, how is work distributed?',
           ['Only the root contributes work.', 'Only the leaves contribute work.', 'Every level contributes the same total work.', 'The total work doubles at each level.'],
-          2, 'Each of the lg n internal levels costs n, and the n leaves cost n more in total. The result is Θ(n log n).'),
-        mcq('algods-u2-l2-q2', 'For T(n) = 3 T(n/4) + cn², the recursion tree is:',
-          ['Leaf-heavy: leaves dominate.', 'Root-heavy: the root level dominates.', 'Uniform: each level does the same work.', 'Cannot be determined without knowing c.'],
-          1, 'The per-level ratio is 3/16 < 1, so costs shrink geometrically. The root (level 0) dominates. T(n) = Θ(n²).'),
-        mcq('algods-u2-l2-q3', 'For n = bʰ, how many leaves are in the tree of T(n) = a T(n/b) + f(n) with base size 1?',
-          ['log_b n', 'a · log_b n', 'aʰ', 'aⁿ'],
-          2, 'There are h splits on each path. The number of nodes multiplies by a at each split, giving aʰ leaves.')
+          2, 'Each of the $\\lg n$ internal levels costs $n$, and the $n$ leaves cost $n$ more in total. The result is $\\Theta(n\\log n)$.'),
+        mcq('algods-u2-l2-q2', 'Which pattern fits $T(n)=3T(n/4)+cn^2$ for a fixed $c>0$?',
+          ['Leaf-heavy', 'Root-heavy', 'Uniform', 'It depends on the value of $c$.'],
+          1, 'The ratio $3/16<1$ makes costs shrink geometrically. The root dominates and $T(n)=\\Theta(n^2)$.'),
+        mcq('algods-u2-l2-q3', 'For $n=b^h$, how many leaves are in the tree of $T(n)=aT(n/b)+f(n)$ with base size one?',
+          ['$\\log_b n$', '$a\\log_b n$', '$a^h$', '$a^n$'],
+          2, 'There are $h$ splits on each path. The number of nodes multiplies by $a$ at each split, giving $a^h$ leaves.')
       ]
     },
     // ═══════════════════════════════════════════════════════════════════════
@@ -3768,13 +3776,13 @@ const u2 = {
         },
         {
           type: 'paragraph',
-          text: 'The substitution method has two steps: (1) guess the form of the solution, and (2) use mathematical induction to prove that the guess is correct. The guess often comes from a recursion tree or from experience with similar recurrences. The proof is where the rigor lives.'
+          text: 'Guess a bound, then use mathematical induction to prove it. A recursion tree or a similar recurrence can suggest the form of the bound.'
         },
         {
           type: 'callout',
           tone: 'intuition',
           title: 'When to use substitution',
-          text: 'Use substitution when you need a formal proof — for example, when the recursion tree gave you a guess but a formal solution requires a proof by induction, or when the Master theorem does not apply.'
+          text: 'Use substitution to prove a bound suggested by a tree or to handle a recurrence outside the Master theorem.'
         },
         // ── 2. The method step by step ──────────────────────────────────
         {
@@ -3784,46 +3792,48 @@ const u2 = {
         },
         {
           type: 'list',
+          ordered: true,
           items: [
-            'Guess that T(n) ≤ c · g(n) for some function g and constant c > 0.',
-            'Assume the inductive hypothesis: T(k) ≤ c · g(k) for all k < n.',
-            'Substitute the IH into the recurrence and simplify.',
-            'Show that the result is ≤ c · g(n) for a suitable choice of c.',
-            'Verify the base case: T(n₀) ≤ c · g(n₀).'
+            'Guess an upper bound $T(n)\\le c\\,g(n)$ with a constant $c>0$.',
+            'Assume $T(k)\\le c\\,g(k)$ for every smaller input $k$ in the range of the claim.',
+            'Use that hypothesis to bound the child calls in the recurrence.',
+            'Simplify and find conditions on $c$ that give $T(n)\\le c\\,g(n)$.',
+            'Choose $c$ to satisfy the step and cover every base case.'
           ]
         },
         // ── 3. Worked example 1 ─────────────────────────────────────────
         {
           type: 'heading',
-          text: 'Worked example: T(n) = 2T(⌊n/2⌋) + n, prove O(n log n)',
+          text: 'Example 1 · Halving with a floor',
           level: 2
         },
         {
           type: 'paragraph',
-          text: 'Prove T(n) ≤ cn lg n for integers n ≥ 2. First cover n = 2 and n = 3. For n ≥ 4, the smaller argument ⌊n/2⌋ is at least 2, so the induction hypothesis applies. Because x lg x increases for x ≥ 1, replacing the floor by n/2 gives an upper bound.'
+          text: 'For $T(n)=2T(\\lfloor n/2\\rfloor)+n$, prove $T(n)\\le cn\\lg n$ for integers $n\\ge2$. Check $2$ and $3$ separately. For $n\\ge4$, the child size $m=\\lfloor n/2\\rfloor$ satisfies $2\\le m<n$.'
         },
         {
-          type: 'code',
-          title: 'Inductive step',
-          code: 'Assume T(⌊n/2⌋) ≤ c · ⌊n/2⌋ · lg(⌊n/2⌋).\n\nT(n) = 2 T(⌊n/2⌋) + n\n     ≤ 2 · c · (n/2) · lg(n/2) + n\n     = c · n · (lg n − 1) + n\n     = c · n · lg n − c · n + n\n     = c · n · lg n − (c − 1) · n\n     ≤ c · n · lg n          [holds when c ≥ 1]'
-        },
-        {
-          type: 'formula',
-          latex: 'T(n) \\le cn\\lg n - (c-1)n \\le cn\\lg n',
-          display: true,
-          caption: 'For c ≥ 1, the residual −(c − 1)n is nonpositive. At c = 1 it is exactly zero.'
+          type: 'derivation',
+          title: 'Prove the upper bound',
+          steps: [
+            { latex: 'T(n)=2T(m)+n', note: 'Both calls have the same size $m$.' },
+            { latex: 'T(n)\\le 2cm\\lg m+n', note: 'Apply the hypothesis to the smaller input.' },
+            { latex: 'T(n)\\le cn\\lg(n/2)+n', note: 'Since $x\\lg x$ increases for $x\\ge1$, replacing $m$ with $n/2$ gives an upper bound.' },
+            { latex: 'T(n)\\le cn(\\lg n-1)+n', note: 'Use $\\lg(n/2)=\\lg n-1$.' },
+            { latex: 'T(n)\\le cn\\lg n-(c-1)n', note: 'Collect the terms outside the logarithm.' },
+            { latex: 'T(n)\\le cn\\lg n', note: 'For $c\\ge1$ the leftover term is nonpositive. With the bases below this proves $O(n\\log n)$.' }
+          ]
         },
         {
           type: 'callout',
           tone: 'practice',
           title: 'Base case caveat',
-          text: 'At n = 1 the proposed bound is zero, so it cannot cover a positive T(1). Start at 2 and take c at least the largest of 1, T(2)/2 and T(3)/(3 lg 3). The two base cases cover every halving step that would otherwise reach size 1.'
+          text: 'At $n=1$, the proposed bound is zero, so it cannot cover a positive $T(1)$. Start at $2$ and take $c$ at least as large as each of $1$, $T(2)/2$ and $T(3)/(3\\lg 3)$. This covers both inputs whose child has size one.'
         },
         {
           type: 'diagram',
           layout: 'paired',
           title: 'Which smaller inputs does the proof use?',
-          caption: 'The lines connect each size to the smaller size its proof needs. With T(1) = 1, T(2) = 4 and T(3) = 5, so c = 2 covers both bases. The bars show the upper bounds allowed by induction.',
+          caption: 'The lines connect each size to the smaller size its proof needs. With $T(1)=1$, we have $T(2)=4$ and $T(3)=5$, so $c=2$ covers both bases. The bars show the upper bounds allowed by induction.',
           svg: recurrenceDiagrams.induction
         },
         // ── 4. The lower-order trick ────────────────────────────────────
@@ -3834,35 +3844,42 @@ const u2 = {
         },
         {
           type: 'paragraph',
-          text: 'Sometimes the naive guess "T(n) ≤ c · g(n)" almost works but leaves a residual additive term. The fix is to strengthen the inductive hypothesis by subtracting a lower-order term.'
+          text: 'Sometimes substitution into $T(n)\\le c\\,g(n)$ leaves an extra positive term. A stronger hypothesis can give each child a little room to pay for that term.'
         },
         {
           type: 'paragraph',
-          text: 'For example, suppose you try to prove T(n) = 2T(n/2) + 1 ≤ cn and get T(n) ≤ cn + 1. The +1 breaks the proof. Instead, guess T(n) ≤ cn − d for a constant d. Then T(n) ≤ 2(c(n/2) − d) + 1 = cn − 2d + 1 ≤ cn − d when d ≥ 1. The subtracted term absorbs the residual.'
+          text: 'For $T(n)=2T(n/2)+1$, the guess $T(n)\\le cn$ gives only $T(n)\\le cn+1$. Try $T(n)\\le cn-d$ instead. Two children now give $T(n)\\le2(cn/2-d)+1=cn-2d+1$. This is at most $cn-d$ when $d\\ge1$.'
         },
         {
           type: 'formula',
           latex: 'T(n) \\le c\\,g(n) - d\\,h(n)',
           display: true,
-          caption: 'Choose h of lower order than g. In the example, use h(n) = 1, d = 1 and c ≥ T(1) + 1 so the base case also holds.'
+          caption: 'Choose $h$ of lower order than $g$. Here $h(n)=1$, $d=1$ and $c\\ge T(1)+1$ cover the base case as well.'
         },
         {
           type: 'diagram',
           layout: 'paired',
           title: 'How subtracting one makes the proof work',
-          caption: 'Take T(n) = 2T(n/2) + 1 with T(1) = 1. Each block represents one unit in an upper bound. The two child bounds save two units. One pays for the extra operation and the other lowers the parent bound from 16 to 15.',
+          caption: 'For $T(n)=2T(n/2)+1$ with $T(1)=1$, each block represents one unit in an upper bound. The child bounds save two units. One pays for the extra operation and the other lowers the parent bound from $16$ to $15$.',
           svg: recurrenceDiagrams.strengthen
         },
         // ── 5. Another example ──────────────────────────────────────────
         {
           type: 'heading',
-          text: 'Worked example: T(n) = T(n − 1) + n, prove O(n²)',
+          text: 'Example 2 · Proving a quadratic bound',
           level: 2
         },
         {
-          type: 'code',
-          title: 'Inductive step',
-          code: 'Choose c ≥ max(1, T(1)). The base T(1) ≤ c holds.\nAssume T(n−1) ≤ c(n−1)² for n ≥ 2.\n\nT(n) = T(n−1) + n\n     ≤ c(n−1)² + n\n     = cn² − c(2n−1) + n\n     ≤ cn² − (2n−1) + n\n     = cn² − n + 1 ≤ cn².'
+          type: 'derivation',
+          title: 'Bound a sum of consecutive numbers',
+          steps: [
+            { latex: 'T(1)\\le c', note: 'Choose $c\\ge\\max\\{1,T(1)\\}$ to cover the base and the induction step.' },
+            { latex: 'T(n)=T(n-1)+n', note: 'Our target is $T(n)\\le cn^2$ for all integers $n\\ge1$.' },
+            { latex: 'T(n)\\le c(n-1)^2+n', note: 'For $n\\ge2$, use the hypothesis at $n-1$.' },
+            { latex: 'T(n)\\le cn^2-c(2n-1)+n', note: 'Expand the square and collect terms.' },
+            { latex: 'T(n)\\le cn^2-n+1', note: 'Use $c\\ge1$ and $2n-1>0$.' },
+            { latex: 'T(n)\\le cn^2', note: 'Since $1-n\\le0$, the step closes. This proves $O(n^2)$.' }
+          ]
         },
         // ── 6. Common pitfalls ──────────────────────────────────────────
         {
@@ -3872,14 +3889,15 @@ const u2 = {
         },
         {
           type: 'table',
-          caption: 'Mistakes students make with the substitution method.',
-          columns: ['Pitfall', 'What goes wrong', 'Fix'],
+          caption: 'Test the base cases and the induction step with the same constant.',
+          columnStyles: ['subject', 'text', 'text'],
+          columns: ['Pitfall', 'What goes wrong', 'How to fix it'],
           rows: [
-            ['Wrong constant', 'Choosing c too small so the base case fails.', 'Pick c last, after the inductive step determines the constraint.'],
-            ['Too-weak IH', '"T(n) ≤ cn" for a recurrence that is n log n.', 'Use a recursion tree first to get the right asymptotic form.'],
-            ['Ignoring base cases', 'T(1) = 1 but c · g(1) = 0.', 'Choose a starting size and cover every base case the recursive step needs.'],
-            ['Dropping the wrong sign', 'Writing ≤ cn lg n + n and claiming the proof works.', 'You need ≤ cn lg n, not ≤ cn lg n + (positive term). The residual must be ≤ 0.'],
-            ['Circular reasoning', 'Assuming what you want to prove for T(n) instead of T(smaller).', 'The IH is only on k < n. Substitute it into T(n) via the recurrence.']
+            ['Small constant', 'The base case exceeds $c\\,g(n)$.', 'Choose $c$ after finding the constraints from both the step and the bases.'],
+            ['Wrong growth rate', 'A linear guess cannot bound a cost of order $n\\log n$.', 'Sum a recursion tree to estimate the growth rate first.'],
+            ['Missing base case', '$T(1)=1$ but $c\\,g(1)=0$.', 'Start at a larger size and cover every input needed by the first step.'],
+            ['Positive remainder', 'The step gives only $T(n)\\le cn\\lg n+n$.', 'Show that the remainder is at most zero, or strengthen the hypothesis.'],
+            ['Circular argument', 'The proof assumes the bound at $n$.', 'Apply the hypothesis only to inputs $k<n$.']
           ]
         },
         // ── 7. Exercises ────────────────────────────────────────────────
@@ -3899,14 +3917,14 @@ const u2 = {
             {
               id: 'u2l3-E1',
               source: 'L3 · setup',
-              question: 'State the inductive hypothesis for proving T(n) = 3T(n/3) + n is O(n log n). What must the inductive step show?',
-              solution: 'For powers of three k with 3 ≤ k < n, assume T(k) ≤ ck lg k. Start at 3 with c ≥ T(3)/(3 lg 3). For n ≥ 9, substitution gives cn lg n − cn lg 3 + n ≤ cn lg n if c ≥ 1/lg 3. Pick c satisfying both conditions.'
+              question: 'State the hypothesis for proving $T(n)=3T(n/3)+n$ is $O(n\\log n)$. What must the step show?',
+              solution: 'For powers of three $k$ with $3\\le k<n$, assume $T(k)\\le ck\\lg k$. Start at $3$ with $c\\ge T(3)/(3\\lg 3)$. For $n\\ge9$, substitution gives $T(n)\\le cn\\lg n-cn\\lg 3+n\\le cn\\lg n$ if $c\\ge1/\\lg 3$. Pick $c$ satisfying both conditions.'
             },
             {
               id: 'u2l3-E2',
               source: 'L3 · base case',
-              question: 'Why does the proof T(n) ≤ cn lg n fail at n = 1, and how do you fix it?',
-              solution: 'The expression c·1·lg 1 is zero, while T(1) is positive. For exact halving on powers of two, start at 2 and take c ≥ T(2)/2. For floor halving on all integers, also check n = 3.'
+              question: 'Why does $T(n)\\le cn\\lg n$ fail at $n=1$ for positive base cost? How can you fix it?',
+              solution: 'Since $\\lg 1=0$, the right side is zero. For exact halving on powers of two, start at $2$ with $c\\ge T(2)/2$. For floor halving on all integers, also check $n=3$.'
             }
           ]
         },
@@ -3917,14 +3935,14 @@ const u2 = {
             {
               id: 'u2l3-M1',
               source: 'L3 · lower-order trick',
-              question: 'Prove T(n) = 2T(n/2) + 1 = O(n) using the lower-order trick. Show that the naive guess T(n) ≤ cn fails, then fix it.',
-              solution: 'Substituting the bound cn gives only T(n) ≤ cn + 1, which cannot complete the step. Instead prove T(n) ≤ cn − 1 on powers of two. Take c ≥ T(1) + 1. Then 2(cn/2 − 1) + 1 = cn − 1, as required.'
+              question: 'Prove that $T(n)=2T(n/2)+1$ is $O(n)$. Explain why direct substitution of $cn$ falls short and strengthen the hypothesis.',
+              solution: 'The bound $cn$ gives only $T(n)\\le cn+1$. Prove $T(n)\\le cn-1$ on powers of two with $c\\ge T(1)+1$. Then $2(cn/2-1)+1=cn-1$, as required.'
             },
             {
               id: 'u2l3-M2',
               source: 'L3 · unequal split',
-              question: 'Use substitution to prove T(n) = T(n/3) + T(2n/3) + n is O(n log n). Where does the constant lg(3/2) appear?',
-              solution: 'Use exact splits for n ≥ 6 and bounded base costs below 6. Prove T(n) ≤ cn lg n for n ≥ 2. Both children are at least 2 in the step. Substitution gives cn lg n − cnD + n, where D = (lg 3)/3 + (2/3)lg(3/2). The second logarithm comes from lg(2n/3) = lg n − lg(3/2). Take c ≥ 1/D and large enough for 2 ≤ n < 6.'
+              question: 'Prove that $T(n)=T(n/3)+T(2n/3)+n$ is $O(n\\log n)$ by substitution. Where does $\\lg(3/2)$ appear?',
+              solution: 'Use exact splits for $n\\ge6$ and bounded base costs below $6$. Prove $T(n)\\le cn\\lg n$ for $n\\ge2$. Both children are at least $2$ in the step. Substitution gives $cn\\lg n-cnD+n$, where $D=(\\lg 3)/3+(2/3)\\lg(3/2)$. The second logarithm comes from $\\lg(2n/3)=\\lg n-\\lg(3/2)$. Take $c\\ge1/D$ and large enough for $2\\le n<6$.'
             }
           ]
         }
@@ -3943,15 +3961,12 @@ const u2 = {
         practice: 'prove T(n) = T(n-1) + n is O(n²) by substitution.'
       }),
       practice: [
-        mcq('algods-u2-l3-q1', 'When the substitution method "almost works" but leaves a residual term, what should you do?',
-          ['Pick a different guess g(n).', 'Subtract a lower-order term from the inductive hypothesis.', 'Switch to iteration.', 'Use a tighter big-O constant.'],
-          1, 'If the induction step leaves an extra positive term, try subtracting a smaller-order term. For 2T(n/2) + 1, the claim cn − 1 works with c ≥ T(1) + 1.'),
-        mcq('algods-u2-l3-q2', 'To prove T(n) = 2T(⌊n/2⌋) + n = O(n log n), the inductive step shows:',
-          ['T(n) ≤ cn log n + n, which is O(n log n).',
-           'T(n) ≤ cn log n − (c−1)n ≤ cn log n for c ≥ 1.',
-           'T(n) = cn log n exactly.',
-           'T(n) ≤ cn² because n log n < n².'],
-          1, 'The residual −(c−1)n is nonpositive for c ≥ 1. Choose c to cover the bases at 2 and 3 as well.')
+        mcq('algods-u2-l3-q1', 'What can help when substitution leaves a small positive remainder?',
+          ['Choose an unrelated function $g(n)$.', 'Subtract a lower-order term from the proposed upper bound.', 'Always switch to iteration.', 'Reduce the upper-bound constant.'],
+          1, 'For $T(n)=2T(n/2)+1$, the claim $T(n)\\le cn-1$ works with $c\\ge T(1)+1$. Each child saves one unit.'),
+        mcq('algods-u2-l3-q2', 'Which inequality closes the induction step for $T(n)=2T(\\lfloor n/2\\rfloor)+n$ with target $cn\\lg n$?',
+          ['$T(n)\\le cn\\lg n+n$', '$T(n)\\le cn\\lg n-(c-1)n\\le cn\\lg n$ for $c\\ge1$', '$T(n)=cn\\lg n$ exactly', '$T(n)\\le cn^2$'],
+          1, 'The remainder $-(c-1)n$ is nonpositive for $c\\ge1$. Choose $c$ to cover the bases at $2$ and $3$ as well.')
       ]
     },
     // ═══════════════════════════════════════════════════════════════════════
@@ -3971,87 +3986,89 @@ const u2 = {
         },
         {
           type: 'paragraph',
-          text: 'Some recurrences have subproblem sizes that are not n/b but instead √n, n^{1/3}, or 2^{√(lg n)}. These do not fit the standard divide-and-conquer form directly. The trick is to change the variable so that the recurrence becomes one you already know how to solve.'
+          text: 'Subproblems of size $\\sqrt n$, $n^{1/3}$ or $2^{\\sqrt{\\lg n}}$ change size differently from a fixed fraction $n/b$. Choose a new variable that makes the change easier to describe.'
         },
         {
           type: 'callout',
           tone: 'intuition',
           title: 'The core idea',
-          text: 'Taking the square root of n halves its base-two logarithm. Write m = lg n. A step from n to √n becomes a step from m to m/2. For the examples below, stop at n ≤ 2 and charge a positive constant there.'
+          text: 'Taking a square root halves the base-two logarithm. If $m=\\lg n$, a step from $n$ to $\\sqrt n$ becomes a step from $m$ to $m/2$. In these examples, stop at $n\\le2$ and charge a positive constant there.'
         },
         // ── 2. The m = lg n substitution ────────────────────────────────
         {
           type: 'heading',
-          text: 'The m = lg n substitution',
+          text: 'Change the input variable',
           level: 2
         },
         {
           type: 'list',
+          ordered: true,
           items: [
-            'Set m = lg n, so n = 2ᵐ.',
-            'Define S(m) = T(2ᵐ) = T(n).',
-            'Rewrite the recurrence in terms of S and m.',
-            'Solve S(m) using any method (Master theorem, iteration, etc.).',
-            'Substitute back: replace m with lg n in the final answer.'
+            'Set $m=\\lg n$, so $n=2^m$.',
+            'Define $S(m)=T(2^m)=T(n)$.',
+            'Rewrite both the recursive calls and the extra work in terms of $m$.',
+            'Solve for $S(m)$ by iteration or the Master theorem.',
+            'Replace $m$ with $\\lg n$ to express the answer in terms of $n$.'
           ]
         },
         {
           type: 'paragraph',
-          text: 'If n = 2ᵐ, then √n is 2 raised to m/2. With S(m) = T(2ᵐ), the call T(√n) becomes S(m/2).'
+          text: 'Since $\\sqrt{2^m}=2^{m/2}$, the call $T(\\sqrt n)$ becomes $T(2^{m/2})=S(m/2)$.'
         },
         {
           type: 'diagram',
           layout: 'paired',
           title: 'Taking square roots halves the exponent',
-          caption: 'Read matching rows across the two pictures. One block represents one unit of lg n. At each step the filled half becomes the next row. We stop at n ≤ 2, which corresponds to m ≤ 1.',
+          caption: 'Read matching rows across the two pictures. One block represents one unit of $\\lg n$. At each step the filled half becomes the next row. We stop at $n\\le2$, which corresponds to $m\\le1$.',
           svg: recurrenceDiagrams.roots
         },
         // ── 3. Worked example 1 ─────────────────────────────────────────
         {
           type: 'heading',
-          text: 'Worked example 1: T(n) = 2 T(√n) + lg n',
+          text: 'Example 1 · Two square-root calls',
           level: 2
         },
         {
-          type: 'code',
-          title: 'Transformation',
-          code: 'Let m = lg n, so n = 2ᵐ and √n = 2 raised to m/2.\nDefine S(m) = T(2ᵐ).\n\nOriginal: T(n) = 2 T(√n) + lg n\nBecomes:  S(m) = 2 S(m/2) + m\n\nThis is the merge-sort recurrence!\nBy Master theorem (a=2, b=2, f(m)=m): case 2 ⟹ S(m) = Θ(m log m).\n\nSubstitute back: m = lg n\nT(n) = Θ(lg n · lg lg n)'
-        },
-        {
-          type: 'formula',
-          latex: 'T(n) = \\Theta(\\lg n \\cdot \\lg \\lg n)',
-          display: true,
-          caption: 'The double-log appears because the original recurrence halves the exponent at each step.'
+          type: 'derivation',
+          title: 'Transform both calls and the extra work',
+          steps: [
+            { latex: 'T(n)=2T(\\sqrt n)+\\lg n', note: 'Each internal call creates two children.' },
+            { latex: 'T(2^m)=2T(2^{m/2})+m', note: 'Replace $n$ with $2^m$ throughout.' },
+            { latex: 'S(m)=2S(m/2)+m', note: 'The new recurrence has the same form as merge sort.' },
+            { latex: 'S(m)=\\Theta(m\\lg m)', note: 'Each internal level costs $m$ and the depth grows as $\\lg m$. Leaves add $\\Theta(m)$.' },
+            { latex: 'T(n)=\\Theta(\\lg n\\cdot\\lg\\lg n)', note: 'Replace both occurrences of $m$ with $\\lg n$.' }
+          ]
         },
         // ── 4. Worked example 2 ─────────────────────────────────────────
         {
           type: 'heading',
-          text: 'Worked example 2: T(n) = T(√n) + 1',
+          text: 'Example 2 · One square-root call',
           level: 2
         },
         {
-          type: 'code',
-          title: 'Transformation',
-          code: 'Let m = lg n.  S(m) = T(2ᵐ).\n\nOriginal: T(n) = T(√n) + 1\nBecomes:  S(m) = S(m/2) + 1\n\nThis is the binary-search recurrence!\nS(m) = Θ(log m) = Θ(lg m).\n\nSubstitute back: m = lg n\nT(n) = Θ(lg lg n)'
-        },
-        {
-          type: 'formula',
-          latex: 'T(n) = \\Theta(\\lg \\lg n)',
-          display: true,
-          caption: 'After j square roots the exponent is (lg n)/2ʲ. Reaching an exponent of at most 1 takes ⌈lg(lg n)⌉ steps for n ≥ 2.'
+          type: 'derivation',
+          title: 'Count the halvings of the exponent',
+          steps: [
+            { latex: 'T(n)=T(\\sqrt n)+1', note: 'Each step costs one unit.' },
+            { latex: 'T(2^m)=T(2^{m/2})+1', note: 'Use $m=\\lg n$ again.' },
+            { latex: 'S(m)=S(m/2)+1', note: 'The exponent halves along a single path.' },
+            { latex: 'm/2^j\\le1', note: 'Stop after the smallest such integer $j$. For $m\\ge1$ this is $\\lceil\\lg m\\rceil$.' },
+            { latex: 'S(m)=\\Theta(\\lg m)', note: 'Add one unit per step and a constant base cost.' },
+            { latex: 'T(n)=\\Theta(\\lg\\lg n)', note: 'Substitute $m=\\lg n$ to express the depth in the original variable.' }
+          ]
         },
         {
           type: 'diagram',
           layout: 'paired',
           title: 'Same depth, different total work',
-          caption: 'Start with n = 256 and m = 8. Each box represents a call, each dot a unit of work. Both recurrences reach the base in three steps. With T(2) = 1, the branching example costs eight times as much on this input.',
+          caption: 'Start with $n=256$ and $m=8$. Each box represents a call, each dot a unit of work. Both recurrences reach the base in three steps. With $T(2)=1$, the branching example costs eight times as much on this input.',
           svg: recurrenceDiagrams.transformed
         },
         {
           type: 'callout',
           tone: 'tip',
           title: 'Quick pattern',
-          text: 'T(n) = T(√n) + c always gives Θ(lg lg n). T(n) = 2T(√n) + lg n gives Θ(lg n · lg lg n). These two are useful reference patterns, so they are worth memorizing.'
+          text: 'For fixed $c>0$, the recurrence $T(n)=T(\\sqrt n)+c$ costs $\\Theta(\\lg\\lg n)$. The two-call recurrence $T(n)=2T(\\sqrt n)+\\lg n$ has the same depth, but pays $\\lg n$ per internal level.'
         },
         // ── 5. Exercises ────────────────────────────────────────────────
         {
@@ -4070,8 +4087,8 @@ const u2 = {
             {
               id: 'u2l4-E1',
               source: 'L4 · substitution',
-              question: 'After substituting m = lg n, what does T(n) = 4 T(√n) + lg²n become?',
-              solution: 'S(m) = 4 S(m/2) + m². Now a = 4, b = 2, f(m) = m². log₂ 4 = 2, f(m) = m² = Θ(m²), so case 2 of the Master theorem: S(m) = Θ(m² log m). Back-substitute: T(n) = Θ(lg²n · lg lg n).'
+              question: 'After substituting $m=\\lg n$, what does $T(n)=4T(\\sqrt n)+\\lg^2 n$ become?',
+              solution: 'We get $S(m)=4S(m/2)+m^2$. The critical exponent is $\\log_2 4=2$. Case 2 of the Master theorem gives $S(m)=\\Theta(m^2\\log m)$, so $T(n)=\\Theta(\\lg^2 n\\cdot\\lg\\lg n)$.'
             }
           ]
         },
@@ -4082,14 +4099,14 @@ const u2 = {
             {
               id: 'u2l4-M1',
               source: 'L4 · cube root',
-              question: 'Solve T(n) = T(n^{1/3}) + 1 by a suitable variable transformation. What is the depth of the recursion?',
-              solution: 'Set m = lg n. Taking a cube root divides m by 3. Thus S(m) = S(m/3) + 1 with a constant base cost for m ≤ 1. The depth for n ≥ 2 is ⌈log₃(lg n)⌉, giving Θ(lg lg n).'
+              question: 'Solve $T(n)=T(n^{1/3})+1$ by changing variables. What is the recursion depth?',
+              solution: 'A cube root divides $m=\\lg n$ by three, so $S(m)=S(m/3)+1$ with constant cost for $m\\le1$. For $n\\ge2$ the depth is $\\lceil\\log_3(\\lg n)\\rceil$, giving $\\Theta(\\lg\\lg n)$.'
             },
             {
               id: 'u2l4-M2',
               source: 'L4 · harder transform',
-              question: 'Solve T(n) = 3 T(√n) + n by transformation. Note: the additive term is n, not lg n.',
-              solution: 'With m = lg n, the recurrence becomes S(m) = 3S(m/2) + 2ᵐ. The exponential 2ᵐ grows polynomially faster than m raised to log₂ 3. For m ≥ 6, the regularity ratio is 3/2^(m/2) ≤ 3/8. Case 3 gives Θ(2ᵐ), which is Θ(n).'
+              question: 'Solve $T(n)=3T(\\sqrt n)+n$ by transformation. What happens to the additive $n$?',
+              solution: 'With $m=\\lg n$ the recurrence becomes $S(m)=3S(m/2)+2^m$. The exponential $2^m$ grows polynomially faster than $m^{\\log_2 3}$. For $m\\ge6$ the regularity ratio is $3/2^{m/2}\\le3/8$. Case 3 gives $\\Theta(2^m)$, which is $\\Theta(n)$.'
             }
           ]
         }
@@ -4108,9 +4125,9 @@ const u2 = {
         practice: 'solve T(n) = T(sqrt(n)) + 1 by transformation.'
       }),
       practice: [
-        mcq('algods-u2-l4-q1', 'After substituting m = lg n, T(n) = 2 T(sqrt(n)) + lg n becomes:',
-          ['S(m) = 2 S(m/2) + m', 'S(m) = S(m/2) + 1', 'S(m) = 2 S(m) + m', 'S(m) = m'],
-          0, 'sqrt(n) corresponds to m/2 in the lg-index; the additive lg n becomes m.')
+        mcq('algods-u2-l4-q1', 'After setting $m=\\lg n$, which recurrence represents $T(n)=2T(\\sqrt n)+\\lg n$?',
+          ['$S(m)=2S(m/2)+m$', '$S(m)=S(m/2)+1$', '$S(m)=2S(m)+m$', '$S(m)=m$'],
+          0, 'Taking a square root halves the exponent, and the extra $\\lg n$ becomes $m$.')
       ]
     },
     // ═══════════════════════════════════════════════════════════════════════
@@ -4125,18 +4142,18 @@ const u2 = {
         // ── 1. Intuition ────────────────────────────────────────────────
         {
           type: 'heading',
-          text: 'Leaves vs root — who does more work?',
+          text: 'How much work reaches the leaves?',
           level: 2
         },
         {
           type: 'paragraph',
-          text: 'For T(n) = aT(n/b) + f(n), compare the work f(n) at the root with the total cost of the leaves. If n = bʰ, the tree has aʰ leaves. This is n raised to the critical exponent log_b a.'
+          text: 'For $T(n)=aT(n/b)+f(n)$, compare the cost $f(n)$ at the root with the total cost of the leaves. If $n=b^h$, a tree with $a$ children per call has $a^h=n^{\\log_b a}$ leaves.'
         },
         {
           type: 'callout',
           tone: 'intuition',
           title: 'How large is the difference?',
-          text: 'A polynomial difference can make the leaves or root dominate. A matching power of n with a nonnegative log power leads to Case 2. A smaller difference, such as a factor of 1/lg n, can fall outside these three cases.'
+          text: 'A polynomial gap can make the leaves or root dominate. A matching power of $n$ times a nonnegative power of $\\log n$ leads to Case 2. A smaller gap, such as a factor of $1/\\lg n$, can fall outside these three cases.'
         },
         // ── 2. Formal statement ─────────────────────────────────────────
         {
@@ -4146,29 +4163,30 @@ const u2 = {
         },
         {
           type: 'paragraph',
-          text: 'Let a ≥ 1 and b > 1 be constants. Assume f(n) is asymptotically nonnegative and T(n) = aT(n/b) + f(n) above a fixed threshold, with positive constant base costs. Define the critical exponent c* = log_b a.'
+          text: 'Let $a\\ge1$ and $b>1$ be constants. Assume $f(n)$ is asymptotically nonnegative and $T(n)=aT(n/b)+f(n)$ above a fixed threshold, with positive constant base costs.'
         },
         {
           type: 'formula',
-          latex: 'c^* = \\log_b a',
+          latex: 'c^*=\\log_b a,\\qquad L(n)=n^{c^*}',
           display: true,
-          caption: 'The critical exponent — compare f(n) to n^{c*}.'
+          caption: 'The critical exponent $c^*$ determines the comparison function $L(n)$. For exact splits to size one, $L(n)$ counts the leaves.'
         },
         {
           type: 'table',
-          caption: 'The three cases of the Master theorem.',
-          columns: ['Case', 'Condition on f(n)', 'Result'],
+          caption: 'Compare $f(n)$ with $L(n)=n^{c^*}$. In Cases 1 and 3, the gap must hold for a fixed $\\varepsilon>0$.',
+          columnStyles: ['subject', 'text', 'result'],
+          columns: ['Case', 'Condition on $f(n)$', 'Total cost $T(n)$'],
           rows: [
-            ['Case 1 (leaf-heavy)', 'f(n) = O(n^{c* − ε}) for some ε > 0', 'T(n) = Θ(n^{c*})'],
-            ['Case 2 (balanced)',    'f(n) = Θ(n^{c*} · logᵏ n), k ≥ 0',   'T(n) = Θ(n^{c*} · log^{k+1} n)'],
-            ['Case 3 (root-heavy)',  'f(n) = Ω(n^{c* + ε}) for some ε > 0, and a·f(n/b) ≤ δ·f(n) for δ < 1', 'T(n) = Θ(f(n))']
+            ['1 · Leaves dominate', '$f(n)=O(n^{c^*-\\varepsilon})$', '$\\Theta(n^{c^*})$'],
+            ['2 · Balanced', '$f(n)=\\Theta(n^{c^*}\\log^k n)$ for fixed $k\\ge0$', '$\\Theta(n^{c^*}\\log^{k+1} n)$'],
+            ['3 · Root dominates', '$f(n)=\\Omega(n^{c^*+\\varepsilon})$ and the regularity condition holds', '$\\Theta(f(n))$']
           ]
         },
         {
           type: 'callout',
           tone: 'warning',
           title: 'The regularity condition',
-          text: 'Case 3 requires an extra check: a · f(n/b) ≤ δ · f(n) for some δ < 1 and all sufficiently large n. This is called the regularity condition. Most "natural" functions f satisfy it, but you must mention it in a formal solution.'
+          text: 'Case 3 also requires $a\\,f(n/b)\\le\\delta\\,f(n)$ for some fixed $0<\\delta<1$ and all sufficiently large $n$. This ensures that the children’s combined work shrinks by a fixed factor. Show this inequality when using Case 3.'
         },
         // ── 2b. Formal case formulas ────────────────────────────────────
         {
@@ -4178,9 +4196,9 @@ const u2 = {
         },
         {
           type: 'formula',
-          latex: 'f(n) = O(n^{\\log_b a - \\varepsilon}) \\quad \\Rightarrow \\quad T(n) = \\Theta(n^{\\log_b a})',
+          latex: 'T(n)=\\Theta(n^{c^*})',
           display: true,
-          caption: 'f grows polynomially slower than the leaf count. The total work is determined by the leaves.'
+          caption: 'When $f(n)=O(n^{c^*-\\varepsilon})$, the work above the leaves stays within a constant factor of their total cost.'
         },
         {
           type: 'heading',
@@ -4189,9 +4207,9 @@ const u2 = {
         },
         {
           type: 'formula',
-          latex: 'f(n) = \\Theta(n^{\\log_b a} \\cdot \\log^{k} n) \\quad \\Rightarrow \\quad T(n) = \\Theta(n^{\\log_b a} \\cdot \\log^{k+1} n)',
+          latex: 'T(n)=\\Theta(n^{c^*}\\log^{k+1}n)',
           display: true,
-          caption: 'f grows at the same polynomial rate as the leaf count (up to a log factor). An extra log factor appears.'
+          caption: 'When $f(n)=\\Theta(n^{c^*}\\log^k n)$ for fixed $k\\ge0$, summing over the levels adds one power of $\\log n$.'
         },
         {
           type: 'heading',
@@ -4200,20 +4218,20 @@ const u2 = {
         },
         {
           type: 'formula',
-          latex: 'f(n) = \\Omega(n^{\\log_b a + \\varepsilon}),\\quad a f(n/b) \\le \\delta f(n) \\implies T(n) = \\Theta(f(n))',
+          latex: 'T(n)=\\Theta(f(n))',
           display: true,
-          caption: 'f grows polynomially faster than the leaf count, and the regularity condition holds.'
+          caption: 'When $f(n)=\\Omega(n^{c^*+\\varepsilon})$ and regularity holds, the work below the root sums to at most a constant times $f(n)$.'
         },
         {
           type: 'paragraph',
-          text: 'For a fixed power f(n) = nᵏ, compare k with the critical exponent. For a general function, check the exact conditions in the table. These three cases do not cover every recurrence.'
+          text: 'For a pure power $f(n)=n^k$, compare $k$ with $c^*$. For more general functions, check the exact conditions in the table. The three cases do not cover every recurrence.'
         },
         // ── 2c. Three-case visual ────────────────────────────────────────
         {
           type: 'diagram',
           layout: 'paired',
           title: 'Where does the work concentrate?',
-          caption: 'Start at n = 8 with T(1) = 1. Read each column from the root to the 64 leaves. Widths show relative work within each column, scaled to its largest row. Compare the numbers for absolute costs.',
+          caption: 'Start at $n=8$ with $T(1)=1$. Read each column from the root to the $64$ leaves. Widths show relative work within each column, scaled to its largest row. Compare the numbers for absolute costs.',
           svg: recurrenceDiagrams.master
         },
         // ── 3. Decision flowchart ───────────────────────────────────────
@@ -4223,16 +4241,15 @@ const u2 = {
           level: 2
         },
         {
-          type: 'table',
-          caption: 'Follow these steps for any T(n) = aT(n/b) + f(n).',
-          columns: ['Step', 'Action'],
-          rows: [
-            ['1', 'Compute c* = log_b a.'],
-            ['2', 'Write the leaf count as L(n) = n raised to c*.'],
-            ['3', 'If f(n) is polynomially smaller than L(n), Case 1 gives Θ(L(n)).'],
-            ['4', 'If f(n) = Θ(L(n) · logᵏ n) for k ≥ 0, Case 2 gives Θ(L(n) · logᵏ⁺¹ n).'],
-            ['5', 'If f(n) is polynomially larger than L(n) and passes the regularity check, Case 3 gives Θ(f(n)).'],
-            ['6', 'If no condition holds, try a level sum or substitution.']
+          type: 'list',
+          ordered: true,
+          items: [
+            'Check that the recurrence has the form $T(n)=aT(n/b)+f(n)$ and compute $c^*=\\log_b a$.',
+            'Write the comparison function $L(n)=n^{c^*}$.',
+            'If $f(n)$ is polynomially smaller than $L(n)$, Case 1 gives $\\Theta(L(n))$.',
+            'If $f(n)=\\Theta(L(n)\\log^k n)$ for fixed $k\\ge0$, Case 2 gives $\\Theta(L(n)\\log^{k+1} n)$.',
+            'If $f(n)$ is polynomially larger than $L(n)$ and passes the regularity check, Case 3 gives $\\Theta(f(n))$.',
+            'If no condition holds, try a level sum or substitution.'
           ]
         },
         // ── 4. Interactive ──────────────────────────────────────────────
@@ -4243,7 +4260,7 @@ const u2 = {
         },
         {
           type: 'paragraph',
-          text: 'Set a, b and the exponents in f(n) = nᵏ(lg n)ᵖ. In the calculator, k is the power of n and p is the power of lg n.'
+          text: 'Set $a$, $b$ and the exponents in $f(n)=n^k(\\lg n)^p$. The calculator uses $k$ for the power of $n$ and $p$ for the power of $\\lg n$.'
         },
         { type: 'interactive', artifact: 'master-theorem-calc' },
         // ── 5. Worked examples ──────────────────────────────────────────
@@ -4254,115 +4271,116 @@ const u2 = {
         },
         {
           type: 'heading',
-          text: 'Merge sort: T(n) = 2T(n/2) + n',
+          text: 'Merge sort',
           level: 3
         },
         {
           type: 'paragraph',
-          text: 'a = 2, b = 2, c* = log₂ 2 = 1. f(n) = n = Θ(n¹ · log⁰ n). Since deg(f) = c* = 1 and k = 0, this is Case 2.'
+          text: 'In $T(n)=2T(n/2)+n$, we have $a=b=2$ and $c^*=\\log_2 2=1$. The merge costs $n$, matching the leaf count.'
         },
         {
           type: 'formula',
           latex: 'T(n) = \\Theta(n \\log n)',
           display: true,
-          caption: 'Case 2 with k = 0: multiply by one extra log factor.'
+          caption: 'Case 2 with $k=0$ adds one logarithmic factor.'
         },
         {
           type: 'heading',
-          text: 'Strassen: T(n) = 7T(n/2) + Θ(n²)',
+          text: 'Strassen’s matrix multiplication',
           level: 3
         },
         {
           type: 'paragraph',
-          text: 'Here c* = log₂ 7 ≈ 2.807. Since 2 < log₂ 7, the gap ε = log₂ 7 − 2 is positive. Case 1 applies.'
+          text: 'In $T(n)=7T(n/2)+\\Theta(n^2)$, the exponent is $c^*=\\log_2 7\\approx2.807$. Since $2<\\log_2 7$, the gap $\\varepsilon=\\log_2 7-2$ is positive.'
         },
         {
           type: 'formula',
           latex: 'T(n) = \\Theta(n^{\\log_2 7})',
           display: true,
-          caption: 'The exponent is about 2.807. Keep the exact logarithm in the asymptotic bound.'
+          caption: 'Case 1 gives the exact exponent $\\log_2 7$. Rounding it would change the asymptotic bound.'
         },
         {
           type: 'heading',
-          text: 'Binary search: T(n) = T(n/2) + 1',
+          text: 'Binary search',
           level: 3
         },
         {
           type: 'paragraph',
-          text: 'a = 1, b = 2, c* = log₂ 1 = 0. f(n) = 1 = Θ(n⁰ · log⁰ n). Case 2 with k = 0.'
+          text: 'In $T(n)=T(n/2)+1$, there is just one child. We have $a=1$, $b=2$ and $c^*=\\log_2 1=0$. The cost $f(n)=1$ matches $n^0$.'
         },
         {
           type: 'formula',
           latex: 'T(n) = \\Theta(\\log n)',
           display: true,
-          caption: 'Case 2: balanced. One extra log factor on top of n⁰ = 1.'
+          caption: 'Case 2 adds one logarithmic factor to a constant.'
         },
         {
           type: 'heading',
-          text: 'T(n) = 4T(n/2) + n²',
+          text: 'Four calls with quadratic extra work',
           level: 3
         },
         {
           type: 'paragraph',
-          text: 'a = 4, b = 2, c* = log₂ 4 = 2. f(n) = n² = Θ(n² · log⁰ n). Case 2 with k = 0.'
+          text: 'In $T(n)=4T(n/2)+n^2$, the critical exponent is $c^*=\\log_2 4=2$. The extra work $f(n)=n^2$ matches $n^{c^*}$.'
         },
         {
           type: 'formula',
           latex: 'T(n) = \\Theta(n^{2} \\log n)',
           display: true,
-          caption: 'Case 2 again: f and leaf count tie, add a log.'
+          caption: 'Case 2 adds a logarithmic factor to the quadratic cost.'
         },
         {
           type: 'diagram',
           layout: 'paired',
           title: 'Why the work halves in this Case 3 example',
-          caption: 'For T(n) = 4T(n/2) + n³, imagine a cube cut into two layers of four equal cubes. The highlighted four represent the children. Together they cost half as much as the parent at every split.',
+          caption: 'For $T(n)=4T(n/2)+n^3$, imagine a cube cut into two layers of four equal cubes. The highlighted four represent the children. Together they cost half as much as the parent at every split.',
           svg: recurrenceDiagrams.regularity
         },
         // ── 6. When Master theorem does NOT apply ───────────────────────
         {
           type: 'heading',
-          text: 'When the Master theorem does NOT apply',
+          text: 'When the three cases do not apply',
           level: 2
         },
         {
           type: 'paragraph',
-          text: 'Cases 1 and 3 require a polynomial gap. For 2T(n/2) + n/lg n, the extra work is smaller than n but larger than n raised to 1 − ε for every fixed ε > 0 once n is large enough. Its log power is −1, outside the Case 2 version taught here. A level sum still works. Unequal splits such as T(n/3) + T(2n/3) + n also need a different approach.'
+          text: 'For $T(n)=2T(n/2)+n/\\lg n$, the extra work is smaller than $n$ but eventually exceeds $n^{1-\\varepsilon}$ for every fixed $\\varepsilon>0$. The gap is too small for Case 1. Its log power is $-1$, outside the version of Case 2 taught here. Try a level sum. Unequal splits such as $T(n/3)+T(2n/3)+n$ also need a different approach.'
         },
         {
           type: 'diagram',
           layout: 'paired',
-          title: 'When f(n) = n / lg n falls between cases',
-          caption: 'Write h = lg n. At depth i the total internal work is n/(h − i). Summing from i = 0 to h − 1 gives n times the harmonic number Hₕ. With unit leaves, T(n) = nHₕ + n = Θ(n lg lg n).',
+          title: 'A logarithmic gap between cases',
+          caption: 'Write $h=\\lg n$. Internal depth $i$ costs $n/(h-i)$. Summing from $i=0$ through $h-1$ gives $n$ times the harmonic number $H_h$. With unit leaves, $T(n)=nH_h+n=\\Theta(n\\lg\\lg n)$.',
           svg: recurrenceDiagrams.harmonic
         },
         {
           type: 'callout',
           tone: 'practice',
           title: 'Floors and ceilings',
-          text: 'For the polynomial and logarithmic costs in these examples, rounding n/b up or down preserves the asymptotic result. Exact level counts can change. Choose a base range large enough that every recursive call reduces the input size.'
+          text: 'For the polynomial and logarithmic costs in these examples, rounding $n/b$ up or down preserves the asymptotic result. Exact level counts can change. Choose a base range large enough that every recursive call reduces the input size.'
         },
         // ── 7. Classic algorithms table ─────────────────────────────────
         {
           type: 'heading',
-          text: 'Classic algorithms and their Master-theorem classification',
+          text: 'Classifying familiar recurrences',
           level: 2
         },
         {
           type: 'table',
-          caption: 'Memorize these rows — they appear in many recurrence exercises.',
-          columns: ['Algorithm', 'Recurrence', 'a', 'b', 'c* = log_b a', 'f(n)', 'Case', 'Result'],
+          caption: 'Use $(a,b)$ to find $c^*=\\log_b a$. The unequal splits in the median-of-medians model require a separate argument.',
+          columnStyles: ['subject', 'text', 'parameter', 'parameter', 'parameter', 'parameter', 'result'],
+          columns: ['Algorithm or model', 'Recurrence', '$(a,b)$', '$c^*$', '$f(n)$', 'Case', 'Total cost'],
           rows: [
-            ['Binary search',     'T(n) = T(n/2) + 1',       '1', '2', '0',    '1',     '2', 'Θ(log n)'],
-            ['Merge sort',        'T(n) = 2T(n/2) + n',      '2', '2', '1',    'n',     '2', 'Θ(n log n)'],
-            ['Karatsuba',         'T(n) = 3T(n/2) + n',      '3', '2', 'log₂ 3', 'n',     '1', 'Θ(nˡᵍ ³)'],
-            ['Strassen',          'T(n) = 7T(n/2) + n²',     '7', '2', 'log₂ 7', 'n²',    '1', 'Θ(n^{lg 7})'],
-            ['Naive multiply',    'T(n) = 4T(n/2) + n',      '4', '2', '2',    'n',     '1', 'Θ(n²)'],
-            ['T = 4T(n/2) + n²',  'T(n) = 4T(n/2) + n²',    '4', '2', '2',    'n²',    '2', 'Θ(n² log n)'],
-            ['T = 4T(n/2) + n³',  'T(n) = 4T(n/2) + n³',    '4', '2', '2',    'n³',    '3', 'Θ(n³)'],
-            ['Median of medians', 'T(n) = T(n/5) + T(7n/10) + n', '—', '—', '—', 'n', 'N/A', 'Θ(n) (Akra-Bazzi)'],
-            ['Closest pair',      'T(n) = 2T(n/2) + n',      '2', '2', '1',    'n',     '2', 'Θ(n log n)'],
-            ['Two halves, quadratic combine', 'T(n) = 2T(n/2) + n²',     '2', '2', '1',    'n²',    '3', 'Θ(n²)']
+            ['Binary search', '$T(n)=T(n/2)+1$', '$(1,2)$', '$0$', '$1$', '2', '$\\Theta(\\log n)$'],
+            ['Merge sort', '$T(n)=2T(n/2)+n$', '$(2,2)$', '$1$', '$n$', '2', '$\\Theta(n\\log n)$'],
+            ['Karatsuba', '$T(n)=3T(n/2)+n$', '$(3,2)$', '$\\lg 3$', '$n$', '1', '$\\Theta(n^{\\lg 3})$'],
+            ['Strassen', '$T(n)=7T(n/2)+n^2$', '$(7,2)$', '$\\lg 7$', '$n^2$', '1', '$\\Theta(n^{\\lg 7})$'],
+            ['Four-product multiplication', '$T(n)=4T(n/2)+n$', '$(4,2)$', '$2$', '$n$', '1', '$\\Theta(n^2)$'],
+            ['Four halves, quadratic work', '$T(n)=4T(n/2)+n^2$', '$(4,2)$', '$2$', '$n^2$', '2', '$\\Theta(n^2\\log n)$'],
+            ['Four halves, cubic work', '$T(n)=4T(n/2)+n^3$', '$(4,2)$', '$2$', '$n^3$', '3', '$\\Theta(n^3)$'],
+            ['Median of medians', '$T(n)=T(n/5)+T(7n/10)+n$', '—', '—', '$n$', 'Outside', '$\\Theta(n)$ by Akra–Bazzi'],
+            ['Closest pair', '$T(n)=2T(n/2)+n$', '$(2,2)$', '$1$', '$n$', '2', '$\\Theta(n\\log n)$'],
+            ['Two halves, quadratic work', '$T(n)=2T(n/2)+n^2$', '$(2,2)$', '$1$', '$n^2$', '3', '$\\Theta(n^2)$']
           ]
         },
         // ── 8. Exercises ────────────────────────────────────────────────
@@ -4378,14 +4396,14 @@ const u2 = {
             {
               id: 'u2l5-E1',
               source: 'L5 · identify case',
-              question: 'Classify T(n) = 9T(n/3) + n using the Master theorem. State a, b, c*, and the case.',
-              solution: 'a = 9, b = 3, c* = log₃ 9 = 2. f(n) = n = O(n^{2−ε}) for ε = 1. Case 1: T(n) = Θ(n²).'
+              question: 'Classify $T(n)=9T(n/3)+n$. State $a$, $b$, $c^*$ and the case.',
+              solution: 'We have $a=9$, $b=3$ and $c^*=\\log_3 9=2$. Since $f(n)=n=O(n^{2-\\varepsilon})$ with $\\varepsilon=1$, Case 1 gives $T(n)=\\Theta(n^2)$.'
             },
             {
               id: 'u2l5-E2',
               source: 'L5 · case 2',
-              question: 'Apply the Master theorem to T(n) = 2T(n/2) + n log n.',
-              solution: 'a = 2, b = 2, c* = 1. f(n) = n log n = Θ(n¹ · log¹ n), so Case 2 with k = 1. T(n) = Θ(n log² n).'
+              question: 'Apply the Master theorem to $T(n)=2T(n/2)+n\\log n$.',
+              solution: 'Here $a=b=2$ and $c^*=1$. Since $f(n)=n\\log n$, Case 2 with $k=1$ gives $T(n)=\\Theta(n\\log^2 n)$.'
             }
           ]
         },
@@ -4396,8 +4414,8 @@ const u2 = {
             {
               id: 'u2l5-M1',
               source: 'L5 · case 3',
-              question: 'Classify T(n) = 3T(n/4) + n² using the Master theorem. Verify the regularity condition.',
-              solution: 'a = 3, b = 4, c* = log₄ 3 ≈ 0.79. f(n) = n² = Ω(n^{0.79+ε}) for ε ≈ 1.2. Case 3. Regularity: a · f(n/b) = 3(n/4)² = 3n²/16 ≤ (3/16)n² = δ · f(n) with δ = 3/16 < 1. ✓ T(n) = Θ(n²).'
+              question: 'Classify $T(n)=3T(n/4)+n^2$. Verify the regularity condition.',
+              solution: 'Here $c^*=\\log_4 3<1$, so $n^2$ is polynomially larger than $n^{c^*}$. The children cost $3(n/4)^2=(3/16)n^2$. Regularity holds with $\\delta=3/16<1$, so Case 3 gives $\\Theta(n^2)$.'
             }
           ]
         },
@@ -4408,8 +4426,8 @@ const u2 = {
             {
               id: 'u2l5-H1',
               source: 'L5 · does not apply',
-              question: 'Explain why T(n) = 2T(n/2) + n/log n cannot be solved by the Master theorem.',
-              solution: 'c* = log₂ 2 = 1. f(n) = n/log n. For Case 1: n/log n is not O(n^{1−ε}) for any ε > 0 (it is larger than n^{1−ε} for any ε > 0). For Case 2: n/log n ≠ Θ(n · logᵏ n) for any k ≥ 0 (k = −1 is not allowed). For Case 3: n/log n is not Ω(n^{1+ε}). The function falls in the "gap" between cases. Use Akra-Bazzi or direct analysis: T(n) = Θ(n · log log n).'
+              question: 'Why is $T(n)=2T(n/2)+n/\\lg n$ outside the three cases taught here?',
+              solution: 'The critical exponent is $1$. The extra cost $n/\\lg n$ is smaller than $n$ but eventually larger than $n^{1-\\varepsilon}$ for every fixed $\\varepsilon>0$. Neither polynomial gap holds. Case 2 requires $k\\ge0$, but the log power is $-1$. A level sum gives $\\Theta(n\\lg\\lg n)$.'
             }
           ]
         }
@@ -4428,21 +4446,21 @@ const u2 = {
         practice: 'classify T(n) = 4 T(n/2) + n² (case 2: Θ(n² log n)).'
       }),
       practice: [
-        mcq('algods-u2-l5-q1', 'For T(n) = 2 T(n/2) + n the Master theorem says:',
-          ['Θ(n)', 'Θ(n log n)', 'Θ(n²)', 'Master theorem does not apply.'],
-          1, 'log_2 2 = 1, f(n) = n = Θ(n¹), so case 2 with k=0 gives Θ(n log n).'),
-        mcq('algods-u2-l5-q2', 'For T(n) = 7 T(n/2) + n² (Strassen):',
-          ['Θ(n²)', 'Θ(n² log n)', 'Θ(nᵖ) with p = log₂ 7', 'Θ(n³)'],
-          2, 'log₂ 7 ≈ 2.807 > 2. Case 1 gives Θ(nᵖ) with p = log₂ 7.'),
-        mcq('algods-u2-l5-q3', 'Which case of the Master theorem requires checking a "regularity condition"?',
+        mcq('algods-u2-l5-q1', 'What does the Master theorem give for $T(n)=2T(n/2)+n$?',
+          ['$\\Theta(n)$', '$\\Theta(n\\log n)$', '$\\Theta(n^2)$', 'The Master theorem does not apply.'],
+          1, 'Since $\\log_2 2=1$ and $f(n)=n$, Case 2 with $k=0$ gives $\\Theta(n\\log n)$.'),
+        mcq('algods-u2-l5-q2', 'What is the growth rate of $T(n)=7T(n/2)+n^2$?',
+          ['$\\Theta(n^2)$', '$\\Theta(n^2\\log n)$', '$\\Theta(n^{\\log_2 7})$', '$\\Theta(n^3)$'],
+          2, 'The critical exponent $\\log_2 7\\approx2.807$ exceeds $2$. Case 1 gives $\\Theta(n^{\\log_2 7})$.'),
+        mcq('algods-u2-l5-q3', 'Which case of the Master theorem requires a regularity check?',
           ['Case 1', 'Case 2', 'Case 3', 'All three cases'],
-          2, 'Only Case 3 requires the regularity condition: a · f(n/b) ≤ δ · f(n) for some δ < 1.'),
-        mcq('algods-u2-l5-q4', 'T(n) = 4T(n/2) + n². What is the result?',
-          ['Θ(n²)', 'Θ(n² log n)', 'Θ(n³)', 'Θ(n⁴)'],
-          1, 'c* = log₂ 4 = 2, f(n) = n² = Θ(n²), Case 2 with k=0: Θ(n² log n).'),
-        mcq('algods-u2-l5-q5', 'T(n) = T(n/2) + n. The Master theorem gives:',
-          ['Θ(log n)', 'Θ(n)', 'Θ(n log n)', 'Θ(n²)'],
-          1, 'a=1, b=2, c*=0. f(n) = n = Ω(n^{0+1}). Case 3 with regularity: 1·(n/2) ≤ (1/2)n. T(n) = Θ(n).')
+          2, 'Only Case 3 requires $a\\,f(n/b)\\le\\delta\\,f(n)$ for a fixed $0<\\delta<1$ and all sufficiently large $n$.'),
+        mcq('algods-u2-l5-q4', 'What is the solution to $T(n)=4T(n/2)+n^2$?',
+          ['$\\Theta(n^2)$', '$\\Theta(n^2\\log n)$', '$\\Theta(n^3)$', '$\\Theta(n^4)$'],
+          1, 'Here $c^*=\\log_2 4=2$ and $f(n)=n^2$. Case 2 with $k=0$ gives $\\Theta(n^2\\log n)$.'),
+        mcq('algods-u2-l5-q5', 'What does the Master theorem give for $T(n)=T(n/2)+n$?',
+          ['$\\Theta(\\log n)$', '$\\Theta(n)$', '$\\Theta(n\\log n)$', '$\\Theta(n^2)$'],
+          1, 'We have $a=1$, $b=2$ and $c^*=0$. The linear cost is polynomially larger than $1$. Regularity holds since $f(n/2)=n/2$, so Case 3 gives $\\Theta(n)$.')
       ]
     },
     // ═══════════════════════════════════════════════════════════════════════
@@ -4462,25 +4480,25 @@ const u2 = {
         },
         {
           type: 'paragraph',
-          text: 'You have finished the five recurrence-solving methods. This lesson consolidates them into a single reference, gives you a method-selection decision tree, and provides graded exercises from easy through hard. Work through it in order: read the refresher, close the page, reproduce the cheat-sheet from memory, then attempt the exercises.'
+          text: 'Use this lesson to practice choosing a method, finding a bound and checking it a second way. The review brings together all five methods and includes sixteen exercises.'
         },
         {
           type: 'callout',
           tone: 'tip',
-          title: 'A learning protocol',
-          text: 'Read the refresher; close the page; reproduce the cheat-sheet from memory; only then attempt the exercises. The act of regenerating the summary is what builds long-term recall — not re-reading.'
+          title: 'Test yourself',
+          text: 'Hide the results in the reference table. Predict the growth rate of each recurrence, then reveal one row at a time. For any missed row, explain which feature of the recurrence changes the answer.'
         },
         // ── 1b. Review path diagram ─────────────────────────────────────
         {
           type: 'heading',
-          text: 'What this lesson contains',
+          text: 'One recurrence, two methods',
           level: 2
         },
         {
           type: 'diagram',
           layout: 'paired',
           title: 'Use two methods to check one answer',
-          caption: 'For merge sort, the tree gives n units on each of lg n internal levels and n constant-cost leaves. Case 2 of the Master theorem gives the same growth rate.',
+          caption: 'For merge sort, the tree gives $n$ units on each of $\\lg n$ internal levels and $n$ constant-cost leaves. Case 2 of the Master theorem gives the same growth rate.',
           svg: recurrenceDiagrams.review
         },
         // ── 2. Method-selection decision tree ───────────────────────────
@@ -4498,7 +4516,7 @@ const u2 = {
         // ── 3. Concept map ──────────────────────────────────────────────
         {
           type: 'heading',
-          text: 'Concept map: Unit 2 in one picture',
+          text: 'A map of the five methods',
           level: 2
         },
         {
@@ -4511,83 +4529,85 @@ const u2 = {
         // ── 4. Cheat-sheet table ────────────────────────────────────────
         {
           type: 'heading',
-          text: 'Cheat sheet — recurrences you must know cold',
+          text: 'Recurrence reference',
           level: 2
         },
         {
           type: 'table',
-          caption: 'Reproduce this table from memory during review.',
-          columns: ['Recurrence', 'Method', 'Result'],
+          caption: 'Assume fixed $c>0$ and positive constant base costs. Stop square-root recurrences at $n\\le2$. Each row suggests one way to start.',
+          columnStyles: ['subject', 'text', 'result'],
+          columns: ['Recurrence', 'Suggested method', 'Total cost'],
           rows: [
-            ['T(n) = T(n−1) + c',           'Iteration',      'Θ(n)'],
-            ['T(n) = T(n−1) + n',           'Iteration',      'Θ(n²)'],
-            ['T(n) = T(n−1) + n²',          'Iteration',      'Θ(n³)'],
-            ['T(n) = 2T(n/2) + 1',          'Iteration/Master','Θ(n)'],
-            ['T(n) = 2T(n/2) + n',          'Master (Case 2)', 'Θ(n log n)'],
-            ['T(n) = 2T(n/2) + n²',         'Master (Case 3)', 'Θ(n²)'],
-            ['T(n) = 3T(n/4) + n²',         'Master (Case 3)', 'Θ(n²)'],
-            ['T(n) = 4T(n/2) + n',          'Master (Case 1)', 'Θ(n²)'],
-            ['T(n) = 4T(n/2) + n²',         'Master (Case 2)', 'Θ(n² log n)'],
-            ['T(n) = 7T(n/2) + n²',         'Master (Case 1)', 'Θ(n^{lg 7})'],
-            ['T(n) = T(n/2) + 1',           'Master (Case 2)', 'Θ(log n)'],
-            ['T(n) = T(n/2) + n',           'Master (Case 3)', 'Θ(n)'],
-            ['T(n) = T(n/3) + T(2n/3) + n', 'Substitution',   'Θ(n log n)'],
-            ['T(n) = 2T(√n) + lg n',        'Var. transform',  'Θ(lg n · lg lg n)'],
-            ['T(n) = T(√n) + 1',            'Var. transform',  'Θ(lg lg n)']
+            ['$T(n)=T(n-1)+c$', 'Iteration', '$\\Theta(n)$'],
+            ['$T(n)=T(n-1)+n$', 'Iteration', '$\\Theta(n^2)$'],
+            ['$T(n)=T(n-1)+n^2$', 'Iteration', '$\\Theta(n^3)$'],
+            ['$T(n)=2T(n/2)+1$', 'Iteration or Master case 1', '$\\Theta(n)$'],
+            ['$T(n)=2T(n/2)+n$', 'Master case 2', '$\\Theta(n\\log n)$'],
+            ['$T(n)=2T(n/2)+n^2$', 'Master case 3', '$\\Theta(n^2)$'],
+            ['$T(n)=3T(n/4)+n^2$', 'Master case 3', '$\\Theta(n^2)$'],
+            ['$T(n)=4T(n/2)+n$', 'Master case 1', '$\\Theta(n^2)$'],
+            ['$T(n)=4T(n/2)+n^2$', 'Master case 2', '$\\Theta(n^2\\log n)$'],
+            ['$T(n)=7T(n/2)+n^2$', 'Master case 1', '$\\Theta(n^{\\lg 7})$'],
+            ['$T(n)=T(n/2)+1$', 'Master case 2', '$\\Theta(\\log n)$'],
+            ['$T(n)=T(n/2)+n$', 'Master case 3', '$\\Theta(n)$'],
+            ['$T(n)=T(n/3)+T(2n/3)+n$', 'Substitution', '$\\Theta(n\\log n)$'],
+            ['$T(n)=2T(\\sqrt n)+\\lg n$', 'Change variables', '$\\Theta(\\lg n\\cdot\\lg\\lg n)$'],
+            ['$T(n)=T(\\sqrt n)+1$', 'Change variables', '$\\Theta(\\lg\\lg n)$']
           ]
         },
         {
           type: 'callout',
           tone: 'practice',
-          title: 'Memorize these identities',
-          text: 'Before using a series formula, mark its first and last terms. For n = bʰ there are h internal levels and one leaf level. The leaf count is aʰ, where a is the number of children per split.'
+          title: 'Count the endpoints',
+          text: 'Mark the first and last terms before using a series formula. For $n=b^h$ and base size one there are $h$ internal levels and one leaf level. The leaf count is $a^h$, where $a$ is the number of children per split.'
         },
         // ── 4b. Key formulas ─────────────────────────────────────────────
         {
           type: 'heading',
-          text: 'Key formulas to know cold',
+          text: 'Key series and tree formulas',
           level: 2
         },
         {
           type: 'formula',
-          latex: '\\sum_{k=1}^{n} k = \\frac{n(n+1)}{2} = \\Theta(n^{2})',
+          latex: '\\sum_{k=1}^{n}k=\\frac{n(n+1)}{2}',
           display: true,
-          caption: 'Arithmetic series — appears in T(n) = T(n−1) + n.'
+          caption: 'The arithmetic sum gives $\\Theta(n^2)$ for $T(n)=T(n-1)+n$.'
         },
         {
           type: 'formula',
-          latex: '\\sum_{k=0}^{m}r^k = \\begin{cases}(r^{m+1}-1)/(r-1) & r \\ne 1 \\\\ m+1 & r=1\\end{cases}',
+          latex: '\\sum_{k=0}^{m}r^k=\\begin{cases}\\frac{r^{m+1}-1}{r-1}&r\\ne1\\\\ m+1&r=1\\end{cases}',
           display: true,
-          caption: 'For fixed r > 1 the sum grows like its last term. At r = 1 it counts m + 1 equal terms. For 0 < r < 1 it stays bounded.'
+          caption: 'For fixed $r>1$ the sum grows like its last term. At $r=1$ it counts $m+1$ equal terms. For fixed $0<r<1$ it stays bounded.'
         },
         {
           type: 'formula',
-          latex: '\\sum_{k=1}^{n} k^{2} = \\frac{n(n+1)(2n+1)}{6} = \\Theta(n^{3})',
+          latex: '\\sum_{k=1}^{n}k^2=\\frac{n(n+1)(2n+1)}{6}',
           display: true,
-          caption: 'Sum of squares — appears in T(n) = T(n−1) + n².'
+          caption: 'The sum of squares gives $\\Theta(n^3)$ for $T(n)=T(n-1)+n^2$.'
         },
         {
           type: 'formula',
           latex: 'h=\\log_b n,\\qquad a^h=n^{\\log_b a}',
           display: true,
-          caption: 'When n is a power of b and the base size is 1, every path has h splits and the tree has aʰ leaves.'
+          caption: 'When $n$ is a power of $b$ and the base size is one, every path has $h$ splits and the tree has $a^h$ leaves.'
         },
         // ── 4c. Quick refresher per lesson ──────────────────────────────
         {
           type: 'heading',
-          text: 'Quick refresher — the five methods in one table',
+          text: 'Comparing the five methods',
           level: 2
         },
         {
           type: 'table',
-          caption: 'One row per method; the "when to use" column is the key decision criterion.',
-          columns: ['Method', 'Central idea', 'When to use', 'Limitation'],
+          caption: 'Start with the sizes of the child calls. Then decide how to count the work or prove a bound.',
+          columnStyles: ['subject', 'text', 'text', 'text'],
+          columns: ['Method', 'Central idea', 'When to use it', 'What to check'],
           rows: [
-            ['Iteration', 'Unroll T(n) → T(n−1) → ... → T(1) and sum the costs.', 'Simple linear recurrences T(n) = T(n−1) + f(n).', 'Hard to apply when f is complex or branching > 1.'],
-            ['Recursion tree', 'Draw the tree; sum work per level.', 'Divide-and-conquer recurrences. Great for building intuition.', 'A sketch needs a justified sum and a correct count of leaves.'],
-            ['Substitution', 'Guess T(n) ≤ cg(n), prove by induction.', 'When you need a formal proof, or when Master does not apply.', 'Requires a good guess. The lower-order trick is needed frequently.'],
-            ['Var. transform', 'Set m = lg n to convert √n splits into m/2 splits.', 'Non-standard recurrences: T(√n), T(n^{1/3}).', 'Only useful for specific subproblem-size patterns.'],
-            ['Master theorem', 'Compare f(n) to n^{log_b a}. Three cases.', 'Standard D&C recurrences T(n) = aT(n/b) + f(n).', 'Requires equal splits and all the conditions of one case.']
+            ['Iteration', 'Expand calls and sum their costs.', 'A simple decrement such as $T(n-1)$.', 'Include the base cost and both endpoints of the sum.'],
+            ['Recursion tree', 'Sum the work by depth.', 'Costs change predictably between levels.', 'Count the leaves separately and justify the level sum.'],
+            ['Substitution', 'Prove a guessed bound by induction.', 'A tree suggests a bound or a theorem falls short.', 'Choose a constant that covers the step and every base case.'],
+            ['Change of variables', 'Set $m=\\lg n$ so a square root halves $m$.', 'Calls such as $T(\\sqrt n)$ or $T(n^{1/3})$.', 'Rewrite the extra work too, then return to $n$.'],
+            ['Master theorem', 'Compare $f(n)$ with $n^{\\log_b a}$.', 'Equal splits of the form $aT(n/b)+f(n)$.', 'Verify every condition of the chosen case.']
           ]
         },
         // ── 5. Interactive tools ────────────────────────────────────────
@@ -4606,12 +4626,12 @@ const u2 = {
         // ── 6. Easy exercises ───────────────────────────────────────────
         {
           type: 'heading',
-          text: 'Exercises — easy (warm-up)',
+          text: 'Warm-up exercises',
           level: 2
         },
         {
           type: 'paragraph',
-          text: 'These exercises check that the vocabulary and basic procedures have stuck. If you cannot answer them in under a minute each, re-read the relevant lesson before continuing.'
+          text: 'Try each question before opening its solution. If you get stuck, revisit the lesson named on the exercise.'
         },
         {
           type: 'exercises',
@@ -4620,45 +4640,45 @@ const u2 = {
             {
               id: 'u2l6-E1',
               source: 'L1 · iteration',
-              question: 'Solve T(n) = T(n − 1) + 7 with T(1) = 7 by iteration.',
-              solution: 'Unrolling: T(n) = 7n. Each step adds 7, and there are n − 1 steps plus the base case T(1) = 7. So T(n) = 7n = Θ(n).'
+              question: 'Solve $T(n)=T(n-1)+7$ with $T(1)=7$ by iteration.',
+              solution: 'Each of $n-1$ steps adds seven. Add $T(1)=7$ to get $T(n)=7(n-1)+7=7n=\\Theta(n)$.'
             },
             {
               id: 'u2l6-E2',
               source: 'L5 · Master identify',
-              question: 'For T(n) = 9T(n/3) + n, state a, b, c*, and the Master theorem case.',
-              solution: 'a = 9, b = 3, c* = log₃ 9 = 2. f(n) = n = O(n^{2−1}). Case 1. T(n) = Θ(n²).'
+              question: 'For $T(n)=9T(n/3)+n$, state $a$, $b$, $c^*$ and the Master theorem case.',
+              solution: 'Here $a=9$, $b=3$ and $c^*=\\log_3 9=2$. The extra work is $n=O(n^{2-1})$. Case 1 gives $T(n)=\\Theta(n^2)$.'
             },
             {
               id: 'u2l6-E3',
               source: 'L2 · tree depth',
-              question: 'How many levels does the recursion tree for T(n) = 3T(n/3) + n have (including the root)?',
-              solution: 'Subproblem size at level i is n/3ⁱ. Base case when n/3ⁱ = 1, so i = log₃ n. Total levels = log₃ n + 1.'
+              question: 'How many levels does the tree for $T(n)=3T(n/3)+n$ have, including the root and leaves?',
+              solution: 'At depth $i$ the size is $n/3^i$. It reaches one at $i=\\log_3 n$. The tree has $\\log_3 n+1$ levels.'
             },
             {
               id: 'u2l6-E4',
               source: 'L4 · transform setup',
-              question: 'After setting m = lg n, what does T(√n) become in terms of S?',
-              solution: '√n = 2^{m/2}, so T(√n) = T(2^{m/2}) = S(m/2).'
+              question: 'After setting $m=\\lg n$ and $S(m)=T(2^m)$, how do you express $T(\\sqrt n)$?',
+              solution: 'Since $\\sqrt n=2^{m/2}$, we have $T(\\sqrt n)=T(2^{m/2})=S(m/2)$.'
             },
             {
               id: 'u2l6-E5',
               source: 'L3 · substitution setup',
-              question: 'To prove T(n) = 2T(n/2) + n = O(n log n), what is the inductive hypothesis?',
-              solution: 'For powers of two k with 2 ≤ k < n, assume T(k) ≤ ck lg k. Choose c ≥ 1 and c ≥ T(2)/2. Start at size 2 because lg 1 = 0.'
+              question: 'What induction hypothesis gives an $O(n\\log n)$ bound for $T(n)=2T(n/2)+n$?',
+              solution: 'For powers of two $k$ with $2\\le k<n$, assume $T(k)\\le ck\\lg k$. Choose $c\\ge1$ and $c\\ge T(2)/2$. Start at size two because $\\lg 1=0$.'
             },
             {
               id: 'u2l6-E6',
               source: 'L5 · case identification',
-              question: 'T(n) = T(n/2) + 1. State the Master theorem case and result.',
-              solution: 'a = 1, b = 2, c* = 0. f(n) = 1 = Θ(n⁰ log⁰ n). Case 2, k = 0. T(n) = Θ(log n).'
+              question: 'State the Master theorem case and result for $T(n)=T(n/2)+1$.',
+              solution: 'Here $a=1$, $b=2$ and $c^*=0$. The constant work matches $n^0$, so Case 2 with $k=0$ gives $T(n)=\\Theta(\\log n)$.'
             }
           ]
         },
         // ── 7. Medium exercises ─────────────────────────────────────────
         {
           type: 'heading',
-          text: 'Exercises — medium (one-step analysis)',
+          text: 'Applying the methods',
           level: 2
         },
         {
@@ -4668,46 +4688,46 @@ const u2 = {
             {
               id: 'u2l6-M1',
               source: 'L1 + L5 · compare methods',
-              question: 'Solve T(n) = 2T(n/2) + n by both iteration and the Master theorem. Verify they agree.',
-              solution: 'For powers of two, each of the lg n internal levels costs n. The leaves add nT(1), so T(n) = n lg n + nT(1) = Θ(n lg n). With a = b = 2 and f(n) = n, Case 2 gives the same answer.'
+              question: 'Solve $T(n)=2T(n/2)+n$ by iteration and the Master theorem. Verify that the answers agree.',
+              solution: 'For powers of two, each of the $\\lg n$ internal levels costs $n$. Leaves add $nT(1)$, giving $T(n)=n\\lg n+nT(1)=\\Theta(n\\lg n)$. With $a=b=2$ and $f(n)=n$, Case 2 gives the same answer.'
             },
             {
               id: 'u2l6-M2',
               source: 'L5 · case 3 regularity',
-              question: 'Apply the Master theorem to T(n) = 2T(n/4) + √n. State the case and verify regularity if needed.',
-              solution: 'a=2, b=4, c*=log₄ 2=0.5. f(n)=√n=n^{0.5}=Θ(n^{c*}). This is Case 2 with k=0. T(n) = Θ(√n · log n). No regularity check needed for Case 2.'
+              question: 'Apply the Master theorem to $T(n)=2T(n/4)+\\sqrt n$. State the case and verify regularity if needed.',
+              solution: 'Here $c^*=\\log_4 2=1/2$. Since $\\sqrt n=n^{1/2}$, Case 2 with $k=0$ gives $T(n)=\\Theta(\\sqrt n\\log n)$. Only Case 3 needs a regularity check.'
             },
             {
               id: 'u2l6-M3',
               source: 'L3 · substitution proof',
-              question: 'Prove T(n) = T(n/2) + 1 = O(log n) using the substitution method.',
-              solution: 'Guess T(n) ≤ c lg n. IH: T(n/2) ≤ c lg(n/2). T(n) = T(n/2) + 1 ≤ c lg(n/2) + 1 = c(lg n − 1) + 1 = c lg n − c + 1 ≤ c lg n when c ≥ 1. Base: T(2) = T(1) + 1 = Θ(1) ≤ c lg 2 = c for large enough c. ✓'
+              question: 'Prove that $T(n)=T(n/2)+1$ is $O(\\log n)$ by substitution.',
+              solution: 'For powers of two starting at $2$, choose $c\\ge\\max\\{1,T(2)\\}$. The base holds since $\\lg 2=1$. For $n\\ge4$, substitution gives $T(n)\\le c\\lg(n/2)+1=c\\lg n-c+1\\le c\\lg n$.'
             },
             {
               id: 'u2l6-M4',
               source: 'L2 · tree pattern',
-              question: 'Draw (describe) the recursion tree for T(n) = 4T(n/2) + n² and identify whether it is root-heavy, uniform, or leaf-heavy.',
-              solution: 'The first internal levels cost n², 4(n/2)² and 16(n/4)², all equal to n². There are lg n such levels, followed by n² leaves at constant cost. The uniform pattern gives Θ(n² lg n).'
+              question: 'Describe the tree for $T(n)=4T(n/2)+n^2$. Is it root-heavy, uniform or leaf-heavy?',
+              solution: 'The first internal levels cost $n^2$, $4(n/2)^2$ and $16(n/4)^2$, all equal to $n^2$. There are $\\lg n$ such levels, followed by $n^2$ constant-cost leaves. The uniform pattern gives $\\Theta(n^2\\lg n)$.'
             },
             {
               id: 'u2l6-M5',
               source: 'L4 · variable transform',
-              question: 'Solve T(n) = 4T(√n) + 1 by variable transformation.',
-              solution: 'Let m = lg n. S(m) = 4S(m/2) + 1. Master: a=4, b=2, c*=2. f(m)=1=O(m^{2−ε}), Case 1. S(m) = Θ(m²). Back-substitute: T(n) = Θ(lg² n).'
+              question: 'Solve $T(n)=4T(\\sqrt n)+1$ by changing variables.',
+              solution: 'Set $m=\\lg n$. Then $S(m)=4S(m/2)+1$ has critical exponent $2$. The constant term puts it in Case 1, so $S(m)=\\Theta(m^2)$ and $T(n)=\\Theta(\\lg^2 n)$.'
             }
           ]
         },
         // ── 8. Hard exercises ───────────────────────────────────────────
         {
           type: 'heading',
-          text: 'Exercises — hard (multi-step / proof)',
+          text: 'Multi-step problems and proofs',
           level: 2
         },
         {
           type: 'diagram',
           layout: 'paired',
           title: 'How much does each branch shrink?',
-          caption: 'For T(n) = T(n/3) + T(2n/3) + n, a base of 3/2 makes the larger child’s logarithm drop by exactly one. The smaller child’s drops by more. This inequality is enough to prove the upper bound.',
+          caption: 'For $T(n)=T(n/3)+T(2n/3)+n$, a log base of $3/2$ makes the larger child’s logarithm drop by exactly one. The smaller child’s drops by more. This inequality is enough to prove the upper bound.',
           svg: recurrenceDiagrams.unequal
         },
         {
@@ -4717,52 +4737,53 @@ const u2 = {
             {
               id: 'u2l6-H1',
               source: 'L3 · lower-order trick',
-              question: 'Prove T(n) = 4T(n/2) + n = O(n²) by substitution. Show that the naive guess fails and apply the lower-order trick.',
-              solution: 'The bound cn² yields only T(n) ≤ 4c(n/2)² + n = cn² + n. Strengthen it to T(n) ≤ cn² − n. Take c ≥ T(1) + 1 on powers of two. The induction step gives T(n) ≤ 4(c(n/2)² − n/2) + n = cn² − n.'
+              question: 'Prove that $T(n)=4T(n/2)+n$ is $O(n^2)$ by substitution. Explain why the direct guess falls short, then use a lower-order correction.',
+              solution: 'The bound $cn^2$ yields only $T(n)\\le4c(n/2)^2+n=cn^2+n$. Strengthen it to $T(n)\\le cn^2-n$. Take $c\\ge T(1)+1$ on powers of two. The induction step gives $T(n)\\le4(c(n/2)^2-n/2)+n=cn^2-n$.'
             },
             {
               id: 'u2l6-H2',
               source: 'L5 · gap case',
-              question: 'Show that T(n) = 2T(n/2) + n/log n cannot be classified by the Master theorem. Then use a recursion tree to argue T(n) = Θ(n log log n).',
-              solution: 'The ratio f(n)/n = 1/lg n shrinks more slowly than any negative power of n, so neither polynomial gap holds. Case 2 requires a nonnegative log power. Write h = lg n. At internal depth i, work is n/(h − i). Summing from i = 0 to h − 1 and adding the leaves gives nHₕ + nT(1). Since Hₕ = Θ(lg h), this is Θ(n lg lg n).'
+              question: 'Show that $T(n)=2T(n/2)+n/\\lg n$ falls outside the three Master theorem cases. Use a tree to prove $\\Theta(n\\lg\\lg n)$.',
+              solution: 'The ratio $f(n)/n=1/\\lg n$ shrinks more slowly than any negative power of $n$, so neither polynomial gap holds. Case 2 requires a nonnegative log power. Write $h=\\lg n$. Internal depth $i$ costs $n/(h-i)$. Summing from $i=0$ to $h-1$ and adding leaves gives $nH_h+nT(1)$. Since $H_h=\\Theta(\\lg h)$, this is $\\Theta(n\\lg\\lg n)$.'
             },
             {
               id: 'u2l6-H3',
               source: 'L3 · unequal split',
-              question: 'Prove T(n) = T(n/3) + T(2n/3) + n is O(n log n) by substitution. What constant in the log base makes the proof cleanest?',
-              solution: 'Use exact splits for n ≥ 6 and bounded base costs below 6. Write L(x) = log base 3/2 of x. For 2 ≤ n < 6 choose c large enough that T(n) ≤ cnL(n). Both children for n ≥ 6 are at least 2. Since L(2n/3) = L(n) − 1 and L(n/3) = L(n) − L(3) < L(n) − 1, induction gives T(n) ≤ cn(L(n) − 1) + n ≤ cnL(n) whenever c ≥ 1. Changing the log base affects only a constant factor.'
+              question: 'Prove that $T(n)=T(n/3)+T(2n/3)+n$ is $O(n\\log n)$ by substitution. Which log base makes the larger child’s logarithm drop by one?',
+              solution: 'Use exact splits for $n\\ge6$ and bounded base costs below $6$. Write $L(x)=\\log_{3/2} x$. For $2\\le n<6$ choose $c\\ge1$ large enough that $T(n)\\le cnL(n)$. Both children for $n\\ge6$ are at least $2$. Since $L(2n/3)=L(n)-1$ and $L(n/3)=L(n)-L(3)<L(n)-1$, induction gives $T(n)\\le cn(L(n)-1)+n\\le cnL(n)$. Changing the log base affects only a constant factor.'
             },
             {
               id: 'u2l6-H4',
               source: 'L2 + L5 · compare',
-              question: 'Use both a recursion tree and the Master theorem to solve T(n) = 3T(n/2) + n. Verify the leaf count formula n^{log_b a}.',
-              solution: 'Master: a=3, b=2, c*=lg 3≈1.585. f(n)=n=O(n^{1.585−ε}), Case 1. T(n)=Θ(n^{lg 3}). Tree: Level i cost = 3ⁱ·(n/2ⁱ) = n·(3/2)ⁱ. Geometric with ratio 3/2>1 (leaf-heavy). Leaves = 3^{lg n} = n^{lg 3}. Leaf cost dominates. Both methods agree: Θ(n^{lg 3}).'
+              question: 'Solve $T(n)=3T(n/2)+n$ by both a tree and the Master theorem. Verify the leaf count $n^{\\log_b a}$.',
+              solution: 'The critical exponent $\\lg 3>1$ gives a polynomial gap of $\\lg 3-1$. Case 1 gives $\\Theta(n^{\\lg 3})$. Depth $i$ costs $3^i(n/2^i)=n(3/2)^i$. The ratio $3/2>1$ makes the tree leaf-heavy. The $3^{\\lg n}=n^{\\lg 3}$ leaves confirm the result.'
             },
             {
               id: 'u2l6-H5',
               source: 'L4 · advanced transform',
-              question: 'Solve T(n) = 2T(√n) + 1 by variable transformation. Compare the result with T(n) = 2T(√n) + lg n.',
-              solution: 'For T(n) = 2T(√n) + 1: let m = lg n. S(m) = 2S(m/2) + 1. Master: a=2, b=2, c*=1, f=1=O(m^{1−1}), Case 1. S(m) = Θ(m). T(n) = Θ(lg n). For T(n) = 2T(√n) + lg n: S(m) = 2S(m/2) + m. Case 2: S(m) = Θ(m log m). T(n) = Θ(lg n · lg lg n). The additive lg n term upgrades the answer by a lg lg n factor.'
+              question: 'Solve $T(n)=2T(\\sqrt n)+1$ by changing variables. Compare the result with $T(n)=2T(\\sqrt n)+\\lg n$.',
+              solution: 'Set $m=\\lg n$. The first recurrence gives $S(m)=2S(m/2)+1$, so Case 1 gives $\\Theta(m)=\\Theta(\\lg n)$. The second gives $S(m)=2S(m/2)+m$. Case 2 gives $\\Theta(m\\log m)=\\Theta(\\lg n\\cdot\\lg\\lg n)$. The additional factor comes from paying $m$ per internal level.'
             }
           ]
         },
         // ── 9. Common pitfalls ──────────────────────────────────────────
         {
           type: 'heading',
-          text: 'Common pitfalls — what graders see most often',
+          text: 'Common mistakes',
           level: 2
         },
         {
           type: 'table',
-          caption: 'Mistakes to avoid in the Unit 2 review.',
-          columns: ['Mistake', 'Why it costs marks', 'How to fix'],
+          caption: 'Check these details before you finish a solution.',
+          columnStyles: ['subject', 'text', 'text'],
+          columns: ['Mistake', 'Why it matters', 'How to fix it'],
           rows: [
-            ['Applying Master theorem when it does not apply', 'The term n/lg n falls between the cases for a = b = 2.', 'Check that f is polynomially larger/smaller, not just asymptotically so.'],
-            ['Forgetting the regularity condition for Case 3', 'The theorem requires a · f(n/b) ≤ δ f(n). Skipping it is incomplete.', 'Always write one line verifying regularity for Case 3.'],
-            ['Substitution: residual of wrong sign', 'The bound cn lg n + n does not prove the induction target cn lg n.', 'The residual must be ≤ 0. If not, use the lower-order trick.'],
-            ['Confusing n^{log_b a} with nᵃ', 'The exponent is log_b a, not a itself. For a=7, b=2 this is ~2.81, not 7.', 'Always compute log_b a explicitly. Write it out.'],
-            ['Variable transform: forgetting to back-substitute', 'Solving S(m) = Θ(m log m) is only half the answer. You need T(n) = Θ(lg n · lg lg n).', 'Always end with "substitute m = lg n back".'],
-            ['Iteration: wrong series identity', '1 + 2 + 4 + ... + 2ᵏ is geometric (2^{k+1} − 1), not arithmetic (k(k+1)/2).', 'Label each sum as arithmetic or geometric before evaluating.']
+            ['Forcing a case', 'With $a=b=2$, the term $n/\\lg n$ falls between cases.', 'Check the polynomial gap for Cases 1 and 3 and the log power for Case 2.'],
+            ['Skipping regularity', 'A larger root cost alone cannot establish Case 3.', 'Show $a\\,f(n/b)\\le\\delta f(n)$ eventually for a fixed $0<\\delta<1$.'],
+            ['Positive remainder', 'The bound $cn\\lg n+n$ misses the induction target $cn\\lg n$.', 'Make the remainder nonpositive or try a stronger hypothesis.'],
+            ['Wrong exponent', 'For $a=7$ and $b=2$, the exponent is $\\lg 7\\approx2.807$.', 'Compute $\\log_b a$ before writing the leaf count $n^{\\log_b a}$.'],
+            ['Stopping at $S(m)$', 'The question asks for the cost in terms of $n$.', 'Replace $m$ by $\\lg n$. For example, $\\Theta(m\\log m)$ becomes $\\Theta(\\lg n\\cdot\\lg\\lg n)$.'],
+            ['Wrong series', 'The terms $1,2,4,\\ldots,2^k$ double at each step.', 'Use the geometric sum $2^{k+1}-1$.']
           ]
         },
         // ── 10. practice preparation ────────────────────────────────────────
@@ -4773,14 +4794,15 @@ const u2 = {
         },
         {
           type: 'list',
+          ordered: true,
           items: [
-            'Reproduce the cheat-sheet table on a blank page from memory. Every row you miss tells you which lesson to revisit.',
-            'For each of the five methods, write a one-paragraph description explaining when and how to use it.',
-            'Practice the easy exercises until you can finish all six in under 5 minutes.',
-            'Work through the medium exercises with full derivations in about 30 minutes.',
-            'Use the hard exercises as a timed challenge: 60 minutes, no notes, then self-grade.',
-            'Use the recursion-tree builder and Master-theorem calculator to verify your manual answers.',
-            'For the substitution method, practice the lower-order trick on at least two recurrences until the algebra is automatic.'
+            'Hide the reference results and predict each one. Revisit the rows you missed.',
+            'Write down when you would use each of the five methods.',
+            'Try the six warm-up exercises in five minutes.',
+            'Allow about thirty minutes for full derivations of the medium exercises.',
+            'Try the hard exercises without notes for an hour, then check your proofs.',
+            'Use the tree builder and Master theorem calculator to check your answers.',
+            'Practice the lower-order correction on two different recurrences.'
           ]
         },
         {
@@ -4797,43 +4819,43 @@ const u2 = {
       ],
       practice: [
         // ─── Easy (4 questions) ──────────────────────────────────────────
-        mcq('algods-u2-l6-q1', '[Easy · L1] With T(1) = 1, T(n) = T(n − 1) + n² unrolls to which series?',
-          ['1 + 2 + ... + n', '1² + 2² + ... + n²', 'n + n + ... + n', '2ⁿ'],
-          1, 'Each unrolling adds k² for k = n, n−1, ..., 1. The result is the sum of squares.'),
-        mcq('algods-u2-l6-q2', '[Easy · L5] T(n) = 8T(n/2) + n². Master theorem gives:',
-          ['Θ(n²)', 'Θ(n² log n)', 'Θ(n³)', 'Θ(n⁴)'],
-          2, 'c* = log₂ 8 = 3. f(n) = n² = O(n^{3−1}). Case 1. T(n) = Θ(n³).'),
-        mcq('algods-u2-l6-q3', '[Easy · L2] For n a power of two, how many levels does T(n) = T(n/2) + n have, including the size-one leaf?',
-          ['n', 'log₂ n + 1', 'n/2', '2ⁿ'],
-          1, 'After log₂ n halvings the size reaches 1. Counting from depth 0 through log₂ n gives log₂ n + 1 levels.'),
-        mcq('algods-u2-l6-q4', '[Easy · L4] After m = lg n, T(n) = T(√n) + 1 becomes:',
-          ['S(m) = S(m/2) + 1', 'S(m) = 2S(m/2) + m', 'S(m) = S(m²) + 1', 'S(m) = S(m − 1) + 1'],
-          0, '√n = 2^{m/2}, so T(√n) = S(m/2). The constant +1 stays. S(m) = S(m/2) + 1.'),
+        mcq('algods-u2-l6-q1', '[Easy · L1] With $T(1)=1$, which series equals $T(n)$ for $T(n)=T(n-1)+n^2$?',
+          ['$1+2+\\cdots+n$', '$1^2+2^2+\\cdots+n^2$', '$n+n+\\cdots+n$', '$2^n$'],
+          1, 'Each expansion adds $k^2$ for $k=n,n-1,\\ldots,2$. The base contributes $1^2$.'),
+        mcq('algods-u2-l6-q2', '[Easy · L5] What is the growth rate of $T(n)=8T(n/2)+n^2$?',
+          ['$\\Theta(n^2)$', '$\\Theta(n^2\\log n)$', '$\\Theta(n^3)$', '$\\Theta(n^4)$'],
+          2, 'Since $c^*=\\log_2 8=3$ and $f(n)=n^2$, Case 1 gives $T(n)=\\Theta(n^3)$.'),
+        mcq('algods-u2-l6-q3', '[Easy · L2] For $n$ a power of two, how many levels does $T(n)=T(n/2)+n$ have, including the size-one leaf?',
+          ['$n$', '$\\log_2 n+1$', '$n/2$', '$2^n$'],
+          1, 'After $\\log_2 n$ halvings the size reaches one. Counting from depth zero through $\\log_2 n$ gives $\\log_2 n+1$ levels.'),
+        mcq('algods-u2-l6-q4', '[Easy · L4] What does $T(n)=T(\\sqrt n)+1$ become for $m=\\lg n$?',
+          ['$S(m)=S(m/2)+1$', '$S(m)=2S(m/2)+m$', '$S(m)=S(m^2)+1$', '$S(m)=S(m-1)+1$'],
+          0, 'Since $\\sqrt n=2^{m/2}$, we have $T(\\sqrt n)=S(m/2)$. The extra unit remains.'),
 
         // ─── Medium (4 questions) ────────────────────────────────────────
-        mcq('algods-u2-l6-q5', '[Medium · L5] T(n) = 3T(n/2) + n. Which case and what is the result?',
-          ['Case 1: Θ(n^{lg 3})', 'Case 2: Θ(n log n)', 'Case 3: Θ(n)', 'Does not apply.'],
-          0, 'c* = lg 3 ≈ 1.585. f(n) = n = O(n^{1.585 − ε}). Case 1: leaves dominate. T(n) = Θ(n^{lg 3}).'),
-        mcq('algods-u2-l6-q6', '[Medium · L3] In the substitution proof of T(n) = 2T(n/2) + n = O(n log n), the residual −(c−1)n must be:',
-          ['Positive, to strengthen the bound.', 'Zero, for equality.', 'Nonpositive (≤ 0), so the inequality holds.', 'It does not matter.'],
-          2, 'For the inductive step to succeed, we need T(n) ≤ cn lg n. The residual −(c−1)n must be ≤ 0, which requires c ≥ 1.'),
-        mcq('algods-u2-l6-q7', '[Medium · L2] For T(n) = 4T(n/2) + n² with T(1) = 1, what is the per-level cost pattern?',
-          ['Uniform — each level costs n².', 'Root-heavy — level 0 dominates.', 'Leaf-heavy — leaves dominate.', 'Alternating.'],
-          0, 'Level i: 4ⁱ · (n/2ⁱ)² = 4ⁱ · n²/4ⁱ = n². Every level costs exactly n². Uniform pattern.'),
-        mcq('algods-u2-l6-q8', '[Medium · L1] With T(1) = 2, which term dominates T(n) = T(n − 1) + 2ⁿ when expanded from size n down to 1?',
-          ['The first term (2ⁿ).', 'The middle terms.', 'The last term (2¹).', 'All terms contribute equally.'],
-          0, 'The root alone adds 2ⁿ. All smaller terms together add 2ⁿ − 2. Thus T(n) = 2ⁿ⁺¹ − 2 = Θ(2ⁿ).'),
+        mcq('algods-u2-l6-q5', '[Medium · L5] Which case and result apply to $T(n)=3T(n/2)+n$?',
+          ['Case 1 gives $\\Theta(n^{\\lg 3})$', 'Case 2 gives $\\Theta(n\\log n)$', 'Case 3 gives $\\Theta(n)$', 'No case applies.'],
+          0, 'Here $c^*=\\lg 3>1$, so $f(n)=n$ is polynomially smaller than $n^{c^*}$. Case 1 gives $T(n)=\\Theta(n^{\\lg 3})$.'),
+        mcq('algods-u2-l6-q6', '[Medium · L3] In the proof of $T(n)\\le cn\\lg n$ for $T(n)=2T(n/2)+n$, what must hold for the remainder $-(c-1)n$?',
+          ['It must be positive.', 'It must be exactly zero.', 'It must be nonpositive.', 'Its sign does not matter.'],
+          2, 'The remainder must be nonpositive to recover the induction target, so choose $c\\ge1$.'),
+        mcq('algods-u2-l6-q7', '[Medium · L2] For $T(n)=4T(n/2)+n^2$ with $T(1)=1$, what is the cost pattern?',
+          ['Uniform, with $n^2$ work per level', 'Root-heavy', 'Leaf-heavy', 'Alternating'],
+          0, 'At depth $i$, the work is $4^i(n/2^i)^2=n^2$. The $n^2$ leaves also cost $n^2$ in total.'),
+        mcq('algods-u2-l6-q8', '[Medium · L1] With $T(1)=2$, which single term is largest when expanding $T(n)=T(n-1)+2^n$ from size $n>1$ down to one?',
+          ['The first term $2^n$', 'A middle term', 'The base term $2^1$', 'All terms are equal.'],
+          0, 'The root adds $2^n$. All smaller terms together add $2^n-2$. Thus $T(n)=2^{n+1}-2=\\Theta(2^n)$.'),
 
         // ─── Hard (3 questions) ──────────────────────────────────────────
-        mcq('algods-u2-l6-q9', '[Hard · L5] T(n) = 2T(n/2) + n/log n. Master theorem says:',
-          ['Case 1: Θ(n)', 'Case 2: Θ(n log n)', 'Case 3: Θ(n/log n)', 'Does not apply — f(n) falls in the gap.'],
-          3, 'f(n) = n/log n is asymptotically smaller than n but not polynomially smaller (no ε > 0 with f = O(n^{1−ε})). It also is not Θ(n logᵏ n) for any k ≥ 0. Master theorem does not apply.'),
-        mcq('algods-u2-l6-q10', '[Hard · L3 + L5] Which correction to cn² lets the induction step close for T(n) = 4T(n/2) + n, with d ≥ 1 and a suitable c?',
-          ['−d log n', '−d n', '−d n²', '−d'],
-          1, 'Naive guess T(n) ≤ cn² gives cn² + n. Subtract dn: guess T(n) ≤ cn² − dn. Then 4c(n/2)² − 4d(n/2) + n = cn² − 2dn + n ≤ cn² − dn when d ≥ 1.'),
-        mcq('algods-u2-l6-q11', '[Hard · L4] Solve T(n) = 2T(√n) + 1 by variable transformation. The result is:',
-          ['Θ(log n)', 'Θ(lg n · lg lg n)', 'Θ(lg lg n)', 'Θ(√n)'],
-          0, 'Let m = lg n. S(m) = 2S(m/2) + 1. Master: a=2, b=2, c*=1, f=1=O(m^{1−1}). Case 1: S(m) = Θ(m). Back-substitute: T(n) = Θ(lg n).')
+        mcq('algods-u2-l6-q9', '[Hard · L5] Which of the three Master theorem cases applies to $T(n)=2T(n/2)+n/\\lg n$?',
+          ['Case 1 gives $\\Theta(n)$', 'Case 2 gives $\\Theta(n\\log n)$', 'Case 3 gives $\\Theta(n/\\lg n)$', 'None of the three cases applies.'],
+          3, 'The extra work is smaller than $n$, but there is no polynomial gap. A log power of $-1$ is outside Case 2 as stated here.'),
+        mcq('algods-u2-l6-q10', '[Hard · L3 + L5] Which correction to $cn^2$ closes the induction step for $T(n)=4T(n/2)+n$, with $d\\ge1$ and a suitable $c$?',
+          ['$-d\\log n$', '$-dn$', '$-dn^2$', '$-d$'],
+          1, 'The direct guess yields $cn^2+n$. Try $T(n)\\le cn^2-dn$. Then $4c(n/2)^2-4d(n/2)+n=cn^2-2dn+n\\le cn^2-dn$ for $d\\ge1$.'),
+        mcq('algods-u2-l6-q11', '[Hard · L4] What is the growth rate of $T(n)=2T(\\sqrt n)+1$?',
+          ['$\\Theta(\\log n)$', '$\\Theta(\\lg n\\cdot\\lg\\lg n)$', '$\\Theta(\\lg\\lg n)$', '$\\Theta(\\sqrt n)$'],
+          0, 'Set $m=\\lg n$. Then $S(m)=2S(m/2)+1$. Case 1 gives $S(m)=\\Theta(m)$, so $T(n)=\\Theta(\\lg n)$.')
       ]
     }
   ]

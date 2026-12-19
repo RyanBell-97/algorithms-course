@@ -48,6 +48,19 @@ import katex from 'katex';
       white-space: nowrap;
     }
 
+    :host(.inline-math),
+    :host(.inline-math) .formula-renderer {
+      display: inline;
+      overflow: visible;
+    }
+
+    /* KaTeX groups each unbreakable term, allowing breaks at relation and binary operators. */
+    :host(.inline-math) ::ng-deep .katex {
+      font-size: 1.08em;
+      white-space: normal;
+      letter-spacing: normal;
+    }
+
     @media (max-width: 640px) {
       .formula-renderer--display {
         font-size: .92rem;

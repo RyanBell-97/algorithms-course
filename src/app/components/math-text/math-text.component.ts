@@ -1,8 +1,9 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input, OnChanges } from '@angular/core';
+import { FormulaRendererComponent } from '../formula-renderer/formula-renderer.component';
 
 interface MathPart {
-  kind: 'text' | 'math' | 'fraction';
+  kind: 'text' | 'math' | 'fraction' | 'latex';
   value?: string;
   sign?: string;
   numerator?: string;
@@ -12,7 +13,7 @@ interface MathPart {
 @Component({
   selector: 'app-math-text',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormulaRendererComponent],
   templateUrl: './math-text.component.html',
   styleUrls: ['./math-text.component.scss']
 })
@@ -22,6 +23,15 @@ export class MathTextComponent implements OnChanges {
   parts: MathPart[] = [];
 
   ngOnChanges(): void {
+    // Explicit $...$ spans preserve TeX commands and leave the surrounding prose alone.
+    if (typeof this.text === 'string' && this.text.includes('$')) {
+      const fragments = this.text.split(/\$([^$\n]+)\$/);
+      if (fragments.length > 1) {
+        this.parts = fragments.map((value, i): MathPart => ({ kind: i % 2 ? 'latex' : 'text', value }))
+          .filter(part => part.value);
+        return;
+      }
+    }
     this.parts = this.parse(this.stringify(this.text));
   }
 

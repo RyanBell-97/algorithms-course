@@ -1,0 +1,99 @@
+:host {
+  display: block;
+  container-type: inline-size;
+  margin: 24px 0;
+}
+figure {
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+figcaption, button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+figcaption {
+  padding: 11px 18px;
+  justify-content: space-between;
+  background: var(--surface-raised);
+  border-radius: var(--radius) var(--radius) 0 0;
+  line-height: 1.4;
+}
+strong {
+  font-size: 16px;
+  font-weight: 610;
+}
+button {
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 12px;
+  white-space: nowrap;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  min-height: 34px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+button:hover {
+  color: var(--accent);
+  border-color: currentColor;
+}
+i { font-size: 16px; }
+ol { margin: 0; padding: 0; }
+li {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 26px minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 8px 16px;
+  padding: 16px 18px;
+  line-height: 1.8;
+  font-size: 17px;
+  border-top: 1px solid var(--border);
+}
+.index {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  height: 26px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.note, label {
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.65;
+}
+li:last-child {
+  color: var(--accent-strong);
+  background: color-mix(in srgb, var(--accent-soft) 64%, var(--surface));
+  border-radius: 0 0 var(--radius) var(--radius);
+  .index {
+    background: var(--accent);
+    border-color: transparent;
+    color: var(--on-accent);
+  }
+  .note { color: var(--text); }
+}
+label { display: block; padding: 12px; }
+textarea {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  font: 14px/1.5 var(--font-mono);
+}
+@container (max-width: 660px) {
+  li { grid-template-columns: 26px minmax(0, 1fr); align-items: start; gap: 4px 12px; }
+  .note { grid-column: 2; }
+}
+@container (max-width: 430px) {
+  figcaption, li { padding: 12px; }
+  li { font-size: 16px; column-gap: 9px; }
+  strong { font-size: 15px; }
+  button { padding: 6px; gap: 4px; }
+}

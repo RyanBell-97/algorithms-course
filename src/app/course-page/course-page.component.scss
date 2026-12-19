@@ -746,6 +746,64 @@
 .exercise-card details[open] summary {
   margin-bottom: 14px;
 }
+.procedure {
+  counter-reset: step;
+  padding: 0;
+  list-style: none;
+  li {
+    position: relative;
+    padding: 0 0 0 42px;
+    margin-bottom: 15px;
+    counter-increment: step;
+    &::before {
+      content: counter(step);
+      position: absolute;
+      left: 0;
+      top: 1px;
+      width: 28px;
+      line-height: 28px;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 13px;
+      text-align: center;
+      background: var(--accent-soft);
+      border-radius: 50%;
+    }
+  }
+}
+.recurrences {
+  .rich-callout {
+    background: color-mix(in srgb, var(--callout-surface) 58%, var(--surface));
+  }
+  .rich-callout p, .exercise-question, .question-prompt, .option-text, details {
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+  }
+  .option-text {
+    min-width: 0;
+    font-size: 15px;
+  }
+  .rich-formula {
+    padding: 18px 12px;
+    figcaption {
+      margin: 12px auto 0;
+      font-size: 14px;
+      max-width: 68ch;
+      color: var(--text-secondary);
+    }
+  }
+  .exercise-card {
+    header, summary { font-size: 13px; }
+    header span:first-child { color: var(--text); font-weight: 580; }
+    details[open] > div {
+      max-width: 76ch;
+      padding-left: 15px;
+      border-left: 2px solid var(--accent);
+    }
+  }
+  [data-difficulty="medium"] header strong { color: var(--info); background: var(--info-soft); }
+  [data-difficulty="hard"] header strong { color: var(--warning); background: var(--warning-soft); }
+}
 .section-rail {
   position: sticky;
   top: 96px;
@@ -861,7 +919,7 @@
   text-align: left;
   cursor: pointer;
 }
-.answer-grid button > span {
+.answer-grid button > span:first-child {
   display: inline-grid;
   place-items: center;
   min-width: 24px;

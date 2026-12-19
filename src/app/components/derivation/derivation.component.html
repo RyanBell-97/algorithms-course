@@ -1,0 +1,23 @@
+<figure>
+  <figcaption>
+    <strong>{{ title }}</strong>
+    <button type="button" (click)="copy()" aria-live="polite">
+      <i class="ph" [class.ph-copy]="!copied" [class.ph-check]="copied" aria-hidden="true"></i>
+      {{ copied ? 'Copied' : 'Copy LaTeX' }}
+    </button>
+  </figcaption>
+  @if (manualCopy) {
+    <label>Clipboard unavailable. Select the equations to copy them.
+      <textarea #source readonly [value]="manualCopy" (focus)="source.select()" rows="4"></textarea>
+    </label>
+  }
+  <ol>
+    @for (step of steps; track $index) {
+      <li>
+        <span class="index" aria-hidden="true">{{ $index + 1 }}</span>
+        <app-formula-renderer class="inline-math" [latex]="step.latex"></app-formula-renderer>
+        <span class="note"><app-math-text [text]="step.note"></app-math-text></span>
+      </li>
+    }
+  </ol>
+</figure>
