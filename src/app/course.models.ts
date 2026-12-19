@@ -58,6 +58,7 @@ export interface RichLessonBlock {
   language?: string;
   code?: string;
   svg?: string;
+  layout?: 'paired';
   caption?: string;
   columns?: string[];
   rows?: string[][];

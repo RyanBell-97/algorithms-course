@@ -114,6 +114,12 @@ button {
     min-width: 560px;
   }
 }
+.rich-diagram--paired .rich-diagram-canvas > svg {
+  min-width: 0;
+  max-height: 420px;
+  background: var(--surface);
+  font-variant-numeric: tabular-nums;
+}
 ::selection {
   color: var(--on-accent);
   background: var(--accent);

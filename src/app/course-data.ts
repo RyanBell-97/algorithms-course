@@ -6,6 +6,8 @@
 // All course prose, diagrams, exercises, and interactive integrations in this
 // repository are published under the terms described in LICENSE.md.
 
+import { diagrams } from './unit-one-diagrams';
+
 const courseId = 'algorithms-and-data-structures';
 
 const block = (text, type = 'paragraph') => ({ type, text });
@@ -49,752 +51,6 @@ const mcq = (id, prompt, options, answerIndex, explanation) => ({
   explanation
 });
 
-const l1MaximumScanSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 360" role="img" aria-label="Maximum scan visual trace">
-  <defs>
-    <marker id="l1-scan-arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
-      <path d="M0,0 L0,6 L8,3 z" fill="#0f8a61"/>
-    </marker>
-    <linearGradient id="l1-scan-bg" x1="0" x2="1" y1="0" y2="1">
-      <stop offset="0" stop-color="#f4fbf7"/>
-      <stop offset="1" stop-color="#fff7e8"/>
-    </linearGradient>
-  </defs>
-  <rect x="12" y="12" width="796" height="336" rx="24" fill="url(#l1-scan-bg)" stroke="#d8e1ec"/>
-  <text x="410" y="46" text-anchor="middle" font-size="24" font-weight="800" fill="#0f2038">MAXIMUM scans once and only updates when it sees a larger value</text>
-  <text x="410" y="74" text-anchor="middle" font-size="14" fill="#52627a">Invariant during the scan: best is the maximum value in the prefix already inspected.</text>
-
-  <g font-family="Inter, Arial, sans-serif" font-size="14" text-anchor="middle">
-    <text x="82" y="120" fill="#60708a" font-weight="700">A[i]</text>
-    <g transform="translate(130 96)">
-      <rect x="0" y="0" width="54" height="48" rx="12" fill="#ffffff" stroke="#0f8a61" stroke-width="2"/>
-      <text x="27" y="31" font-size="19" font-weight="800" fill="#0f2038">3</text>
-      <text x="27" y="66" fill="#60708a">i=1</text>
-    </g>
-    <g transform="translate(198 96)">
-      <rect x="0" y="0" width="54" height="48" rx="12" fill="#ffffff" stroke="#d8e1ec" stroke-width="2"/>
-      <text x="27" y="31" font-size="19" font-weight="800" fill="#0f2038">1</text>
-      <text x="27" y="66" fill="#60708a">i=2</text>
-    </g>
-    <g transform="translate(266 96)">
-      <rect x="0" y="0" width="54" height="48" rx="12" fill="#ffffff" stroke="#0f8a61" stroke-width="2"/>
-      <text x="27" y="31" font-size="19" font-weight="800" fill="#0f2038">4</text>
-      <text x="27" y="66" fill="#60708a">i=3</text>
-    </g>
-    <g transform="translate(334 96)">
-      <rect x="0" y="0" width="54" height="48" rx="12" fill="#ffffff" stroke="#d8e1ec" stroke-width="2"/>
-      <text x="27" y="31" font-size="19" font-weight="800" fill="#0f2038">1</text>
-      <text x="27" y="66" fill="#60708a">i=4</text>
-    </g>
-    <g transform="translate(402 96)">
-      <rect x="0" y="0" width="54" height="48" rx="12" fill="#ffffff" stroke="#0f8a61" stroke-width="2"/>
-      <text x="27" y="31" font-size="19" font-weight="800" fill="#0f2038">5</text>
-      <text x="27" y="66" fill="#60708a">i=5</text>
-    </g>
-    <g transform="translate(470 96)">
-      <rect x="0" y="0" width="54" height="48" rx="12" fill="#ffffff" stroke="#0f8a61" stroke-width="2"/>
-      <text x="27" y="31" font-size="19" font-weight="800" fill="#0f2038">9</text>
-      <text x="27" y="66" fill="#60708a">i=6</text>
-    </g>
-    <g transform="translate(538 96)">
-      <rect x="0" y="0" width="54" height="48" rx="12" fill="#ffffff" stroke="#d8e1ec" stroke-width="2"/>
-      <text x="27" y="31" font-size="19" font-weight="800" fill="#0f2038">2</text>
-      <text x="27" y="66" fill="#60708a">i=7</text>
-    </g>
-    <g transform="translate(606 96)">
-      <rect x="0" y="0" width="54" height="48" rx="12" fill="#ffffff" stroke="#d8e1ec" stroke-width="2"/>
-      <text x="27" y="31" font-size="19" font-weight="800" fill="#0f2038">6</text>
-      <text x="27" y="66" fill="#60708a">i=8</text>
-    </g>
-  </g>
-
-  <path d="M158 196 H294 H430 H498" fill="none" stroke="#0f8a61" stroke-width="3" marker-end="url(#l1-scan-arrow)"/>
-  <g font-size="13" fill="#52627a" text-anchor="middle">
-    <text x="158" y="188">start best = 3</text>
-    <text x="294" y="188">4 is larger</text>
-    <text x="430" y="188">5 is larger</text>
-    <text x="498" y="188">9 is larger</text>
-  </g>
-
-  <g font-family="Inter, Arial, sans-serif">
-    <rect x="80" y="222" width="168" height="76" rx="16" fill="#ffffff" stroke="#0f8a61" stroke-width="2"/>
-    <text x="164" y="250" text-anchor="middle" font-size="17" font-weight="800" fill="#0f2038">Prefix A[1..2]</text>
-    <text x="164" y="275" text-anchor="middle" font-size="15" fill="#52627a">best = 3</text>
-    <rect x="326" y="222" width="168" height="76" rx="16" fill="#ffffff" stroke="#0f8a61" stroke-width="2"/>
-    <text x="410" y="250" text-anchor="middle" font-size="17" font-weight="800" fill="#0f2038">Prefix A[1..5]</text>
-    <text x="410" y="275" text-anchor="middle" font-size="15" fill="#52627a">best = 5</text>
-    <rect x="572" y="222" width="168" height="76" rx="16" fill="#ffffff" stroke="#0f8a61" stroke-width="2"/>
-    <text x="656" y="250" text-anchor="middle" font-size="17" font-weight="800" fill="#0f2038">Whole array</text>
-    <text x="656" y="275" text-anchor="middle" font-size="15" fill="#52627a">return 9</text>
-  </g>
-</svg>`;
-
-const l2NestedLoopGridSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 500" role="img" aria-label="Nested loop execution grid">
-  <defs>
-    <linearGradient id="l2-grid-bg" x1="0" x2="1" y1="0" y2="1">
-      <stop offset="0" stop-color="#f4fbf7"/>
-      <stop offset="1" stop-color="#fff7e8"/>
-    </linearGradient>
-  </defs>
-  <rect x="12" y="12" width="796" height="476" rx="24" fill="url(#l2-grid-bg)" stroke="#d8e1ec"/>
-  <text x="410" y="48" text-anchor="middle" font-size="24" font-weight="800" fill="#0f2038">Nested loops are counted as a grid of executions</text>
-  <text x="410" y="76" text-anchor="middle" font-size="14" fill="#52627a">Every filled square is one execution of the inner-loop body.</text>
-
-  <g transform="translate(86 130)" font-family="Inter, Arial, sans-serif">
-    <text x="120" y="-20" text-anchor="middle" font-size="17" font-weight="800" fill="#0f2038">Triangular inner loop</text>
-    <text x="120" y="274" text-anchor="middle" font-size="14" fill="#52627a">for i = 1..n, for j = 1..i</text>
-    <g stroke="#ffffff" stroke-width="3">
-      <rect x="0" y="160" width="34" height="34" rx="7" fill="#0f8a61"/>
-      <rect x="40" y="160" width="34" height="34" rx="7" fill="#0f8a61"/>
-      <rect x="80" y="160" width="34" height="34" rx="7" fill="#0f8a61"/>
-      <rect x="120" y="160" width="34" height="34" rx="7" fill="#0f8a61"/>
-      <rect x="160" y="160" width="34" height="34" rx="7" fill="#0f8a61"/>
-      <rect x="0" y="120" width="34" height="34" rx="7" fill="#0f8a61"/>
-      <rect x="40" y="120" width="34" height="34" rx="7" fill="#0f8a61"/>
-      <rect x="80" y="120" width="34" height="34" rx="7" fill="#0f8a61"/>
-      <rect x="120" y="120" width="34" height="34" rx="7" fill="#0f8a61"/>
-      <rect x="0" y="80" width="34" height="34" rx="7" fill="#0f8a61"/>
-      <rect x="40" y="80" width="34" height="34" rx="7" fill="#0f8a61"/>
-      <rect x="80" y="80" width="34" height="34" rx="7" fill="#0f8a61"/>
-      <rect x="0" y="40" width="34" height="34" rx="7" fill="#0f8a61"/>
-      <rect x="40" y="40" width="34" height="34" rx="7" fill="#0f8a61"/>
-      <rect x="0" y="0" width="34" height="34" rx="7" fill="#0f8a61"/>
-    </g>
-    <text x="120" y="230" text-anchor="middle" font-size="16" font-weight="800" fill="#0f8a61">1 + 2 + ... + n</text>
-    <text x="120" y="252" text-anchor="middle" font-size="16" font-weight="800" fill="#0f8a61">= Θ(n²)</text>
-  </g>
-
-  <g transform="translate(514 130)" font-family="Inter, Arial, sans-serif">
-    <text x="120" y="-20" text-anchor="middle" font-size="17" font-weight="800" fill="#0f2038">Full rectangular loop</text>
-    <text x="120" y="274" text-anchor="middle" font-size="14" fill="#52627a">for i = 1..n, for j = 1..n</text>
-    <g stroke="#ffffff" stroke-width="3">
-      <rect x="0" y="0" width="34" height="34" rx="7" fill="#d8a03a"/>
-      <rect x="40" y="0" width="34" height="34" rx="7" fill="#d8a03a"/>
-      <rect x="80" y="0" width="34" height="34" rx="7" fill="#d8a03a"/>
-      <rect x="120" y="0" width="34" height="34" rx="7" fill="#d8a03a"/>
-      <rect x="160" y="0" width="34" height="34" rx="7" fill="#d8a03a"/>
-      <rect x="0" y="40" width="34" height="34" rx="7" fill="#d8a03a"/>
-      <rect x="40" y="40" width="34" height="34" rx="7" fill="#d8a03a"/>
-      <rect x="80" y="40" width="34" height="34" rx="7" fill="#d8a03a"/>
-      <rect x="120" y="40" width="34" height="34" rx="7" fill="#d8a03a"/>
-      <rect x="160" y="40" width="34" height="34" rx="7" fill="#d8a03a"/>
-      <rect x="0" y="80" width="34" height="34" rx="7" fill="#d8a03a"/>
-      <rect x="40" y="80" width="34" height="34" rx="7" fill="#d8a03a"/>
-      <rect x="80" y="80" width="34" height="34" rx="7" fill="#d8a03a"/>
-      <rect x="120" y="80" width="34" height="34" rx="7" fill="#d8a03a"/>
-      <rect x="160" y="80" width="34" height="34" rx="7" fill="#d8a03a"/>
-      <rect x="0" y="120" width="34" height="34" rx="7" fill="#d8a03a"/>
-      <rect x="40" y="120" width="34" height="34" rx="7" fill="#d8a03a"/>
-      <rect x="80" y="120" width="34" height="34" rx="7" fill="#d8a03a"/>
-      <rect x="120" y="120" width="34" height="34" rx="7" fill="#d8a03a"/>
-      <rect x="160" y="120" width="34" height="34" rx="7" fill="#d8a03a"/>
-      <rect x="0" y="160" width="34" height="34" rx="7" fill="#d8a03a"/>
-      <rect x="40" y="160" width="34" height="34" rx="7" fill="#d8a03a"/>
-      <rect x="80" y="160" width="34" height="34" rx="7" fill="#d8a03a"/>
-      <rect x="120" y="160" width="34" height="34" rx="7" fill="#d8a03a"/>
-      <rect x="160" y="160" width="34" height="34" rx="7" fill="#d8a03a"/>
-    </g>
-    <text x="120" y="230" text-anchor="middle" font-size="16" font-weight="800" fill="#a56d0e">n · n</text>
-    <text x="120" y="252" text-anchor="middle" font-size="16" font-weight="800" fill="#a56d0e">= Θ(n²)</text>
-  </g>
-
-  <rect x="230" y="420" width="360" height="42" rx="21" fill="#ffffff" stroke="#d8e1ec"/>
-  <text x="410" y="447" text-anchor="middle" font-size="15" font-weight="800" fill="#0f2038">Different constants, same asymptotic class: Θ(n²)</text>
-</svg>`;
-
-// Refreshed Unit 1 diagrams ---------------------------------------------------
-//
-// The original Unit 1 lesson data below still contains inline SVGs. These
-// centralised replacements are applied after the u1 object is constructed so
-// the app gets cleaner, roomier diagrams without rewriting the lesson prose.
-
-const u1Svg = (ariaLabel, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="${ariaLabel}">
-  <defs>
-    <style>
-      .u1-root { font-family: Inter, Arial, sans-serif; }
-      .u1-title { fill: #10223a; font-size: 28px; font-weight: 900; letter-spacing: 0; }
-      .u1-subtitle { fill: #52627a; font-size: 15px; font-weight: 600; }
-      .u1-label { fill: #10223a; font-size: 17px; font-weight: 850; }
-      .u1-small { fill: #52627a; font-size: 14px; font-weight: 600; }
-      .u1-tiny { fill: #64748b; font-size: 12px; font-weight: 650; }
-      .u1-card { fill: #ffffff; stroke: #d8e1ec; stroke-width: 2; }
-      .u1-green { fill: #effaf4; stroke: #0f8a61; }
-      .u1-blue { fill: #eef5ff; stroke: #2f5f9e; }
-      .u1-gold { fill: #fff8e8; stroke: #d8a03a; }
-      .u1-red { fill: #fff1f2; stroke: #d55252; }
-      .u1-purple { fill: #f3efff; stroke: #7c3aed; }
-      .u1-line { stroke: #10223a; stroke-width: 2; fill: none; }
-      .u1-axis { stroke: #27405f; stroke-width: 2; fill: none; }
-    </style>
-  </defs>
-  <g class="u1-root">
-    <rect x="14" y="14" width="932" height="512" rx="26" fill="#fffdf7" stroke="#d8e1ec"/>
-    ${body}
-  </g>
-</svg>`;
-
-const u1Arrow = (x1, y1, x2, y2, color = '#0f8a61') => {
-  const dx = x2 - x1;
-  const dy = y2 - y1;
-  const len = Math.max(Math.sqrt(dx * dx + dy * dy), 1);
-  const ux = dx / len;
-  const uy = dy / len;
-  const px = -uy;
-  const py = ux;
-  const bx = x2 - ux * 14;
-  const by = y2 - uy * 14;
-  const p1 = `${x2},${y2}`;
-  const p2 = `${bx + px * 6},${by + py * 6}`;
-  const p3 = `${bx - px * 6},${by - py * 6}`;
-  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="3" stroke-linecap="round"/>
-  <polygon points="${p1} ${p2} ${p3}" fill="${color}"/>`;
-};
-
-const u1Cell = (x, y, value, fill = '#ffffff', stroke = '#d8e1ec', note = '') => `<g>
-  <rect x="${x}" y="${y}" width="58" height="52" rx="12" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
-  <text x="${x + 29}" y="${y + 33}" text-anchor="middle" font-size="21" font-weight="900" fill="#10223a">${value}</text>
-  ${note ? `<text x="${x + 29}" y="${y + 72}" text-anchor="middle" class="u1-tiny">${note}</text>` : ''}
-</g>`;
-
-const u1CompactSvg = (ariaLabel, height, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 ${height}" role="img" aria-label="${ariaLabel}">
-  <defs>
-    <style>
-      .u1c-root { font-family: Inter, Arial, sans-serif; }
-      .u1c-title { fill: #10223a; font-size: 22px; font-weight: 900; letter-spacing: 0; }
-      .u1c-subtitle { fill: #52627a; font-size: 13px; font-weight: 650; }
-      .u1c-label { fill: #10223a; font-size: 15px; font-weight: 850; }
-      .u1c-small { fill: #52627a; font-size: 13px; font-weight: 650; }
-      .u1c-tiny { fill: #64748b; font-size: 11px; font-weight: 700; }
-      .u1c-card { fill: #ffffff; stroke: #d8e1ec; stroke-width: 1.6; }
-      .u1c-green { fill: #effaf4; stroke: #0f8a61; }
-      .u1c-blue { fill: #eef5ff; stroke: #2f5f9e; }
-      .u1c-gold { fill: #fff8e8; stroke: #d8a03a; }
-      .u1c-red { fill: #fff1f2; stroke: #d55252; }
-      .u1c-purple { fill: #f3efff; stroke: #7c3aed; }
-      .u1c-axis { stroke: #27405f; stroke-width: 2; fill: none; }
-    </style>
-  </defs>
-  <g class="u1c-root">
-    <rect x="10" y="10" width="620" height="${height - 20}" rx="20" fill="#fffdf7" stroke="#d8e1ec"/>
-    ${body}
-  </g>
-</svg>`;
-
-const u1CompactCell = (x, y, value, fill = '#ffffff', stroke = '#d8e1ec', note = '') => `<g>
-  <rect x="${x}" y="${y}" width="44" height="38" rx="9" fill="${fill}" stroke="${stroke}" stroke-width="1.8"/>
-  <text x="${x + 22}" y="${y + 25}" text-anchor="middle" font-size="17" font-weight="900" fill="#10223a">${value}</text>
-  ${note ? `<text x="${x + 22}" y="${y + 55}" text-anchor="middle" class="u1c-tiny">${note}</text>` : ''}
-</g>`;
-
-const u1AlgorithmContractSvg = u1CompactSvg('Algorithm contract diagram', 360, `
-  <text x="320" y="48" text-anchor="middle" class="u1c-title">Algorithm contract</text>
-  <text x="320" y="70" text-anchor="middle" class="u1c-subtitle">Specify the problem, run definite steps, then prove correctness and cost.</text>
-
-  <rect x="44" y="104" width="150" height="76" rx="15" class="u1c-card u1c-green"/>
-  <text x="119" y="133" text-anchor="middle" class="u1c-label">Problem</text>
-  <text x="119" y="157" text-anchor="middle" class="u1c-small">input + output</text>
-
-  <rect x="245" y="104" width="150" height="76" rx="15" class="u1c-card u1c-gold"/>
-  <text x="320" y="133" text-anchor="middle" class="u1c-label">Algorithm</text>
-  <text x="320" y="157" text-anchor="middle" class="u1c-small">finite clear steps</text>
-
-  <rect x="446" y="104" width="150" height="76" rx="15" class="u1c-card u1c-blue"/>
-  <text x="521" y="133" text-anchor="middle" class="u1c-label">Output</text>
-  <text x="521" y="157" text-anchor="middle" class="u1c-small">satisfies goal</text>
-
-  ${u1Arrow(198, 142, 238, 142)}
-  ${u1Arrow(399, 142, 439, 142)}
-
-  <rect x="84" y="246" width="200" height="68" rx="15" class="u1c-card u1c-purple"/>
-  <text x="184" y="274" text-anchor="middle" class="u1c-label">Correctness</text>
-  <text x="184" y="298" text-anchor="middle" class="u1c-small">works for every input</text>
-
-  <rect x="356" y="246" width="200" height="68" rx="15" class="u1c-card u1c-green"/>
-  <text x="456" y="274" text-anchor="middle" class="u1c-label">Cost analysis</text>
-  <text x="456" y="298" text-anchor="middle" class="u1c-small">time + space vs n</text>
-
-  <path d="M320 185 C278 210 230 218 184 240" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 6" fill="none"/>
-  <path d="M320 185 C362 210 410 218 456 240" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 6" fill="none"/>
-`);
-
-const u1MaximumScanCleanSvg = u1CompactSvg('Maximum scan visual trace', 360, `
-  <text x="320" y="46" text-anchor="middle" class="u1c-title">MAXIMUM scans once</text>
-  <text x="320" y="68" text-anchor="middle" class="u1c-subtitle">Green cells are the only moments when best changes.</text>
-
-  <text x="62" y="127" text-anchor="middle" class="u1c-label">A[i]</text>
-  ${u1CompactCell(98, 102, 3, '#effaf4', '#0f8a61', 'i=1')}
-  ${u1CompactCell(154, 102, 1, '#ffffff', '#d8e1ec', 'i=2')}
-  ${u1CompactCell(210, 102, 4, '#effaf4', '#0f8a61', 'i=3')}
-  ${u1CompactCell(266, 102, 1, '#ffffff', '#d8e1ec', 'i=4')}
-  ${u1CompactCell(322, 102, 5, '#effaf4', '#0f8a61', 'i=5')}
-  ${u1CompactCell(378, 102, 9, '#effaf4', '#0f8a61', 'i=6')}
-  ${u1CompactCell(434, 102, 2, '#ffffff', '#d8e1ec', 'i=7')}
-  ${u1CompactCell(490, 102, 6, '#ffffff', '#d8e1ec', 'i=8')}
-
-  <rect x="84" y="214" width="118" height="56" rx="14" class="u1c-card u1c-green"/>
-  <text x="143" y="238" text-anchor="middle" class="u1c-label">start</text>
-  <text x="143" y="259" text-anchor="middle" class="u1c-small">best = 3</text>
-
-  <rect x="242" y="214" width="118" height="56" rx="14" class="u1c-card u1c-green"/>
-  <text x="301" y="238" text-anchor="middle" class="u1c-label">records</text>
-  <text x="301" y="259" text-anchor="middle" class="u1c-small">4, 5, 9</text>
-
-  <rect x="400" y="214" width="118" height="56" rx="14" class="u1c-card u1c-blue"/>
-  <text x="459" y="238" text-anchor="middle" class="u1c-label">finish</text>
-  <text x="459" y="259" text-anchor="middle" class="u1c-small">return 9</text>
-
-  ${u1Arrow(206, 242, 236, 242)}
-  ${u1Arrow(364, 242, 394, 242)}
-
-  <rect x="116" y="304" width="408" height="34" rx="17" fill="#ffffff" stroke="#d8e1ec" stroke-width="1.6"/>
-  <text x="320" y="326" text-anchor="middle" class="u1c-small">Invariant: after i, best is max(A[1..i]).</text>
-`);
-
-const u1RamModelCleanSvg = u1CompactSvg('RAM model diagram', 360, `
-  <text x="320" y="46" text-anchor="middle" class="u1c-title">RAM model: count simple steps</text>
-  <text x="320" y="68" text-anchor="middle" class="u1c-subtitle">Each primitive operation has unit cost.</text>
-
-  <rect x="42" y="112" width="150" height="76" rx="15" class="u1c-card u1c-blue"/>
-  <text x="117" y="141" text-anchor="middle" class="u1c-label">Line of code</text>
-  <text x="117" y="164" text-anchor="middle" class="u1c-small">A[i] = A[i - 1]</text>
-
-  <rect x="245" y="104" width="150" height="92" rx="15" fill="#10223a" stroke="#10223a"/>
-  <text x="320" y="135" text-anchor="middle" font-size="16" font-weight="900" fill="#ffffff">Primitive ops</text>
-  <text x="320" y="160" text-anchor="middle" font-size="12" font-weight="750" fill="#dbeafe">read / write</text>
-  <text x="320" y="179" text-anchor="middle" font-size="12" font-weight="750" fill="#dbeafe">compare / branch</text>
-
-  <rect x="448" y="112" width="150" height="76" rx="15" class="u1c-card u1c-green"/>
-  <text x="523" y="141" text-anchor="middle" class="u1c-label">Total cost</text>
-  <text x="523" y="164" text-anchor="middle" class="u1c-small">T(n) from counts</text>
-
-  ${u1Arrow(196, 150, 238, 150, '#2f5f9e')}
-  ${u1Arrow(399, 150, 441, 150, '#0f8a61')}
-
-  <rect x="64" y="246" width="248" height="70" rx="15" class="u1c-card u1c-green"/>
-  <text x="188" y="273" text-anchor="middle" class="u1c-label">Count these</text>
-  <text x="188" y="297" text-anchor="middle" class="u1c-small">arithmetic, access, tests</text>
-
-  <rect x="328" y="246" width="248" height="70" rx="15" class="u1c-card u1c-red"/>
-  <text x="452" y="273" text-anchor="middle" class="u1c-label">Ignore at first</text>
-  <text x="452" y="297" text-anchor="middle" class="u1c-small">cache, OS, compiler details</text>
-`);
-
-const u1NestedLoopGridCleanSvg = u1CompactSvg('Nested loop execution grid', 410, `
-  <text x="320" y="44" text-anchor="middle" class="u1c-title">Nested loops become grids</text>
-  <text x="320" y="66" text-anchor="middle" class="u1c-subtitle">Each square is one inner-loop run.</text>
-
-  <rect x="42" y="98" width="262" height="268" rx="16" class="u1c-card"/>
-  <text x="173" y="128" text-anchor="middle" class="u1c-label">Triangular loop</text>
-  ${Array.from({ length: 5 }, (_, r) => Array.from({ length: 5 }, (_, c) => {
-    const filled = c <= r;
-    return `<rect x="${97 + c * 32}" y="${150 + r * 32}" width="24" height="24" rx="5" fill="${filled ? '#0f8a61' : '#f8fafc'}" stroke="${filled ? '#ffffff' : '#d8e1ec'}" stroke-width="${filled ? '1.8' : '1.2'}"/>`;
-  }).join('')).join('')}
-  <text x="173" y="334" text-anchor="middle" class="u1c-small">1 + 2 + ... + n</text>
-  <text x="173" y="356" text-anchor="middle" class="u1c-label">Theta(n^2)</text>
-
-  <rect x="336" y="98" width="262" height="268" rx="16" class="u1c-card"/>
-  <text x="467" y="128" text-anchor="middle" class="u1c-label">Rectangular loop</text>
-  ${Array.from({ length: 5 }, (_, r) => Array.from({ length: 5 }, (_, c) => `<rect x="${391 + c * 32}" y="${150 + r * 32}" width="24" height="24" rx="5" fill="#d8a03a" stroke="#ffffff" stroke-width="1.8"/>`).join('')).join('')}
-  <text x="467" y="334" text-anchor="middle" class="u1c-small">n x n</text>
-  <text x="467" y="356" text-anchor="middle" class="u1c-label">Theta(n^2)</text>
-
-  <rect x="144" y="374" width="352" height="26" rx="13" fill="#effaf4" stroke="#0f8a61"/>
-  <text x="320" y="392" text-anchor="middle" class="u1c-label">Half the square is still quadratic.</text>
-`);
-
-const u1StackedCostCleanSvg = u1CompactSvg('Stacked cost diagram', 360, `
-  <text x="320" y="44" text-anchor="middle" class="u1c-title">SUM-ARRAY cost stacks</text>
-  <text x="320" y="66" text-anchor="middle" class="u1c-subtitle">Five input sizes, five total costs.</text>
-
-  <text x="66" y="102" text-anchor="middle" class="u1c-tiny">work</text>
-  <line x1="92" y1="284" x2="448" y2="284" class="u1c-axis"/>
-  <line x1="92" y1="284" x2="92" y2="102" class="u1c-axis"/>
-  ${[0, 1, 2, 3, 4].map((i) => {
-    const x = 128 + i * 64;
-    const bodyHeight = 40 + i * 23;
-    const overheadHeight = 24 + i * 8;
-    const totalHeight = bodyHeight + overheadHeight;
-    const topY = 284 - totalHeight;
-    return `<rect x="${x}" y="${284 - bodyHeight}" width="46" height="${bodyHeight}" rx="8" fill="#dbeafe" stroke="#2f5f9e" stroke-width="1.8"/>
-      <rect x="${x}" y="${topY}" width="46" height="${overheadHeight}" rx="8" fill="#effaf4" stroke="#0f8a61" stroke-width="1.8"/>
-      <text x="${x + 23}" y="309" text-anchor="middle" class="u1c-tiny">n=${i + 1}</text>`;
-  }).join('')}
-
-  <rect x="470" y="120" width="124" height="80" rx="14" class="u1c-card"/>
-  <rect x="488" y="140" width="20" height="13" rx="3" fill="#dbeafe" stroke="#2f5f9e"/>
-  <text x="520" y="151" class="u1c-tiny">body work</text>
-  <rect x="488" y="168" width="20" height="13" rx="3" fill="#effaf4" stroke="#0f8a61"/>
-  <text x="520" y="179" class="u1c-tiny">loop/test</text>
-
-  <text x="320" y="338" text-anchor="middle" class="u1c-small">More input items add proportional work.</text>
-`);
-
-const u1InsertionPrefixCleanSvg = u1Svg('Insertion sort sorted prefix diagram', `
-  <text x="480" y="58" text-anchor="middle" class="u1-title">Insertion sort grows a sorted prefix</text>
-  <text x="480" y="86" text-anchor="middle" class="u1-subtitle">At step j, A[1..j-1] is already sorted. The key slides left until it fits.</text>
-
-  <text x="238" y="142" text-anchor="middle" class="u1-label">sorted prefix</text>
-  <text x="483" y="142" text-anchor="middle" class="u1-label">key</text>
-  <text x="660" y="142" text-anchor="middle" class="u1-label">unseen suffix</text>
-
-  ${u1Cell(150, 178, 2, '#effaf4', '#0f8a61')}
-  ${u1Cell(220, 178, 4, '#effaf4', '#0f8a61')}
-  ${u1Cell(290, 178, 5, '#effaf4', '#0f8a61')}
-  ${u1Cell(454, 178, 3, '#fff8e8', '#d8a03a')}
-  ${u1Cell(608, 178, 6, '#eef5ff', '#2f5f9e')}
-  ${u1Cell(678, 178, 1, '#eef5ff', '#2f5f9e')}
-
-  <rect x="132" y="280" width="220" height="82" rx="18" class="u1-card u1-green"/>
-  <text x="242" y="313" text-anchor="middle" class="u1-label">Invariant</text>
-  <text x="242" y="340" text-anchor="middle" class="u1-small">prefix is sorted</text>
-
-  <rect x="420" y="280" width="220" height="82" rx="18" class="u1-card u1-gold"/>
-  <text x="530" y="313" text-anchor="middle" class="u1-label">Action</text>
-  <text x="530" y="340" text-anchor="middle" class="u1-small">shift larger values right</text>
-
-  <rect x="640" y="408" width="182" height="52" rx="18" class="u1-card u1-blue"/>
-  <text x="731" y="441" text-anchor="middle" class="u1-small">then j moves forward</text>
-
-  <path d="M482 244 C450 265 392 258 326 244" stroke="#d8a03a" stroke-width="4" fill="none"/>
-  ${u1Arrow(353, 322, 412, 322, '#d8a03a')}
-  ${u1Arrow(640, 322, 705, 402, '#2f5f9e')}
-`);
-
-const u1InsertionFramesCleanSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1038 691" role="img" aria-label="Frame-by-frame insertion sort trace">
-  <defs>
-    <filter id="u1-l3-frame-shadow" x="-20%" y="-20%" width="140%" height="150%">
-      <feDropShadow dx="0" dy="9" stdDeviation="14" flood-color="#102142" flood-opacity="0.08"/>
-    </filter>
-    <linearGradient id="u1-l3-frame-blue" x1="0" x2="1" y1="0" y2="1">
-      <stop offset="0" stop-color="#7cb5ff"/>
-      <stop offset="1" stop-color="#4d83e6"/>
-    </linearGradient>
-    <linearGradient id="u1-l3-frame-green" x1="0" x2="1" y1="0" y2="1">
-      <stop offset="0" stop-color="#87d9a6"/>
-      <stop offset="1" stop-color="#52bd79"/>
-    </linearGradient>
-    <marker id="u1-l3-frame-red-arrow" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
-      <path d="M0,0 L0,10 L10,5 z" fill="#ef4444"/>
-    </marker>
-  </defs>
-
-  <rect x="19" y="18" width="999" height="667" rx="17" fill="#ffffff" stroke="#e0e7f0" stroke-width="1.3"/>
-  <circle cx="76" cy="75" r="37" fill="#eaf2ff"/>
-  <path d="M59 92 V82 M74 92 V70 M89 92 V60" stroke="#6698ed" stroke-width="6" stroke-linecap="round"/>
-  <path d="M57 73 L71 61 L79 66 L92 53" fill="none" stroke="#6698ed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M86 53 H94 V61" fill="none" stroke="#6698ed" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-
-  <text x="548" y="68" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="34" font-weight="900" fill="#071533">Frame-by-frame: sorting [5, 2, 4, 6, 1, 3]</text>
-  <g font-family="Inter, Arial, sans-serif" font-size="17" fill="#071533">
-    <circle cx="250" cy="100" r="8.5" fill="#58bf7c"/>
-    <text x="267" y="106">Green = sorted prefix</text>
-    <circle cx="466" cy="100" r="8.5" fill="#ffb21d"/>
-    <text x="483" y="106">Yellow = current key</text>
-    <circle cx="688" cy="100" r="8.5" fill="#ef4f55"/>
-    <text x="705" y="106">Red = shifted right</text>
-  </g>
-
-  <rect x="39" y="133" width="958" height="445" rx="15" fill="#ffffff" stroke="#e1e7f0" stroke-width="1.2" filter="url(#u1-l3-frame-shadow)"/>
-
-  ${[
-    ['play', 'Start', [5, 2, 4, 6, 1, 3], ['green', 'plain', 'plain', 'plain', 'plain', 'plain'], ''],
-    ['1', 'Insert 2', [2, 5, 4, 6, 1, 3], ['green', 'red', 'plain', 'plain', 'plain', 'plain'], '5 shifts right,\\n2 is inserted'],
-    ['2', 'Insert 4', [2, 4, 5, 6, 1, 3], ['green', 'yellow', 'red', 'plain', 'plain', 'plain'], '5 shifts right,\\n4 is inserted'],
-    ['3', 'Insert 6', [2, 4, 5, 6, 1, 3], ['green', 'green', 'green', 'yellow', 'plain', 'plain'], '6 already in place,\\nno shifts'],
-    ['4', 'Insert 1', [1, 2, 4, 5, 6, 3], ['yellow', 'red', 'red', 'red', 'red', 'plain'], '2, 4, 5, 6 shift right,\\n1 is inserted'],
-    ['5', 'Insert 3', [1, 2, 3, 4, 5, 6], ['green', 'green', 'yellow', 'red', 'red', 'red'], '4, 5, 6 shift right,\\n3 is inserted'],
-    ['check', 'Finish', [1, 2, 3, 4, 5, 6], ['green', 'green', 'green', 'green', 'green', 'green'], 'Sorted!']
-  ].map((row, rowIndex) => {
-    const [badge, label, values, tones, note] = row;
-    const y = 153 + rowIndex * 62;
-    const line = rowIndex < 6 ? `<line x1="58" y1="${y + 52}" x2="980" y2="${y + 52}" stroke="#e3e8ef" stroke-width="1.2" stroke-dasharray="5 5"/>` : '';
-    const badgeSvg = badge === 'play'
-      ? `<circle cx="91" cy="${y + 19}" r="15" fill="#8fb7ff"/><path d="M87 ${y + 11} L99 ${y + 19} L87 ${y + 27} Z" fill="#ffffff"/>`
-      : badge === 'check'
-        ? `<circle cx="91" cy="${y + 19}" r="15" fill="#62c987"/><path d="M83 ${y + 18} L89 ${y + 24} L100 ${y + 12}" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`
-        : `<circle cx="91" cy="${y + 19}" r="15" fill="url(#u1-l3-frame-blue)"/><text x="91" y="${y + 25}" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="17" font-weight="900" fill="#ffffff">${badge}</text>`;
-    const cells = values.map((value, index) => {
-      const x = 246 + index * 82;
-      const tone = tones[index];
-      const fill = tone === 'green' ? '#edfff5' : tone === 'yellow' ? '#fff6dc' : tone === 'red' ? '#fff1f1' : '#ffffff';
-      const stroke = tone === 'green' ? '#43c978' : tone === 'yellow' ? '#ffad17' : tone === 'red' ? '#fb6268' : '#b9c3d2';
-      return `<rect x="${x}" y="${y}" width="73" height="42" rx="6" fill="${fill}" stroke="${stroke}" stroke-width="1.35"/>
-        <text x="${x + 36.5}" y="${y + 29}" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="25" font-weight="900" fill="#071533">${value}</text>`;
-    }).join('');
-    const noteLines = String(note).split('\\n');
-    const noteBox = note === ''
-      ? ''
-      : note === 'Sorted!'
-        ? `<rect x="796" y="${y}" width="146" height="42" rx="7" fill="#f0fff5" stroke="#6bd18d" stroke-width="1.2"/>
-          <text x="859" y="${y + 27}" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="17" font-weight="900" fill="#0c8d45">Sorted!</text>
-          <path d="M901 ${y + 12} L904 ${y + 19} L911 ${y + 22} L904 ${y + 25} L901 ${y + 32} L898 ${y + 25} L891 ${y + 22} L898 ${y + 19} Z" fill="#ffb21d"/>
-          <path d="M917 ${y + 7} L919 ${y + 12} L924 ${y + 14} L919 ${y + 16} L917 ${y + 21} L915 ${y + 16} L910 ${y + 14} L915 ${y + 12} Z" fill="#ffb21d"/>`
-        : `<path d="M797 ${y + 21} C772 ${y + 35} 753 ${y + 36} 736 ${y + 28}" fill="none" stroke="#ef4444" stroke-width="2" marker-end="url(#u1-l3-frame-red-arrow)"/>
-          <rect x="803" y="${y - 4}" width="${note.includes('2, 4') ? 165 : 136}" height="48" rx="7" fill="#ffffff" stroke="#c8d1df" stroke-width="1.2"/>
-          ${noteLines.map((lineText, lineIndex) => `<text x="816" y="${y + 14 + lineIndex * 19}" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="750" fill="#071533">${lineText}</text>`).join('')}`;
-    return `${badgeSvg}
-      <text x="118" y="${y + 25}" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="900" fill="#071533">${label}</text>
-      ${cells}
-      ${noteBox}
-      ${line}`;
-  }).join('')}
-
-  <rect x="39" y="593" width="949" height="83" rx="11" fill="#f4f9ff" stroke="#cfe2ff" stroke-width="1.3"/>
-  <g font-family="Inter, Arial, sans-serif">
-    <rect x="79" y="608" width="20" height="20" rx="2" fill="#edfff5" stroke="#43c978"/>
-    <text x="113" y="623" font-size="17" font-weight="900" fill="#16964d">Green</text>
-    <text x="113" y="642" font-size="13.5" font-weight="800" fill="#071533">Sorted prefix</text>
-    <text x="113" y="659" font-size="13.5" font-weight="800" fill="#071533">(in place)</text>
-    <line x1="258" y1="606" x2="258" y2="662" stroke="#d6deeb" stroke-width="1.4"/>
-
-    <rect x="288" y="608" width="20" height="20" rx="2" fill="#fff6dc" stroke="#ffad17"/>
-    <text x="322" y="623" font-size="17" font-weight="900" fill="#f59a00">Yellow</text>
-    <text x="322" y="642" font-size="13.5" font-weight="800" fill="#071533">Current key</text>
-    <text x="322" y="659" font-size="13.5" font-weight="800" fill="#071533">being inserted</text>
-    <line x1="473" y1="606" x2="473" y2="662" stroke="#d6deeb" stroke-width="1.4"/>
-
-    <rect x="504" y="608" width="20" height="20" rx="2" fill="#fff1f1" stroke="#fb6268"/>
-    <text x="538" y="623" font-size="17" font-weight="900" fill="#ef4444">Red</text>
-    <text x="538" y="642" font-size="13.5" font-weight="800" fill="#071533">Elements shifted</text>
-    <text x="538" y="659" font-size="13.5" font-weight="800" fill="#071533">one position right</text>
-    <line x1="704" y1="606" x2="704" y2="662" stroke="#d6deeb" stroke-width="1.4"/>
-
-    <circle cx="754" cy="634" r="21" fill="#dbeafe"/>
-    <path d="M754 620 V641 M744 632 L754 642 L764 632" fill="none" stroke="#155fd2" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M742 648 H766" stroke="#155fd2" stroke-width="3.2" stroke-linecap="round"/>
-    <text x="789" y="623" font-size="16" font-weight="900" fill="#155fd2">Read top to bottom</text>
-    <text x="789" y="642" font-size="13.5" font-weight="800" fill="#071533">Each row shows the array</text>
-    <text x="789" y="659" font-size="13.5" font-weight="800" fill="#071533">after one insertion step.</text>
-  </g>
-</svg>`;
-
-const u1LoopInvariantCleanSvg = u1Svg('Loop invariant proof cycle', `
-  <text x="480" y="58" text-anchor="middle" class="u1-title">Loop invariants are induction for algorithms</text>
-  <text x="480" y="86" text-anchor="middle" class="u1-subtitle">A proof is complete only when all three steps connect cleanly.</text>
-
-  <circle cx="480" cy="275" r="86" fill="#ffffff" stroke="#d8e1ec" stroke-width="2"/>
-  <text x="480" y="264" text-anchor="middle" class="u1-label">Invariant</text>
-  <text x="480" y="292" text-anchor="middle" class="u1-small">true before each</text>
-  <text x="480" y="314" text-anchor="middle" class="u1-small">loop iteration</text>
-
-  <rect x="84" y="138" width="230" height="106" rx="20" class="u1-card u1-blue"/>
-  <text x="199" y="176" text-anchor="middle" class="u1-label">1. Initialization</text>
-  <text x="199" y="205" text-anchor="middle" class="u1-small">true before the loop</text>
-  <text x="199" y="228" text-anchor="middle" class="u1-small">starts</text>
-
-  <rect x="646" y="138" width="230" height="106" rx="20" class="u1-card u1-gold"/>
-  <text x="761" y="176" text-anchor="middle" class="u1-label">2. Maintenance</text>
-  <text x="761" y="205" text-anchor="middle" class="u1-small">one iteration preserves</text>
-  <text x="761" y="228" text-anchor="middle" class="u1-small">the statement</text>
-
-  <rect x="365" y="392" width="230" height="106" rx="20" class="u1-card u1-green"/>
-  <text x="480" y="430" text-anchor="middle" class="u1-label">3. Termination</text>
-  <text x="480" y="459" text-anchor="middle" class="u1-small">when the loop stops,</text>
-  <text x="480" y="482" text-anchor="middle" class="u1-small">the goal follows</text>
-
-  ${u1Arrow(315, 206, 402, 244, '#2f5f9e')}
-  ${u1Arrow(558, 244, 645, 206, '#d8a03a')}
-  ${u1Arrow(735, 250, 575, 392, '#0f8a61')}
-  ${u1Arrow(385, 392, 225, 250, '#7c3aed')}
-`);
-
-const u1GrowthHierarchyCleanSvg = u1Svg('Growth rate hierarchy', `
-  <text x="480" y="58" text-anchor="middle" class="u1-title">Growth classes, slowest to fastest</text>
-  <text x="480" y="86" text-anchor="middle" class="u1-subtitle">For large n, each step to the right eventually dominates every step to its left.</text>
-
-  ${[
-    ['1', 96, 300, 80, '#effaf4', '#0f8a61'],
-    ['log n', 190, 280, 96, '#effaf4', '#0f8a61'],
-    ['n', 300, 250, 112, '#effaf4', '#0f8a61'],
-    ['n log n', 428, 215, 130, '#fff8e8', '#d8a03a'],
-    ['n&#178;', 574, 176, 145, '#fff8e8', '#d8a03a'],
-    ['2&#8319;', 736, 126, 165, '#fff1f2', '#d55252']
-  ].map(([label, x, y, w, fill, stroke]) => `<rect x="${x}" y="${y}" width="${w}" height="${420 - y}" rx="16" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
-    <text x="${x + w / 2}" y="${y - 18}" text-anchor="middle" class="u1-label">${label}</text>`).join('')}
-  <line x1="82" y1="420" x2="880" y2="420" class="u1-axis"/>
-  <text x="100" y="462" class="u1-small">more scalable</text>
-  <text x="766" y="462" class="u1-small">explodes quickly</text>
-  ${u1Arrow(220, 458, 740, 458, '#10223a')}
-`);
-
-const u1AsymptoticSetsCleanSvg = u1Svg('O Omega Theta as sets', `
-  <text x="480" y="58" text-anchor="middle" class="u1-title">O, &#920;, and &#937; are sets of functions</text>
-  <text x="480" y="86" text-anchor="middle" class="u1-subtitle">Theta is the overlap: functions that are both upper-bounded and lower-bounded by g.</text>
-
-  <ellipse cx="388" cy="278" rx="230" ry="150" fill="#eef5ff" stroke="#2f5f9e" stroke-width="3"/>
-  <ellipse cx="572" cy="278" rx="230" ry="150" fill="#fff8e8" stroke="#d8a03a" stroke-width="3" fill-opacity=".82"/>
-  <ellipse cx="480" cy="278" rx="112" ry="90" fill="#effaf4" stroke="#0f8a61" stroke-width="3"/>
-
-  <text x="298" y="178" text-anchor="middle" font-size="25" font-weight="900" fill="#2f5f9e">O(g)</text>
-  <text x="662" y="178" text-anchor="middle" font-size="25" font-weight="900" fill="#a56d0e">&#937;(g)</text>
-  <text x="480" y="268" text-anchor="middle" font-size="27" font-weight="900" fill="#0f8a61">&#920;(g)</text>
-  <text x="480" y="300" text-anchor="middle" class="u1-small">tight growth</text>
-
-  <rect x="84" y="438" width="792" height="48" rx="18" class="u1-card"/>
-  <text x="480" y="469" text-anchor="middle" class="u1-small">Big-O: no faster. Big-Omega: no slower. Big-Theta: same growth up to constants.</text>
-`);
-
-const u1ThetaSandwichCleanSvg = u1Svg('Theta sandwich diagram', `
-  <text x="480" y="58" text-anchor="middle" class="u1-title">The Theta sandwich</text>
-  <text x="480" y="86" text-anchor="middle" class="u1-subtitle">After n0, f(n) must stay between two constant multiples of g(n).</text>
-
-  <line x1="154" y1="420" x2="790" y2="420" class="u1-axis"/>
-  <line x1="154" y1="420" x2="154" y2="130" class="u1-axis"/>
-  <path d="M170 392 C270 366 352 304 438 258 C542 204 642 172 764 122" stroke="#d8a03a" stroke-width="4" fill="none"/>
-  <path d="M170 407 C284 394 372 370 458 346 C560 316 646 296 764 270" stroke="#d8a03a" stroke-width="4" fill="none"/>
-  <path d="M170 398 C250 350 310 385 370 330 C432 274 474 330 538 260 C604 198 672 285 764 188" stroke="#10223a" stroke-width="4" fill="none"/>
-  <line x1="438" y1="420" x2="438" y2="124" stroke="#64748b" stroke-width="3" stroke-dasharray="8 8"/>
-
-  <text x="780" y="124" class="u1-label">c2 g(n)</text>
-  <text x="780" y="192" class="u1-label">f(n)</text>
-  <text x="780" y="274" class="u1-label">c1 g(n)</text>
-  <text x="438" y="448" text-anchor="middle" class="u1-label">n0</text>
-  <text x="798" y="448" class="u1-small">n</text>
-  <text x="112" y="150" class="u1-small" transform="rotate(-90 112 150)">value</text>
-`);
-
-const u1CaseRuntimeCleanSvg = u1Svg('Best worst average case runtime diagram', `
-  <text x="480" y="58" text-anchor="middle" class="u1-title">One input size can have many runtimes</text>
-  <text x="480" y="86" text-anchor="middle" class="u1-subtitle">Best case is the minimum, worst case is the maximum, and average needs probabilities.</text>
-
-  <line x1="128" y1="420" x2="828" y2="420" class="u1-axis"/>
-  <line x1="128" y1="420" x2="128" y2="130" class="u1-axis"/>
-  ${[70, 98, 132, 154, 190, 222, 250, 286, 316, 354, 388, 430].map((h, i) => {
-    const x = 178 + i * 48;
-    const fill = i === 0 ? '#effaf4' : i === 11 ? '#fff1f2' : '#eef5ff';
-    const stroke = i === 0 ? '#0f8a61' : i === 11 ? '#d55252' : '#2f5f9e';
-    return `<rect x="${x}" y="${420 - h}" width="28" height="${h}" rx="7" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
-  }).join('')}
-  <line x1="166" y1="250" x2="746" y2="250" stroke="#d8a03a" stroke-width="3" stroke-dasharray="8 8"/>
-  <text x="190" y="330" text-anchor="middle" class="u1-label">best</text>
-  <text x="732" y="80" text-anchor="middle" class="u1-label">worst</text>
-  <text x="812" y="256" class="u1-label">average</text>
-  <text x="472" y="470" text-anchor="middle" class="u1-small">all valid inputs of the same size n</text>
-`);
-
-const u1PlaneSweepCleanSvg = u1Svg('Plane sweep closest pair diagram', `
-  <text x="480" y="58" text-anchor="middle" class="u1-title">Plane sweep keeps only relevant nearby points</text>
-  <text x="480" y="86" text-anchor="middle" class="u1-subtitle">Sort by x-coordinate, move the sweep line, and keep an active set inside distance delta.</text>
-
-  <rect x="118" y="124" width="620" height="330" rx="18" fill="#ffffff" stroke="#d8e1ec" stroke-width="2"/>
-  <line x1="118" y1="454" x2="738" y2="454" class="u1-axis"/>
-  <line x1="118" y1="454" x2="118" y2="124" class="u1-axis"/>
-  <rect x="420" y="124" width="142" height="330" fill="#effaf4" stroke="#0f8a61" stroke-width="2" stroke-dasharray="8 8" opacity=".88"/>
-  <line x1="562" y1="124" x2="562" y2="454" stroke="#0f8a61" stroke-width="4"/>
-  <text x="562" y="112" text-anchor="middle" class="u1-label">sweep line</text>
-  <text x="491" y="478" text-anchor="middle" class="u1-small">active strip: x within delta</text>
-
-  ${[
-    [170, 386, '#94a3b8'], [238, 255, '#94a3b8'], [316, 340, '#94a3b8'],
-    [436, 286, '#0f8a61'], [492, 236, '#0f8a61'], [538, 316, '#0f8a61'],
-    [612, 188, '#10223a'], [690, 374, '#10223a']
-  ].map(([x, y, fill]) => `<circle cx="${x}" cy="${y}" r="10" fill="${fill}" stroke="#ffffff" stroke-width="3"/>`).join('')}
-  <line x1="492" y1="236" x2="538" y2="316" stroke="#d8a03a" stroke-width="4"/>
-  <text x="548" y="274" class="u1-label">delta</text>
-
-  <rect x="770" y="164" width="126" height="194" rx="18" class="u1-card u1-green"/>
-  <text x="833" y="198" text-anchor="middle" class="u1-label">Active set</text>
-  <text x="833" y="228" text-anchor="middle" class="u1-small">ordered by y</text>
-  <text x="833" y="270" text-anchor="middle" class="u1-small">query nearby</text>
-  <text x="833" y="294" text-anchor="middle" class="u1-small">candidates</text>
-  <text x="833" y="334" text-anchor="middle" class="u1-small">drop old points</text>
-`);
-
-const u1PackingCleanSvg = u1Svg('Packing argument rectangle', `
-  <text x="480" y="58" text-anchor="middle" class="u1-title">Packing keeps the candidate count constant</text>
-  <text x="480" y="86" text-anchor="middle" class="u1-subtitle">If every pair in the active set is at least delta apart, only one point fits in each small cell.</text>
-
-  <rect x="214" y="136" width="360" height="280" rx="12" fill="#ffffff" stroke="#10223a" stroke-width="3"/>
-  ${Array.from({ length: 4 }, (_, r) => Array.from({ length: 2 }, (_, c) => `<rect x="${214 + c * 180}" y="${136 + r * 70}" width="180" height="70" fill="${(r + c) % 2 ? '#f8fafc' : '#effaf4'}" stroke="#cbd5e1" stroke-width="2"/>`).join('')).join('')}
-  <line x1="214" y1="436" x2="574" y2="436" stroke="#d8a03a" stroke-width="3"/>
-  <text x="394" y="466" text-anchor="middle" class="u1-label">width = delta</text>
-  <line x1="594" y1="136" x2="594" y2="416" stroke="#d8a03a" stroke-width="3"/>
-  <text x="628" y="282" class="u1-label" transform="rotate(90 628 282)">height = 2 delta</text>
-  ${[[260, 178], [458, 230], [314, 302], [484, 378]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10" fill="#0f8a61" stroke="#ffffff" stroke-width="3"/>`).join('')}
-  <circle cx="676" cy="278" r="13" fill="#d8a03a" stroke="#ffffff" stroke-width="3"/>
-  <text x="706" y="283" class="u1-label">current point</text>
-  <rect x="690" y="344" width="182" height="70" rx="16" class="u1-card u1-blue"/>
-  <text x="781" y="374" text-anchor="middle" class="u1-small">constant number</text>
-  <text x="781" y="397" text-anchor="middle" class="u1-small">of comparisons</text>
-`);
-
-const u1ReviewPathCleanSvg = u1Svg('Lesson roadmap', `
-  <text x="480" y="58" text-anchor="middle" class="u1-title">Unit 1 review path</text>
-  <text x="480" y="86" text-anchor="middle" class="u1-subtitle">Refresh the map, practice with games, then finish with paper exercises and MCQs.</text>
-
-  ${[
-    ['1', 'Refresher', 'concept map', 78, '#eef5ff', '#2f5f9e'],
-    ['2', 'Game 1', 'complexity match', 252, '#f3efff', '#7c3aed'],
-    ['3', 'Game 2', 'inversions', 426, '#f3efff', '#7c3aed'],
-    ['4', 'Game 3', 'proof bug', 600, '#f3efff', '#7c3aed'],
-    ['5', 'Boss round', 'exercises + MCQs', 774, '#fff8e8', '#d8a03a']
-  ].map(([n, title, sub, x, fill, stroke]) => `<rect x="${x}" y="190" width="128" height="122" rx="20" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
-    <circle cx="${x + 64}" cy="170" r="24" fill="${stroke}"/>
-    <text x="${x + 64}" y="178" text-anchor="middle" font-size="20" font-weight="900" fill="#ffffff">${n}</text>
-    <text x="${x + 64}" y="232" text-anchor="middle" class="u1-label">${title}</text>
-    <text x="${x + 64}" y="264" text-anchor="middle" class="u1-small">${sub}</text>`).join('')}
-  ${u1Arrow(210, 252, 244, 252, '#7c3aed')}
-  ${u1Arrow(384, 252, 418, 252, '#7c3aed')}
-  ${u1Arrow(558, 252, 592, 252, '#7c3aed')}
-  ${u1Arrow(732, 252, 766, 252, '#7c3aed')}
-  <rect x="286" y="386" width="388" height="50" rx="18" class="u1-card u1-green"/>
-  <text x="480" y="418" text-anchor="middle" class="u1-small">Do the three games before opening the solutions.</text>
-`);
-
-const u1ConceptMapCleanSvg = u1Svg('Unit 1 concept map', `
-  <text x="480" y="58" text-anchor="middle" class="u1-title">How the seven Unit 1 lessons connect</text>
-  <text x="480" y="86" text-anchor="middle" class="u1-subtitle">Definition -> cost model -> example algorithm -> proof -> growth -> cases -> better strategy.</text>
-
-  ${[
-    ['L1', 'Algorithm', 70, 150, '#effaf4', '#0f8a61'],
-    ['L2', 'RAM model', 290, 150, '#eef5ff', '#2f5f9e'],
-    ['L3', 'Insertion sort', 510, 150, '#fff8e8', '#d8a03a'],
-    ['L4', 'Loop invariants', 730, 150, '#f3efff', '#7c3aed'],
-    ['L5', 'Asymptotic notation', 180, 330, '#f3efff', '#7c3aed'],
-    ['L6', 'Best / worst / avg', 400, 330, '#fff1f2', '#d55252'],
-    ['L7', 'Plane sweep', 620, 330, '#effaf4', '#0f8a61']
-  ].map(([code, title, x, y, fill, stroke]) => `<rect x="${x}" y="${y}" width="164" height="80" rx="18" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
-    <text x="${x + 82}" y="${y + 31}" text-anchor="middle" class="u1-label">${code}</text>
-    <text x="${x + 82}" y="${y + 58}" text-anchor="middle" class="u1-small">${title}</text>`).join('')}
-  ${u1Arrow(236, 190, 280, 190, '#7c3aed')}
-  ${u1Arrow(456, 190, 500, 190, '#7c3aed')}
-  ${u1Arrow(676, 190, 720, 190, '#7c3aed')}
-  ${u1Arrow(812, 236, 704, 324, '#7c3aed')}
-  ${u1Arrow(620, 370, 574, 370, '#7c3aed')}
-  ${u1Arrow(400, 370, 354, 370, '#7c3aed')}
-`);
-
-const u1GrowthLadderCleanSvg = u1Svg('Growth-rate ladder', `
-  <text x="480" y="58" text-anchor="middle" class="u1-title">Growth ladder at n = 1,000</text>
-  <text x="480" y="86" text-anchor="middle" class="u1-subtitle">The exact constants disappear; the growth class decides what survives scale.</text>
-
-  ${[
-    ['&#920;(1)', '1 op', 116, 394, 170, '#effaf4', '#0f8a61'],
-    ['&#920;(log n)', '~10 ops', 116, 350, 210, '#effaf4', '#0f8a61'],
-    ['&#920;(n)', '~1,000 ops', 116, 306, 270, '#effaf4', '#0f8a61'],
-    ['&#920;(n log n)', '~10,000 ops', 116, 262, 360, '#fff8e8', '#d8a03a'],
-    ['&#920;(n&#178;)', '~1,000,000 ops', 116, 218, 480, '#fff8e8', '#d8a03a'],
-    ['&#920;(2&#8319;)', 'infeasible quickly', 116, 174, 650, '#fff1f2', '#d55252'],
-    ['&#920;(n!)', 'explosive', 116, 130, 760, '#fff1f2', '#d55252']
-  ].map(([label, detail, x, y, w, fill, stroke]) => `<rect x="${x}" y="${y}" width="${w}" height="28" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
-    <text x="${x + 18}" y="${y + 20}" class="u1-small">${label}</text>
-    <text x="${x + w + 18}" y="${y + 20}" class="u1-tiny">${detail}</text>`).join('')}
-  <line x1="102" y1="442" x2="102" y2="118" class="u1-axis"/>
-  <polygon points="102,106 94,122 110,122" fill="#10223a"/>
-  <text x="132" y="470" class="u1-small">slow / scalable</text>
-  <text x="704" y="470" class="u1-small">fast-growing / dangerous</text>
-`);
-
-const unit1CleanDiagramSvgs = [
-  [u1AlgorithmContractSvg, u1MaximumScanCleanSvg],
-  [u1RamModelCleanSvg, u1NestedLoopGridCleanSvg, u1StackedCostCleanSvg],
-  [null, u1InsertionFramesCleanSvg],
-  [u1LoopInvariantCleanSvg],
-  [u1GrowthHierarchyCleanSvg, u1AsymptoticSetsCleanSvg, u1ThetaSandwichCleanSvg],
-  [u1CaseRuntimeCleanSvg],
-  [u1PlaneSweepCleanSvg, u1PackingCleanSvg],
-  [u1ReviewPathCleanSvg, u1ConceptMapCleanSvg, u1GrowthLadderCleanSvg]
-];
-
 // Lessons --------------------------------------------------------------------
 
 const u1 = {
@@ -819,37 +75,10 @@ const u1 = {
         },
         {
           type: 'diagram',
-          title: 'The algorithm contract',
-          caption: 'A complete solution separates the problem statement, the algorithm, the proof of correctness, and the runtime analysis.',
-          svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" role="img" aria-label="Algorithm contract diagram">
-  <defs>
-    <marker id="algods-arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
-      <path d="M0,0 L0,6 L8,3 z" fill="#0f8a61"/>
-    </marker>
-  </defs>
-  <rect x="20" y="26" width="165" height="86" rx="16" fill="#eef8f3" stroke="#0f8a61" stroke-width="2"/>
-  <text x="102.5" y="59" text-anchor="middle" font-size="18" font-weight="700" fill="#0f2038">Problem P</text>
-  <text x="102.5" y="86" text-anchor="middle" font-size="14" fill="#52627a">valid inputs and</text>
-  <text x="102.5" y="104" text-anchor="middle" font-size="14" fill="#52627a">required outputs</text>
-  <line x1="190" y1="69" x2="280" y2="69" stroke="#0f8a61" stroke-width="3" marker-end="url(#algods-arrow)"/>
-  <rect x="285" y="26" width="190" height="86" rx="16" fill="#fff8e8" stroke="#d8a03a" stroke-width="2"/>
-  <text x="380" y="59" text-anchor="middle" font-size="18" font-weight="700" fill="#0f2038">Algorithm A</text>
-  <text x="380" y="86" text-anchor="middle" font-size="14" fill="#52627a">finite, effective,</text>
-  <text x="380" y="104" text-anchor="middle" font-size="14" fill="#52627a">unambiguous steps</text>
-  <line x1="480" y1="69" x2="570" y2="69" stroke="#0f8a61" stroke-width="3" marker-end="url(#algods-arrow)"/>
-  <rect x="575" y="26" width="165" height="86" rx="16" fill="#eef5ff" stroke="#214a84" stroke-width="2"/>
-  <text x="657.5" y="59" text-anchor="middle" font-size="18" font-weight="700" fill="#0f2038">Output</text>
-  <text x="657.5" y="86" text-anchor="middle" font-size="14" fill="#52627a">satisfies the</text>
-  <text x="657.5" y="104" text-anchor="middle" font-size="14" fill="#52627a">problem relation</text>
-  <rect x="116" y="168" width="230" height="72" rx="16" fill="#fbfcfe" stroke="#d8e1ec" stroke-width="2"/>
-  <text x="231" y="199" text-anchor="middle" font-size="17" font-weight="700" fill="#0f2038">Correctness proof</text>
-  <text x="231" y="223" text-anchor="middle" font-size="14" fill="#52627a">works for every valid input</text>
-  <rect x="414" y="168" width="230" height="72" rx="16" fill="#fbfcfe" stroke="#d8e1ec" stroke-width="2"/>
-  <text x="529" y="199" text-anchor="middle" font-size="17" font-weight="700" fill="#0f2038">Cost analysis</text>
-  <text x="529" y="223" text-anchor="middle" font-size="14" fill="#52627a">time and space as functions of n</text>
-  <line x1="380" y1="116" x2="231" y2="164" stroke="#8ba0b8" stroke-width="2" stroke-dasharray="6 6"/>
-  <line x1="380" y1="116" x2="529" y2="164" stroke="#8ba0b8" stroke-width="2" stroke-dasharray="6 6"/>
-</svg>`
+          layout: 'paired',
+          title: 'The algorithm contract for sorting',
+          caption: 'Follow the 1 from fifth place to first. The curves link starting and ending positions. After five passes all six items are sorted, at a cost of 1 + 1 + 0 + 4 + 3 = 9 right shifts.',
+          svg: diagrams.contract
         },
         {
           type: 'heading',
@@ -1017,9 +246,10 @@ const u1 = {
         },
         {
           type: 'diagram',
-          title: 'Visual trace: best so far',
-          caption: 'Only four positions change the current best. The grey comparisons still matter for runtime, because the algorithm must inspect every element to prove no larger value was missed.',
-          svg: l1MaximumScanSvg
+          layout: 'paired',
+          title: 'How MAXIMUM finds 9 in one pass',
+          caption: 'The first value sets best. Only 4, 5 and 9 raise it. Even after finding 9, the algorithm must check 2 and 6 to know that 9 is the maximum.',
+          svg: diagrams.maximum
         },
         {
           type: 'heading',
@@ -1268,45 +498,10 @@ const u1 = {
         },
         {
           type: 'diagram',
-          title: 'Random Access Machine model',
-          caption: 'The RAM model treats simple operations on machine-word values as constant-time operations.',
-          svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 330" role="img" aria-label="RAM model diagram">
-  <defs>
-    <marker id="ram-arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
-      <path d="M0,0 L0,6 L8,3 z" fill="#0f8a61"/>
-    </marker>
-  </defs>
-  <rect x="24" y="42" width="150" height="76" rx="16" fill="#eef8f3" stroke="#0f8a61" stroke-width="2"/>
-  <text x="99" y="76" text-anchor="middle" font-size="18" font-weight="700" fill="#0f2038">Input</text>
-  <text x="99" y="101" text-anchor="middle" font-size="14" fill="#52627a">array A[1..n]</text>
-  <line x1="179" y1="80" x2="275" y2="80" stroke="#0f8a61" stroke-width="3" marker-end="url(#ram-arrow)"/>
-  <rect x="280" y="34" width="220" height="92" rx="18" fill="#fff8e8" stroke="#d8a03a" stroke-width="2"/>
-  <text x="390" y="68" text-anchor="middle" font-size="18" font-weight="700" fill="#0f2038">Processor</text>
-  <text x="390" y="94" text-anchor="middle" font-size="14" fill="#52627a">load, store, compare,</text>
-  <text x="390" y="112" text-anchor="middle" font-size="14" fill="#52627a">add, branch: cost 1</text>
-  <line x1="505" y1="80" x2="606" y2="80" stroke="#0f8a61" stroke-width="3" marker-end="url(#ram-arrow)"/>
-  <rect x="612" y="42" width="144" height="76" rx="16" fill="#eef5ff" stroke="#214a84" stroke-width="2"/>
-  <text x="684" y="76" text-anchor="middle" font-size="18" font-weight="700" fill="#0f2038">Output</text>
-  <text x="684" y="101" text-anchor="middle" font-size="14" fill="#52627a">answer value</text>
-  <line x1="390" y1="132" x2="390" y2="176" stroke="#0f8a61" stroke-width="3" marker-end="url(#ram-arrow)"/>
-  <rect x="94" y="184" width="592" height="102" rx="18" fill="#fbfcfe" stroke="#d8e1ec" stroke-width="2"/>
-  <text x="390" y="214" text-anchor="middle" font-size="18" font-weight="700" fill="#0f2038">Working memory</text>
-  <g font-size="14" fill="#0f2038" text-anchor="middle">
-    <rect x="130" y="236" width="74" height="32" rx="8" fill="#ffffff" stroke="#9fb0c8"/>
-    <text x="167" y="257">cell 1</text>
-    <rect x="212" y="236" width="74" height="32" rx="8" fill="#ffffff" stroke="#9fb0c8"/>
-    <text x="249" y="257">cell 2</text>
-    <rect x="294" y="236" width="74" height="32" rx="8" fill="#ffffff" stroke="#9fb0c8"/>
-    <text x="331" y="257">cell 3</text>
-    <text x="390" y="257" fill="#60708a">...</text>
-    <rect x="454" y="236" width="74" height="32" rx="8" fill="#ffffff" stroke="#9fb0c8"/>
-    <text x="491" y="257">cell k</text>
-    <rect x="536" y="236" width="74" height="32" rx="8" fill="#ffffff" stroke="#9fb0c8"/>
-    <text x="573" y="257">cell k+1</text>
-  </g>
-  <path d="M475 178 C530 145 570 135 627 122" fill="none" stroke="#8ba0b8" stroke-width="2" stroke-dasharray="6 6"/>
-  <text x="588" y="152" font-size="13" fill="#60708a">random access</text>
-</svg>`
+          layout: 'paired',
+          title: 'What does one line of SUM-ARRAY cost?',
+          caption: 'At i = 3, total holds 4 + 1 = 5. The update uses a fixed number of operations on machine words, whatever the length of the array.',
+          svg: diagrams.ram
         },
         {
           type: 'heading',
@@ -1420,9 +615,10 @@ const u1 = {
         },
         {
           type: 'diagram',
-          title: 'Nested-loop counting picture',
-          caption: 'Think of the inner loop as drawing squares. A triangular loop draws about half of an n by n square, but half of n² is still Θ(n²).',
-          svg: l2NestedLoopGridSvg
+          layout: 'paired',
+          title: 'How the inner loop changes the count',
+          caption: 'Each filled square represents one execution of the inner loop body. The triangle has n(n + 1)/2 squares and the full grid has n². Both counts grow as Θ(n²).',
+          svg: diagrams.nestedLoops
         },
         {
           type: 'heading',
@@ -1534,57 +730,10 @@ const u1 = {
         },
         {
           type: 'diagram',
-          title: 'Stacked cost contributions for SUM-ARRAY at n = 5',
-          caption: 'Each colored block is a per-line contribution. The total bar height is T(n). Linear-time algorithms grow as a single proportional band.',
-          svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 240" role="img" aria-label="Stacked cost diagram">
-  <text x="350" y="22" text-anchor="middle" font-size="16" font-weight="700" fill="#0f2038">T(n) for SUM-ARRAY as n grows</text>
-  <g font-size="11" fill="#52627a">
-    <text x="36" y="218">n = 1</text>
-    <text x="142" y="218">n = 2</text>
-    <text x="248" y="218">n = 4</text>
-    <text x="354" y="218">n = 8</text>
-    <text x="460" y="218">n = 16</text>
-    <text x="566" y="218">n = 32</text>
-  </g>
-  <g>
-    <rect x="20" y="190" width="60" height="14" fill="#fde68a" stroke="#92400e"/>
-    <rect x="20" y="180" width="60" height="10" fill="#7dd3fc" stroke="#075985"/>
-    <rect x="20" y="170" width="60" height="10" fill="#bbf7d0" stroke="#15803d"/>
-  </g>
-  <g>
-    <rect x="126" y="190" width="60" height="14" fill="#fde68a" stroke="#92400e"/>
-    <rect x="126" y="170" width="60" height="20" fill="#7dd3fc" stroke="#075985"/>
-    <rect x="126" y="150" width="60" height="20" fill="#bbf7d0" stroke="#15803d"/>
-  </g>
-  <g>
-    <rect x="232" y="190" width="60" height="14" fill="#fde68a" stroke="#92400e"/>
-    <rect x="232" y="150" width="60" height="40" fill="#7dd3fc" stroke="#075985"/>
-    <rect x="232" y="110" width="60" height="40" fill="#bbf7d0" stroke="#15803d"/>
-  </g>
-  <g>
-    <rect x="338" y="190" width="60" height="14" fill="#fde68a" stroke="#92400e"/>
-    <rect x="338" y="110" width="60" height="80" fill="#7dd3fc" stroke="#075985"/>
-    <rect x="338" y="78"  width="60" height="32" fill="#bbf7d0" stroke="#15803d"/>
-  </g>
-  <g>
-    <rect x="444" y="190" width="60" height="14" fill="#fde68a" stroke="#92400e"/>
-    <rect x="444" y="78"  width="60" height="112" fill="#7dd3fc" stroke="#075985"/>
-    <rect x="444" y="60"  width="60" height="18" fill="#bbf7d0" stroke="#15803d"/>
-  </g>
-  <g>
-    <rect x="550" y="190" width="60" height="14" fill="#fde68a" stroke="#92400e"/>
-    <rect x="550" y="60"  width="60" height="130" fill="#7dd3fc" stroke="#075985"/>
-    <rect x="550" y="50"  width="60" height="10" fill="#bbf7d0" stroke="#15803d"/>
-  </g>
-  <g font-size="11" font-weight="700">
-    <rect x="640" y="74"  width="14" height="14" fill="#bbf7d0" stroke="#15803d"/>
-    <text x="658" y="86"  fill="#0f2038">return c4</text>
-    <rect x="640" y="94"  width="14" height="14" fill="#7dd3fc" stroke="#075985"/>
-    <text x="658" y="106" fill="#0f2038">loop body</text>
-    <rect x="640" y="114" width="14" height="14" fill="#fde68a" stroke="#92400e"/>
-    <text x="658" y="126" fill="#0f2038">init c1</text>
-  </g>
-</svg>`
+          layout: 'paired',
+          title: 'Why five numbers need six loop tests',
+          caption: 'Count one unit per line execution, including each loop test. The last test fails, so it adds one unit without running the body. Every extra item adds one test and one addition.',
+          svg: diagrams.sumCost
         },
         {
           type: 'heading',
@@ -1788,132 +937,10 @@ const u1 = {
         },
         {
           type: 'diagram',
-          title: 'Sorted prefix idea',
-          caption: 'At outer iteration j, the prefix A[1..j-1] is already sorted. The key A[j] is moved left until it fits.',
-          svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 697" role="img" aria-label="Insertion sort grows a sorted prefix">
-  <defs>
-    <filter id="u1-l3-soft-shadow" x="-20%" y="-20%" width="140%" height="150%">
-      <feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#102142" flood-opacity="0.08"/>
-    </filter>
-    <linearGradient id="u1-l3-green" x1="0" x2="1">
-      <stop offset="0" stop-color="#34d399"/>
-      <stop offset="1" stop-color="#20b26b"/>
-    </linearGradient>
-    <linearGradient id="u1-l3-orange" x1="0" x2="1">
-      <stop offset="0" stop-color="#ffb33b"/>
-      <stop offset="1" stop-color="#f58212"/>
-    </linearGradient>
-    <linearGradient id="u1-l3-blue" x1="0" x2="1">
-      <stop offset="0" stop-color="#3b82f6"/>
-      <stop offset="1" stop-color="#1f5fc9"/>
-    </linearGradient>
-    <linearGradient id="u1-l3-purple" x1="0" x2="1">
-      <stop offset="0" stop-color="#8b5cf6"/>
-      <stop offset="1" stop-color="#6d38d8"/>
-    </linearGradient>
-    <marker id="u1-l3-arrow-green" markerWidth="13" markerHeight="13" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
-      <path d="M0,0 L0,12 L12,6 z" fill="#34b979"/>
-    </marker>
-    <marker id="u1-l3-arrow-blue" markerWidth="13" markerHeight="13" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
-      <path d="M0,0 L0,12 L12,6 z" fill="#2f66d0"/>
-    </marker>
-    <marker id="u1-l3-arrow-orange" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
-      <path d="M0,0 L0,10 L10,5 z" fill="#ff8b0e"/>
-    </marker>
-  </defs>
-
-  <rect x="4" y="6" width="1032" height="687" rx="22" fill="#ffffff" stroke="#dbe3ef" stroke-width="1.5"/>
-
-  <g fill="#8d7af7" opacity="0.9">
-    <circle cx="35" cy="38" r="3"/><circle cx="51" cy="38" r="3"/><circle cx="67" cy="38" r="3"/>
-    <circle cx="35" cy="54" r="3"/><circle cx="51" cy="54" r="3"/><circle cx="67" cy="54" r="3"/>
-    <circle cx="35" cy="70" r="3"/><circle cx="51" cy="70" r="3"/><circle cx="67" cy="70" r="3"/>
-    <circle cx="998" cy="51" r="5"/>
-  </g>
-  <path d="M998 66 C1001 91 982 93 960 103 C946 109 946 124 950 140" fill="none" stroke="#b8a9fb" stroke-width="2" stroke-dasharray="8 10"/>
-
-  <text x="520" y="65" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="40" font-weight="900" fill="#071533">Insertion sort grows a sorted prefix</text>
-  <text x="520" y="104" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="21" font-weight="600" fill="#606a80">At step j, A[1...j-1] is already sorted. The key slides left until it fits.</text>
-
-  <rect x="72" y="131" width="890" height="183" rx="18" fill="#ffffff" stroke="#d9e1ed" stroke-width="1.5" filter="url(#u1-l3-soft-shadow)"/>
-
-  <g font-family="Inter, Arial, sans-serif" font-size="20" font-weight="900" text-anchor="middle">
-    <text x="290" y="169" fill="#07a24f">Sorted prefix</text>
-    <text x="542" y="169" fill="#f58a00">Key</text>
-    <text x="765" y="169" fill="#155fd2">Unseen suffix</text>
-  </g>
-
-  <path d="M168 201 Q168 192 176 192 H412 Q420 192 420 201" fill="none" stroke="#1fb568" stroke-width="2.3"/>
-  <path d="M290 184 V193" fill="none" stroke="#1fb568" stroke-width="2.3"/>
-  <path d="M672 201 Q672 192 680 192 H850 Q858 192 858 201" fill="none" stroke="#2563d8" stroke-width="2.3"/>
-  <path d="M765 184 V193" fill="none" stroke="#2563d8" stroke-width="2.3"/>
-
-  <g font-family="Inter, Arial, sans-serif" font-size="30" font-weight="900" fill="#071533" text-anchor="middle">
-    <rect x="167" y="210" width="68" height="60" rx="9" fill="#f1fff8" stroke="#45d18e" stroke-width="1.6"/>
-    <text x="201" y="250">2</text>
-    <rect x="257" y="210" width="68" height="60" rx="9" fill="#f1fff8" stroke="#45d18e" stroke-width="1.6"/>
-    <text x="291" y="250">4</text>
-    <rect x="346" y="210" width="68" height="60" rx="9" fill="#f1fff8" stroke="#45d18e" stroke-width="1.6"/>
-    <text x="380" y="250">5</text>
-    <rect x="508" y="210" width="68" height="60" rx="9" fill="#fff4da" stroke="#ff8b0e" stroke-width="1.6"/>
-    <text x="542" y="250">3</text>
-    <rect x="686" y="210" width="68" height="60" rx="9" fill="#f3f8ff" stroke="#7bb2ff" stroke-width="1.6"/>
-    <text x="720" y="250">6</text>
-    <rect x="775" y="210" width="68" height="60" rx="9" fill="#f3f8ff" stroke="#7bb2ff" stroke-width="1.6"/>
-    <text x="809" y="250">1</text>
-  </g>
-
-  <path d="M526 283 C474 304 386 306 319 289" fill="none" stroke="#ff8b0e" stroke-width="2.2" stroke-dasharray="8 7" marker-end="url(#u1-l3-arrow-orange)"/>
-
-  <g font-family="Inter, Arial, sans-serif" text-anchor="middle">
-    <rect x="68" y="365" width="252" height="153" rx="10" fill="#f0fff7" stroke="#27b76d" stroke-width="1.5"/>
-    <circle cx="187" cy="369" r="33" fill="url(#u1-l3-green)"/>
-    <path d="M176 356 L176 378 Q187 389 198 378 L198 356 Q187 352 176 356 Z" fill="none" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>
-    <path d="M182 368 L188 374 L199 362" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="194" y="433" font-size="23" font-weight="900" fill="#12a45c">Invariant</text>
-    <text x="194" y="464" font-size="18" font-weight="600" fill="#071533">A[1..j-1] is</text>
-    <text x="194" y="491" font-size="18" font-weight="600" fill="#071533">sorted.</text>
-
-    <rect x="372" y="365" width="277" height="153" rx="10" fill="#fffaf0" stroke="#ff8b0e" stroke-width="1.5"/>
-    <circle cx="510" cy="369" r="33" fill="url(#u1-l3-orange)"/>
-    <path d="M492 358 H525 M517 349 L527 358 L517 367 M528 381 H496 M504 372 L494 381 L504 390" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="510" y="433" font-size="23" font-weight="900" fill="#f58a00">Action</text>
-    <text x="510" y="464" font-size="18" font-weight="600" fill="#071533">Shift larger values</text>
-    <text x="510" y="491" font-size="18" font-weight="600" fill="#071533">one position to the right.</text>
-
-    <rect x="701" y="365" width="256" height="153" rx="10" fill="#f7fbff" stroke="#2f66d0" stroke-width="1.5"/>
-    <circle cx="829" cy="369" r="33" fill="url(#u1-l3-blue)"/>
-    <path d="M813 369 H846 M836 356 L850 369 L836 382" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="829" y="433" font-size="23" font-weight="900" fill="#155fd2">Then</text>
-    <text x="829" y="464" font-size="18" font-weight="600" fill="#071533">Insert key in the</text>
-    <text x="829" y="491" font-size="18" font-weight="600" fill="#071533">vacant position.</text>
-  </g>
-
-  <path d="M320 436 H360" fill="none" stroke="#34b979" stroke-width="5" marker-end="url(#u1-l3-arrow-green)"/>
-  <path d="M649 436 H692" fill="none" stroke="#2f66d0" stroke-width="5" marker-end="url(#u1-l3-arrow-blue)"/>
-
-  <g font-family="Inter, Arial, sans-serif">
-    <rect x="58" y="542" width="916" height="85" rx="12" fill="#fbf8ff" stroke="#b58cff" stroke-width="1.4"/>
-    <circle cx="108" cy="584" r="28" fill="url(#u1-l3-purple)"/>
-    <path d="M99 579 C99 570 107 565 116 569 C124 573 126 583 119 590 C116 593 114 596 114 602 H104 C104 596 102 593 99 589 C96 586 95 583 99 579 Z" fill="none" stroke="#ffffff" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M104 608 H115 M104 614 H114" stroke="#ffffff" stroke-width="2.7" stroke-linecap="round"/>
-    <text x="149" y="592" font-size="18" font-weight="900" fill="#4b1dba">What's happening?</text>
-    <line x1="337" y1="557" x2="337" y2="612" stroke="#ddd2ff" stroke-width="2"/>
-    <text x="360" y="574" font-size="16.5" fill="#1e293b">The sorted prefix grows by one element in every outer iteration j.</text>
-    <text x="360" y="604" font-size="16.5" fill="#1e293b">Time complexity: <tspan font-weight="900" fill="#5b28cc">O(n^2)</tspan> in the worst case, <tspan font-weight="900" fill="#5b28cc">O(n)</tspan> in the best case.</text>
-    <rect x="895" y="558" width="57" height="55" rx="8" fill="#eee7ff"/>
-    <path d="M909 599 V588 M922 599 V579 M935 599 V569" stroke="#5b28cc" stroke-width="5" stroke-linecap="round"/>
-    <path d="M907 581 L919 570 L927 575 L942 558" fill="none" stroke="#5b28cc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M937 558 H944 V565" fill="none" stroke="#5b28cc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-  </g>
-
-  <g font-family="Inter, Arial, sans-serif">
-    <rect x="182" y="642" width="690" height="44" rx="11" fill="#eaf4ff" stroke="#cfe2fb" stroke-width="1.4"/>
-    <circle cx="218" cy="664" r="17" fill="url(#u1-l3-blue)"/>
-    <path d="M218 654 L221 661 L229 661 L223 666 L225 674 L218 670 L211 674 L213 666 L207 661 L215 661 Z" fill="none" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
-    <text x="252" y="670" font-size="16" fill="#1e293b">We maintain order by repeatedly "inserting" the key into its correct position.</text>
-  </g>
-</svg>`
+          layout: 'paired',
+          title: 'Where does the last key belong?',
+          caption: 'At j = 6 the first five values are in order. Saving the key lets the algorithm shift larger values one place to the right without losing the 3.',
+          svg: diagrams.prefix
         },
         {
           type: 'heading',
@@ -1973,114 +1000,16 @@ const u1 = {
         },
         {
           type: 'diagram',
-          title: 'Frame-by-frame: sorting [5, 2, 4, 6, 1, 3]',
-          caption: 'Green = sorted prefix (already in place). Yellow = the key currently being inserted. Red = positions that shifted right during this iteration. Read top to bottom.',
-          svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 460" role="img" aria-label="Insertion sort frame-by-frame visualization">
-  <style>
-    .cell { stroke: #1e293b; stroke-width: 1.5; }
-    .lab  { font-size: 12px; fill: #475569; font-weight: 700; }
-    .num  { font-size: 18px; font-weight: 700; text-anchor: middle; }
-    .title { font-size: 13px; fill: #0f2038; font-weight: 700; }
-    .arrow { stroke: #ef4444; stroke-width: 2; fill: none; }
-    .sorted   { fill: #d1fae5; }
-    .key      { fill: #fef3c7; }
-    .shifted  { fill: #fee2e2; }
-    .neutral  { fill: #f1f5f9; }
-  </style>
-  <text x="360" y="22" text-anchor="middle" font-size="15" font-weight="800" fill="#0f2038">INSERTION-SORT progress on [5, 2, 4, 6, 1, 3]</text>
-
-  <!-- Frame: Start -->
-  <text x="20" y="55" class="lab">Start</text>
-  <g transform="translate(110, 38)">
-    <rect class="cell neutral" x="0"   y="0" width="48" height="34"/><text class="num" x="24"  y="22">5</text>
-    <rect class="cell neutral" x="50"  y="0" width="48" height="34"/><text class="num" x="74"  y="22">2</text>
-    <rect class="cell neutral" x="100" y="0" width="48" height="34"/><text class="num" x="124" y="22">4</text>
-    <rect class="cell neutral" x="150" y="0" width="48" height="34"/><text class="num" x="174" y="22">6</text>
-    <rect class="cell neutral" x="200" y="0" width="48" height="34"/><text class="num" x="224" y="22">1</text>
-    <rect class="cell neutral" x="250" y="0" width="48" height="34"/><text class="num" x="274" y="22">3</text>
-  </g>
-
-  <!-- Frame: j=2 -->
-  <text x="20" y="105" class="lab">j = 2, key = 2</text>
-  <g transform="translate(110, 88)">
-    <rect class="cell shifted" x="0"   y="0" width="48" height="34"/><text class="num" x="24"  y="22">5</text>
-    <rect class="cell key"     x="50"  y="0" width="48" height="34"/><text class="num" x="74"  y="22">2</text>
-    <rect class="cell neutral" x="100" y="0" width="48" height="34"/><text class="num" x="124" y="22">4</text>
-    <rect class="cell neutral" x="150" y="0" width="48" height="34"/><text class="num" x="174" y="22">6</text>
-    <rect class="cell neutral" x="200" y="0" width="48" height="34"/><text class="num" x="224" y="22">1</text>
-    <rect class="cell neutral" x="250" y="0" width="48" height="34"/><text class="num" x="274" y="22">3</text>
-    <path class="arrow" d="M 74 -4 Q 50 -16 28 -4" marker-end="url(#l3-ar)"/>
-  </g>
-
-  <!-- After insert j=2 -->
-  <text x="20" y="155" class="lab">after j = 2</text>
-  <g transform="translate(110, 138)">
-    <rect class="cell sorted" x="0"   y="0" width="48" height="34"/><text class="num" x="24"  y="22">2</text>
-    <rect class="cell sorted" x="50"  y="0" width="48" height="34"/><text class="num" x="74"  y="22">5</text>
-    <rect class="cell neutral" x="100" y="0" width="48" height="34"/><text class="num" x="124" y="22">4</text>
-    <rect class="cell neutral" x="150" y="0" width="48" height="34"/><text class="num" x="174" y="22">6</text>
-    <rect class="cell neutral" x="200" y="0" width="48" height="34"/><text class="num" x="224" y="22">1</text>
-    <rect class="cell neutral" x="250" y="0" width="48" height="34"/><text class="num" x="274" y="22">3</text>
-  </g>
-
-  <!-- After j=3, key=4 -->
-  <text x="20" y="205" class="lab">after j = 3 (key = 4)</text>
-  <g transform="translate(110, 188)">
-    <rect class="cell sorted"  x="0"   y="0" width="48" height="34"/><text class="num" x="24"  y="22">2</text>
-    <rect class="cell sorted"  x="50"  y="0" width="48" height="34"/><text class="num" x="74"  y="22">4</text>
-    <rect class="cell sorted"  x="100" y="0" width="48" height="34"/><text class="num" x="124" y="22">5</text>
-    <rect class="cell neutral" x="150" y="0" width="48" height="34"/><text class="num" x="174" y="22">6</text>
-    <rect class="cell neutral" x="200" y="0" width="48" height="34"/><text class="num" x="224" y="22">1</text>
-    <rect class="cell neutral" x="250" y="0" width="48" height="34"/><text class="num" x="274" y="22">3</text>
-  </g>
-
-  <!-- After j=4, key=6 (no shifts) -->
-  <text x="20" y="255" class="lab">after j = 4 (key = 6, no shift)</text>
-  <g transform="translate(110, 238)">
-    <rect class="cell sorted"  x="0"   y="0" width="48" height="34"/><text class="num" x="24"  y="22">2</text>
-    <rect class="cell sorted"  x="50"  y="0" width="48" height="34"/><text class="num" x="74"  y="22">4</text>
-    <rect class="cell sorted"  x="100" y="0" width="48" height="34"/><text class="num" x="124" y="22">5</text>
-    <rect class="cell sorted"  x="150" y="0" width="48" height="34"/><text class="num" x="174" y="22">6</text>
-    <rect class="cell neutral" x="200" y="0" width="48" height="34"/><text class="num" x="224" y="22">1</text>
-    <rect class="cell neutral" x="250" y="0" width="48" height="34"/><text class="num" x="274" y="22">3</text>
-  </g>
-
-  <!-- After j=5, key=1 (4 shifts) -->
-  <text x="20" y="305" class="lab">after j = 5 (key = 1, 4 shifts)</text>
-  <g transform="translate(110, 288)">
-    <rect class="cell sorted"  x="0"   y="0" width="48" height="34"/><text class="num" x="24"  y="22">1</text>
-    <rect class="cell sorted"  x="50"  y="0" width="48" height="34"/><text class="num" x="74"  y="22">2</text>
-    <rect class="cell sorted"  x="100" y="0" width="48" height="34"/><text class="num" x="124" y="22">4</text>
-    <rect class="cell sorted"  x="150" y="0" width="48" height="34"/><text class="num" x="174" y="22">5</text>
-    <rect class="cell sorted"  x="200" y="0" width="48" height="34"/><text class="num" x="224" y="22">6</text>
-    <rect class="cell neutral" x="250" y="0" width="48" height="34"/><text class="num" x="274" y="22">3</text>
-  </g>
-
-  <!-- After j=6, key=3 (3 shifts) -->
-  <text x="20" y="355" class="lab">after j = 6 (key = 3, 3 shifts)</text>
-  <g transform="translate(110, 338)">
-    <rect class="cell sorted" x="0"   y="0" width="48" height="34"/><text class="num" x="24"  y="22">1</text>
-    <rect class="cell sorted" x="50"  y="0" width="48" height="34"/><text class="num" x="74"  y="22">2</text>
-    <rect class="cell sorted" x="100" y="0" width="48" height="34"/><text class="num" x="124" y="22">3</text>
-    <rect class="cell sorted" x="150" y="0" width="48" height="34"/><text class="num" x="174" y="22">4</text>
-    <rect class="cell sorted" x="200" y="0" width="48" height="34"/><text class="num" x="224" y="22">5</text>
-    <rect class="cell sorted" x="250" y="0" width="48" height="34"/><text class="num" x="274" y="22">6</text>
-  </g>
-
-  <!-- Legend -->
-  <g transform="translate(80, 400)">
-    <rect class="cell sorted"  x="0"   y="0" width="22" height="22"/><text x="32"  y="16" font-size="12" fill="#0f2038">sorted prefix</text>
-    <rect class="cell key"     x="160" y="0" width="22" height="22"/><text x="192" y="16" font-size="12" fill="#0f2038">current key</text>
-    <rect class="cell shifted" x="320" y="0" width="22" height="22"/><text x="352" y="16" font-size="12" fill="#0f2038">shifted this iteration</text>
-    <rect class="cell neutral" x="510" y="0" width="22" height="22"/><text x="542" y="16" font-size="12" fill="#0f2038">unsorted suffix</text>
-  </g>
-</svg>`
+          layout: 'paired',
+          title: 'Insertion sort, one pass at a time',
+          caption: 'The underline marks the sorted prefix and the highlighted cell shows where the key landed. The prefix grows even on pass j = 4, when no value shifts.',
+          svg: diagrams.passes
         },
         {
           type: 'callout',
           tone: 'intuition',
-          title: 'Watch the green grow',
-          text: 'Each iteration extends the green prefix by exactly one cell. After n − 1 iterations the entire array is green and the algorithm halts. The interactive visualizer at the bottom of the lesson lets you step through this on your own input.'
+          title: 'Watch the prefix grow',
+          text: 'Each pass adds one cell to the sorted prefix. After n − 1 passes the prefix covers the entire array. The interactive visualizer at the bottom of the lesson lets you step through this on your own input.'
         },
         {
           type: 'heading',
@@ -2392,33 +1321,10 @@ const u1 = {
         },
         {
           type: 'diagram',
-          title: 'The three-part invariant proof',
-          caption: 'Loop-invariant proofs are induction proofs written in algorithm language.',
-          svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 330" role="img" aria-label="Loop invariant proof cycle">
-  <defs>
-    <marker id="inv-arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
-      <path d="M0,0 L0,6 L8,3 z" fill="#0f8a61"/>
-    </marker>
-  </defs>
-  <rect x="72" y="74" width="180" height="86" rx="18" fill="#eef8f3" stroke="#0f8a61" stroke-width="2"/>
-  <text x="162" y="106" text-anchor="middle" font-size="18" font-weight="800" fill="#0f2038">1. Initialization</text>
-  <text x="162" y="132" text-anchor="middle" font-size="14" fill="#52627a">true before the</text>
-  <text x="162" y="150" text-anchor="middle" font-size="14" fill="#52627a">first iteration</text>
-  <line x1="257" y1="117" x2="342" y2="117" stroke="#0f8a61" stroke-width="3" marker-end="url(#inv-arrow)"/>
-  <rect x="348" y="74" width="180" height="86" rx="18" fill="#fff8e8" stroke="#d8a03a" stroke-width="2"/>
-  <text x="438" y="106" text-anchor="middle" font-size="18" font-weight="800" fill="#0f2038">2. Maintenance</text>
-  <text x="438" y="132" text-anchor="middle" font-size="14" fill="#52627a">one iteration keeps</text>
-  <text x="438" y="150" text-anchor="middle" font-size="14" fill="#52627a">the statement true</text>
-  <line x1="533" y1="117" x2="618" y2="117" stroke="#0f8a61" stroke-width="3" marker-end="url(#inv-arrow)"/>
-  <rect x="624" y="74" width="180" height="86" rx="18" fill="#eef5ff" stroke="#214a84" stroke-width="2"/>
-  <text x="714" y="106" text-anchor="middle" font-size="18" font-weight="800" fill="#0f2038">3. Termination</text>
-  <text x="714" y="132" text-anchor="middle" font-size="14" fill="#52627a">invariant + exit</text>
-  <text x="714" y="150" text-anchor="middle" font-size="14" fill="#52627a">condition imply goal</text>
-  <path d="M438 166 C438 230 285 250 178 174" fill="none" stroke="#8ba0b8" stroke-width="2" stroke-dasharray="7 7" marker-end="url(#inv-arrow)"/>
-  <text x="332" y="246" text-anchor="middle" font-size="15" fill="#60708a">repeat the same argument for every iteration</text>
-  <rect x="188" y="260" width="444" height="44" rx="14" fill="#fbfcfe" stroke="#d8e1ec" stroke-width="2"/>
-  <text x="410" y="288" text-anchor="middle" font-size="16" font-weight="700" fill="#0f2038">Same structure as mathematical induction</text>
-</svg>`
+          layout: 'paired',
+          title: 'Why the maximum stays correct',
+          caption: 'At the start of iteration i, best is the maximum of A[1..i−1]. The highlighted prefix shows which values the claim already covers.',
+          svg: diagrams.invariant
         },
         {
           type: 'heading',
@@ -2850,40 +1756,10 @@ const u1 = {
         },
         {
           type: 'diagram',
-          title: 'Common growth-rate hierarchy',
-          caption: 'Growth increases from left to right. For large n, every step to the right eventually dominates every step to its left.',
-          svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 260" role="img" aria-label="Growth rate hierarchy">
-  <defs>
-    <marker id="growth-arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
-      <path d="M0,0 L0,6 L8,3 z" fill="#0f8a61"/>
-    </marker>
-  </defs>
-  <text x="440" y="34" text-anchor="middle" font-size="22" font-weight="800" fill="#0f2038">Growth rates</text>
-  <line x1="70" y1="132" x2="810" y2="132" stroke="#0f8a61" stroke-width="4" marker-end="url(#growth-arrow)"/>
-  <g font-size="16" font-weight="700" text-anchor="middle">
-    <rect x="46" y="82" width="72" height="44" rx="12" fill="#eef8f3" stroke="#0f8a61"/>
-    <text x="82" y="110" fill="#0f2038">1</text>
-    <rect x="132" y="82" width="96" height="44" rx="12" fill="#eef8f3" stroke="#0f8a61"/>
-    <text x="180" y="110" fill="#0f2038">log n</text>
-    <rect x="242" y="82" width="72" height="44" rx="12" fill="#eef8f3" stroke="#0f8a61"/>
-    <text x="278" y="110" fill="#0f2038">n</text>
-    <rect x="328" y="82" width="104" height="44" rx="12" fill="#fff8e8" stroke="#d8a03a"/>
-    <text x="380" y="110" fill="#0f2038">n log n</text>
-    <rect x="446" y="82" width="80" height="44" rx="12" fill="#fff8e8" stroke="#d8a03a"/>
-    <text x="486" y="110" fill="#0f2038">n²</text>
-    <rect x="540" y="82" width="80" height="44" rx="12" fill="#fff8e8" stroke="#d8a03a"/>
-    <text x="580" y="110" fill="#0f2038">n³</text>
-    <rect x="634" y="82" width="80" height="44" rx="12" fill="#fff0f0" stroke="#cc3838"/>
-    <text x="674" y="110" fill="#0f2038">2ⁿ</text>
-    <rect x="728" y="82" width="80" height="44" rx="12" fill="#fff0f0" stroke="#cc3838"/>
-    <text x="768" y="110" fill="#0f2038">n!</text>
-  </g>
-  <text x="210" y="178" text-anchor="middle" font-size="15" fill="#60708a">usually feasible</text>
-  <text x="486" y="178" text-anchor="middle" font-size="15" fill="#60708a">watch input size</text>
-  <text x="720" y="178" text-anchor="middle" font-size="15" fill="#60708a">explodes quickly</text>
-  <path d="M130 196 C220 232 365 230 444 196" fill="none" stroke="#d8a03a" stroke-width="2" stroke-dasharray="6 6"/>
-  <text x="287" y="238" text-anchor="middle" font-size="14" fill="#60708a">constant factors matter for small n, but growth wins eventually</text>
-</svg>`
+          layout: 'paired',
+          title: 'What changes when the input doubles?',
+          caption: 'Compare the same function at n = 8 and n = 16. The values illustrate how quickly the functions separate. Their asymptotic order describes what happens as n keeps growing.',
+          svg: diagrams.growth
         },
         {
           type: 'heading',
@@ -2932,7 +1808,7 @@ const u1 = {
         },
         {
           type: 'heading',
-          text: 'Set-membership view: O, Θ, Ω as nested classes',
+          text: 'How O, Θ and Ω overlap',
           level: 3
         },
         {
@@ -2941,24 +1817,10 @@ const u1 = {
         },
         {
           type: 'diagram',
-          title: 'O(g), Ω(g), and Θ(g) as sets of functions',
-          caption: 'Θ(g) is the set of functions whose growth matches g exactly up to constants. O(g) is everything that does not grow faster; Ω(g) is everything that does not grow slower.',
-          svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" role="img" aria-label="O Ω Θ as sets">
-  <text x="380" y="28" text-anchor="middle" font-size="16" font-weight="800" fill="#0f2038">Asymptotic classes are sets of functions</text>
-  <ellipse cx="240" cy="170" rx="200" ry="80" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
-  <text x="100" y="90"  font-size="14" font-weight="700" fill="#166534">O(g)</text>
-  <text x="100" y="108" font-size="11" fill="#475569">grows ≤ c·g</text>
-  <ellipse cx="520" cy="170" rx="200" ry="80" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/>
-  <text x="660" y="90"  font-size="14" font-weight="700" fill="#854d0e">Ω(g)</text>
-  <text x="608" y="108" font-size="11" fill="#475569">grows ≥ c·g</text>
-  <text x="380" y="170" text-anchor="middle" font-size="16" font-weight="700" fill="#0f2038">Θ(g)</text>
-  <text x="380" y="190" text-anchor="middle" font-size="11" fill="#475569">O(g) ∩ Ω(g)</text>
-  <g font-size="11" fill="#0f2038">
-    <text x="80"  y="240">3n + 5</text><text x="80"  y="256" fill="#475569">∈ O(n²) only</text>
-    <text x="370" y="240" text-anchor="middle">2n²</text><text x="370" y="256" text-anchor="middle" fill="#475569">∈ Θ(n²)</text>
-    <text x="660" y="240" text-anchor="end">n³ + n²</text><text x="660" y="256" text-anchor="end" fill="#475569">∈ Ω(n²) only</text>
-  </g>
-</svg>`
+          layout: 'paired',
+          title: 'Which functions belong to Θ(n)?',
+          caption: 'A function belongs to Θ(n) exactly when it belongs to both O(n) and Ω(n). Here the reference function is g(n) = n.',
+          svg: diagrams.sets
         },
         {
           type: 'heading',
@@ -3152,24 +2014,10 @@ const u1 = {
         },
         {
           type: 'diagram',
-          title: 'Sandwich definition of Θ(g)',
-          caption: 'For n ≥ n_0, the function f sits between c₁·g(n) (lower) and c₂·g(n) (upper). Before n_0 anything goes — only the asymptotic behavior matters.',
-          svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" role="img" aria-label="Θ sandwich diagram">
-  <line x1="60"  y1="280" x2="690" y2="280" stroke="#475569" stroke-width="2"/>
-  <line x1="60"  y1="280" x2="60"  y2="20"  stroke="#475569" stroke-width="2"/>
-  <text x="700" y="285" font-size="12" fill="#475569">n</text>
-  <text x="50"  y="20"  font-size="12" fill="#475569" text-anchor="end">value</text>
-  <path d="M 60 280 Q 240 230 690 60"  fill="none" stroke="#16a34a" stroke-width="3"/>
-  <path d="M 60 280 Q 240 240 690 100" fill="none" stroke="#0ea5e9" stroke-width="2.5" stroke-dasharray="6 3"/>
-  <path d="M 60 280 Q 240 250 690 140" fill="none" stroke="#0ea5e9" stroke-width="2.5" stroke-dasharray="6 3"/>
-  <line x1="270" y1="20" x2="270" y2="280" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4"/>
-  <text x="270" y="300" text-anchor="middle" font-size="13" font-weight="700" fill="#0f2038">n₀</text>
-  <text x="540" y="60"  font-size="13" font-weight="700" fill="#16a34a">f(n)</text>
-  <text x="600" y="105" font-size="12" font-weight="700" fill="#0ea5e9">c₂ · g(n)</text>
-  <text x="600" y="155" font-size="12" font-weight="700" fill="#0ea5e9">c₁ · g(n)</text>
-  <rect x="270" y="100" width="420" height="120" fill="#0ea5e9" fill-opacity="0.06" stroke="#0ea5e9" stroke-width="1" stroke-dasharray="2 4"/>
-  <text x="480" y="160" text-anchor="middle" font-size="13" fill="#475569" font-style="italic">f trapped here for all n ≥ n₀</text>
-</svg>`
+          layout: 'paired',
+          title: 'Bounding 3n² + 5n + 100 between two curves',
+          caption: 'The earlier proof used 108n² from n = 1. Waiting until n = 5 lets us use the tighter upper bound 8n². Both choices establish Θ(n²).',
+          svg: diagrams.sandwich
         },
         {
           type: 'heading',
@@ -3319,29 +2167,10 @@ const u1 = {
         },
         {
           type: 'diagram',
-          title: 'Runtime over all inputs of size n',
-          caption: 'For a fixed input size n, each valid input has its own running time. Best case is the minimum; worst case is the maximum; average or expected case needs a probability model.',
-          svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 330" role="img" aria-label="Best worst average case runtime diagram">
-  <line x1="82" y1="272" x2="780" y2="272" stroke="#8ba0b8" stroke-width="2"/>
-  <line x1="82" y1="272" x2="82" y2="42" stroke="#8ba0b8" stroke-width="2"/>
-  <text x="420" y="312" text-anchor="middle" font-size="15" fill="#52627a">inputs of the same size n</text>
-  <text x="32" y="154" text-anchor="middle" font-size="15" fill="#52627a" transform="rotate(-90 32 154)">running time</text>
-  <polyline points="108,236 170,216 232,228 294,186 356,198 418,156 480,166 542,112 604,132 666,78 728,96" fill="none" stroke="#0f8a61" stroke-width="4"/>
-  <g>
-    <circle cx="108" cy="236" r="7" fill="#0f8a61"/>
-    <circle cx="666" cy="78" r="7" fill="#cc3838"/>
-    <circle cx="410" cy="170" r="7" fill="#d8a03a"/>
-  </g>
-  <line x1="104" y1="236" x2="744" y2="236" stroke="#0f8a61" stroke-dasharray="6 6" stroke-width="2"/>
-  <line x1="104" y1="78" x2="744" y2="78" stroke="#cc3838" stroke-dasharray="6 6" stroke-width="2"/>
-  <line x1="104" y1="170" x2="744" y2="170" stroke="#d8a03a" stroke-dasharray="6 6" stroke-width="2"/>
-  <rect x="555" y="214" width="190" height="40" rx="12" fill="#eef8f3" stroke="#0f8a61"/>
-  <text x="650" y="240" text-anchor="middle" font-size="15" font-weight="700" fill="#0f2038">best case: minimum</text>
-  <rect x="555" y="56" width="190" height="40" rx="12" fill="#fff0f0" stroke="#cc3838"/>
-  <text x="650" y="82" text-anchor="middle" font-size="15" font-weight="700" fill="#0f2038">worst case: maximum</text>
-  <rect x="555" y="148" width="190" height="40" rx="12" fill="#fff8e8" stroke="#d8a03a"/>
-  <text x="650" y="174" text-anchor="middle" font-size="15" font-weight="700" fill="#0f2038">average/expected</text>
-</svg>`
+          layout: 'paired',
+          title: 'Five possible positions for a search target',
+          caption: 'Count one comparison for each inspected cell. An unsuccessful search also costs five comparisons, but it is excluded from this average over successful searches.',
+          svg: diagrams.cases
         },
         {
           type: 'heading',
@@ -3686,42 +2515,10 @@ const u1 = {
         },
         {
           type: 'diagram',
-          title: 'Sweep line intuition',
-          caption: 'The vertical sweep line moves left to right. The active set keeps only points close enough in x-coordinate to still improve the current best distance delta.',
-          svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 360" role="img" aria-label="Plane sweep closest pair diagram">
-  <defs>
-    <marker id="sweep-arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
-      <path d="M0,0 L0,6 L8,3 z" fill="#0f8a61"/>
-    </marker>
-  </defs>
-  <rect x="50" y="42" width="760" height="260" rx="18" fill="#fbfcfe" stroke="#d8e1ec" stroke-width="2"/>
-  <line x1="430" y1="54" x2="430" y2="290" stroke="#0f8a61" stroke-width="4"/>
-  <text x="430" y="28" text-anchor="middle" font-size="16" font-weight="800" fill="#0b6d4d">sweep line</text>
-  <rect x="305" y="56" width="125" height="232" fill="#eef8f3" opacity=".75"/>
-  <text x="367" y="316" text-anchor="middle" font-size="15" fill="#0b6d4d" font-weight="700">active strip width delta</text>
-  <line x1="430" y1="316" x2="305" y2="316" stroke="#0f8a61" stroke-width="2" marker-end="url(#sweep-arrow)"/>
-  <g fill="#214a84" stroke="#ffffff" stroke-width="2">
-    <circle cx="112" cy="224" r="8"/>
-    <circle cx="170" cy="108" r="8"/>
-    <circle cx="246" cy="180" r="8"/>
-    <circle cx="322" cy="92" r="8"/>
-    <circle cx="356" cy="210" r="8"/>
-    <circle cx="404" cy="154" r="8"/>
-    <circle cx="506" cy="116" r="8"/>
-    <circle cx="590" cy="238" r="8"/>
-    <circle cx="690" cy="142" r="8"/>
-    <circle cx="748" cy="256" r="8"/>
-  </g>
-  <g fill="#d8a03a" stroke="#ffffff" stroke-width="2">
-    <circle cx="322" cy="92" r="10"/>
-    <circle cx="356" cy="210" r="10"/>
-    <circle cx="404" cy="154" r="10"/>
-  </g>
-  <path d="M452 82 C512 70 568 72 624 92" fill="none" stroke="#0f8a61" stroke-width="3" marker-end="url(#sweep-arrow)"/>
-  <text x="542" y="65" text-anchor="middle" font-size="15" fill="#60708a">move left to right</text>
-  <text x="630" y="314" text-anchor="middle" font-size="14" fill="#60708a">future points are not inserted yet</text>
-  <text x="190" y="314" text-anchor="middle" font-size="14" fill="#60708a">old points outside strip are discarded</text>
-</svg>`
+          layout: 'paired',
+          title: 'How the sweep finds a closer pair',
+          caption: 'At step 5 the shaded window extends δ to the left of p and δ above and below it. Only q lies inside. The hollow point at (9, 6) comes later.',
+          svg: diagrams.sweep
         },
         {
           type: 'heading',
@@ -3837,7 +2634,7 @@ const u1 = {
         },
         {
           type: 'formula',
-          latex: 'delta = min{text{distance of any pair seen so far}}',
+          latex: '\\delta = \\min\\{\\text{distance between two points seen so far}\\}',
           display: true,
           caption: 'The current best distance defines the active strip.'
         },
@@ -3859,6 +2656,8 @@ const u1 = {
       candidates = points in active with |q.y - p.y| <= delta
       for each q in candidates
           delta = min(delta, distance(p, q))
+          if delta == 0
+              return 0
       insert p into active
   return delta`
         },
@@ -3870,47 +2669,19 @@ const u1 = {
         },
         {
           type: 'heading',
-          text: 'The packing argument — why ≤ 7 candidates suffice',
+          text: 'The packing argument for at most six candidates',
           level: 3
         },
         {
           type: 'paragraph',
-          text: 'The single fact that turns plane sweep from "interesting heuristic" into a Θ(n log n) algorithm is geometric. When the algorithm processes point p, candidates can only sit inside a δ × 2δ rectangle — δ wide on the left of p and 2δ tall around p in y. Inside that rectangle, no two candidates can be closer than δ to each other (otherwise δ would already be smaller). Counting how many points can pack into that rectangle without violating the δ-spacing rule gives a constant bound — at most 7 in the standard analysis.'
+          text: 'Once two points have been processed, δ is finite. If two points coincide, the algorithm can stop because no distance is smaller than zero. Otherwise the search window is δ wide and 2δ tall. Divide it into two columns and three rows. Each cell has width δ/2 and height 2δ/3, so its diagonal is 5δ/6 by the Pythagorean theorem.'
         },
         {
           type: 'diagram',
-          title: 'A δ × 2δ rectangle holds at most a constant number of candidates',
-          caption: 'Each candidate must sit at least δ away from every other candidate. The 6 grey grid cells (each δ/2 wide) can each contain at most one candidate, capping the total at 7 (the bound is a packing-argument exercise).',
-          svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320" role="img" aria-label="Packing argument rectangle">
-  <text x="300" y="22" text-anchor="middle" font-size="15" font-weight="800" fill="#0f2038">Why ≤ 7 candidates: a δ × 2δ rectangle to the left of p</text>
-  <rect x="60" y="60" width="240" height="240" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
-  <line x1="180" y1="60"  x2="180" y2="300" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 4"/>
-  <line x1="60"  y1="180" x2="300" y2="180" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 4"/>
-  <line x1="60"  y1="120" x2="300" y2="120" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 4"/>
-  <line x1="60"  y1="240" x2="300" y2="240" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 4"/>
-  <text x="180" y="50"  text-anchor="middle" font-size="12" fill="#1d4ed8">width = δ</text>
-  <text x="40"  y="180" text-anchor="middle" font-size="12" fill="#1d4ed8" transform="rotate(-90 40 180)">height = 2δ</text>
-  <circle cx="350" cy="180" r="8" fill="#dc2626" stroke="#991b1b" stroke-width="2"/>
-  <text x="350" y="160" text-anchor="middle" font-size="13" fill="#991b1b" font-weight="700">point p</text>
-  <line x1="350" y1="60"  x2="350" y2="300" stroke="#dc2626" stroke-width="2"/>
-  <text x="350" y="50"  text-anchor="middle" font-size="12" fill="#dc2626">sweep line</text>
-  <g fill="#7c3aed" stroke="#fff" stroke-width="1.5">
-    <circle cx="100" cy="100" r="6"/>
-    <circle cx="220" cy="140" r="6"/>
-    <circle cx="120" cy="220" r="6"/>
-    <circle cx="240" cy="270" r="6"/>
-  </g>
-  <text x="180" y="316" text-anchor="middle" font-size="12" fill="#475569">candidates inside the rectangle (each ≥ δ apart from each other)</text>
-  <g transform="translate(420, 90)" font-size="12" fill="#0f2038">
-    <text font-weight="700" y="0">Argument</text>
-    <text y="22" fill="#475569">• Subdivide the rectangle into</text>
-    <text y="40" fill="#475569">  6 cells of side δ/2.</text>
-    <text y="62" fill="#475569">• Two points in one cell would be</text>
-    <text y="80" fill="#475569">  closer than δ — contradiction.</text>
-    <text y="102" fill="#475569">• So at most 6 candidates per call,</text>
-    <text y="120" fill="#475569">  plus p itself ⇒ constant work.</text>
-  </g>
-</svg>`
+          layout: 'paired',
+          title: 'Why at most six earlier points fit',
+          caption: 'Earlier points are at least δ apart. Even opposite corners of a cell are closer than δ, so each cell holds at most one earlier point. Count a point on a dividing line in just one cell. The new point p is separate.',
+          svg: diagrams.packing
         },
         {
           type: 'callout',
@@ -3937,14 +2708,14 @@ const u1 = {
             ['3', '(4, 4)', '(1, 5) stays (Δx = 3 ≤ 4.12); (2, 1) stays', '(1, 5), (2, 1)', '√10 ≈ 3.16',  '(1, 5)–(4, 4)'],
             ['4', '(7, 2)', '(1, 5) and (2, 1) drop (Δx > 3.16); (4, 4) stays', '(4, 4) — within Δy ≤ 3.16', '√13 ≈ 3.61 → no update; δ stays 3.16', '(1, 5)–(4, 4)'],
             ['5', '(8, 3)', '(4, 4) drops (Δx = 4 > 3.16); (7, 2) stays', '(7, 2)',          '√2 ≈ 1.41',  '(7, 2)–(8, 3)'],
-            ['6', '(9, 6)', '(7, 2) stays (Δx = 2 ≤ 1.41 is false → drop); (8, 3) stays', '(8, 3) — Δy = 3 > 1.41 → no candidate', '√10 ≈ 3.16 → no update; δ stays 1.41', '(7, 2)–(8, 3)']
+            ['6', '(9, 6)', '(7, 2) drops (Δx = 2 > 1.41). Only (8, 3) stays.', 'None. For (8, 3), Δy = 3 > 1.41.', 'No distance check. δ stays √2 ≈ 1.41.', '(7, 2)–(8, 3)']
           ]
         },
         {
           type: 'callout',
           tone: 'intuition',
           title: 'What the trace shows',
-          text: 'After step 5, δ collapses from ~3.16 to ~1.41. From that point on, the active set is much smaller — most older points have been trimmed out because they sit more than 1.41 to the left in x. This is the engine of the n log n bound: as δ shrinks, the active set shrinks with it.'
+          text: 'After step 5, δ collapses from ~3.16 to ~1.41. From that point on, the active set is much smaller — most older points have been trimmed out because they sit more than 1.41 to the left in x. The active set can still be large in general. The packing argument limits how many points the y-range query returns.'
         },
         {
           type: 'heading',
@@ -3996,7 +2767,7 @@ const u1 = {
           type: 'callout',
           tone: 'warning',
           title: 'Common mistake',
-          text: 'Do not say "sort makes it faster" by itself. Sorting costs Θ(n log n), but the win comes from sorting plus maintaining a small active set with a data structure.'
+          text: 'Do not say "sort makes it faster" by itself. Sorting costs Θ(n log n). The sweep also needs efficient updates and a y-range query that returns only a constant number of candidates.'
         },
         {
           type: 'heading',
@@ -4065,7 +2836,7 @@ const u1 = {
           items: [
             'Plane sweep is a meta-strategy: turn a 2D problem into a sequence of 1D events processed in sorted order, maintaining only the active cross-section.',
             'For closest pair, the naive Θ(n²) algorithm is replaced by sort-by-x, sweep, and an active set ordered by y.',
-            'The geometric packing argument bounds the number of candidates per insertion by a constant (≤ 7), making the per-point work O(log n) — total Θ(n log n).',
+            'Each range query returns at most six candidates. Each point enters and leaves the tree at most once, so the total time including sorting is Θ(n log n).',
             'Adversarial inputs cannot break this bound: the analysis is purely deterministic.',
             'Divide-and-conquer is an alternative Θ(n log n) approach to the same problem, generalizing differently than plane sweep does.',
             'The same sweep idea solves Bentley–Ottmann line-segment intersections, Fortune\'s Voronoi diagram, map overlay, and skyline merging.'
@@ -4093,7 +2864,7 @@ const u1 = {
       }),
       practice: [
         mcq('algods-u1-l7-q1', 'Why does plane sweep beat O(n²) for closest pair?',
-          ['It uses a faster CPU.', 'It maintains a structured active set so each new point queries only O(log n) candidates.', 'It precomputes the answer.', 'It uses parallelism.'],
+          ['It uses a faster CPU.', 'It uses a balanced tree to find a constant number of candidates in O(log n) time per query.', 'It precomputes the answer.', 'It uses parallelism.'],
           1, 'The sorted active set + balanced BST means each step is O(log n) work, summed over n points.')
       ]
     },
@@ -4125,51 +2896,10 @@ const u1 = {
         },
         {
           type: 'diagram',
-          title: 'Unit 1 review path',
-          caption: 'Three games in order, then 17 paper exercises (Easy → Medium → Hard) with full solutions, then a 13-question Boss Round MCQ set at the end. Aim to complete all three games before touching paper.',
-          svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 200" role="img" aria-label="Lesson roadmap">
-  <defs>
-    <marker id="path-ar" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
-      <path d="M0,0 L0,6 L8,3 z" fill="#7c3aed"/>
-    </marker>
-  </defs>
-  <text x="440" y="22" text-anchor="middle" font-size="15" font-weight="800" fill="#0f2038">Your path through this lesson</text>
-
-  <!-- nodes -->
-  <g font-family="-apple-system, system-ui, sans-serif">
-    <rect x="30"  y="50" width="150" height="68" rx="14" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
-    <text x="105" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#0f2038">Refresher</text>
-    <text x="105" y="98" text-anchor="middle" font-size="11" fill="#475569">concept map +</text>
-    <text x="105" y="112" text-anchor="middle" font-size="11" fill="#475569">cheat-sheet</text>
-
-    <rect x="195" y="50" width="150" height="68" rx="14" fill="#fce7f3" stroke="#be185d" stroke-width="2"/>
-    <text x="270" y="74" text-anchor="middle" font-size="13" font-weight="700" fill="#0f2038">Game 1</text>
-    <text x="270" y="92" text-anchor="middle" font-size="11" fill="#475569">complexity match</text>
-    <text x="270" y="108" text-anchor="middle" font-size="11" fill="#475569">8 algorithms</text>
-
-    <rect x="360" y="50" width="150" height="68" rx="14" fill="#fce7f3" stroke="#be185d" stroke-width="2"/>
-    <text x="435" y="74" text-anchor="middle" font-size="13" font-weight="700" fill="#0f2038">Game 2</text>
-    <text x="435" y="92" text-anchor="middle" font-size="11" fill="#475569">inversion counter</text>
-    <text x="435" y="108" text-anchor="middle" font-size="11" fill="#475569">live visualization</text>
-
-    <rect x="525" y="50" width="150" height="68" rx="14" fill="#fce7f3" stroke="#be185d" stroke-width="2"/>
-    <text x="600" y="74" text-anchor="middle" font-size="13" font-weight="700" fill="#0f2038">Game 3</text>
-    <text x="600" y="92" text-anchor="middle" font-size="11" fill="#475569">spot the proof bug</text>
-    <text x="600" y="108" text-anchor="middle" font-size="11" fill="#475569">3 scenarios</text>
-
-    <rect x="690" y="50" width="160" height="68" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
-    <text x="770" y="74" text-anchor="middle" font-size="13" font-weight="700" fill="#0f2038">Boss Round</text>
-    <text x="770" y="92" text-anchor="middle" font-size="11" fill="#475569">17 paper exercises</text>
-    <text x="770" y="108" text-anchor="middle" font-size="11" fill="#475569">+ 13 MCQs</text>
-
-    <line x1="180" y1="84" x2="195" y2="84" stroke="#7c3aed" stroke-width="2" marker-end="url(#path-ar)"/>
-    <line x1="345" y1="84" x2="360" y2="84" stroke="#7c3aed" stroke-width="2" marker-end="url(#path-ar)"/>
-    <line x1="510" y1="84" x2="525" y2="84" stroke="#7c3aed" stroke-width="2" marker-end="url(#path-ar)"/>
-    <line x1="675" y1="84" x2="690" y2="84" stroke="#7c3aed" stroke-width="2" marker-end="url(#path-ar)"/>
-
-    <text x="440" y="160" text-anchor="middle" font-size="12" fill="#475569" font-style="italic">Recommended time: ~45 minutes for the games, ~90 minutes for the paper exercises.</text>
-  </g>
-</svg>`
+          layout: 'paired',
+          title: 'A route through the review',
+          caption: 'Try each exercise before revealing its solution. If a question trips you up, use the map below to find the lesson to revisit.',
+          svg: diagrams.review
         },
         {
           type: 'heading',
@@ -4178,59 +2908,10 @@ const u1 = {
         },
         {
           type: 'diagram',
+          layout: 'paired',
           title: 'How the seven lessons connect',
-          caption: 'Each block is one lesson. Arrows show conceptual dependency: the next block builds directly on the previous one.',
-          svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 400" role="img" aria-label="Unit 1 concept map">
-  <defs>
-    <marker id="map-ar" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
-      <path d="M0,0 L0,6 L8,3 z" fill="#7c3aed"/>
-    </marker>
-  </defs>
-  <text x="440" y="26" text-anchor="middle" font-size="16" font-weight="800" fill="#0f2038">Unit 1 — algorithms, costs, correctness, growth</text>
-
-  <!-- L1 -->
-  <rect x="40" y="60" width="200" height="64" rx="14" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
-  <text x="140" y="86" text-anchor="middle" font-size="13" font-weight="700" fill="#0f2038">L1 What is an algorithm?</text>
-  <text x="140" y="106" text-anchor="middle" font-size="11" fill="#475569">Knuth\'s 5 properties</text>
-
-  <!-- L2 -->
-  <rect x="320" y="60" width="200" height="64" rx="14" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
-  <text x="420" y="86" text-anchor="middle" font-size="13" font-weight="700" fill="#0f2038">L2 The RAM model</text>
-  <text x="420" y="106" text-anchor="middle" font-size="11" fill="#475569">T(n) = ∑ c_i · t_i(n)</text>
-
-  <!-- L3 -->
-  <rect x="600" y="60" width="200" height="64" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
-  <text x="700" y="86" text-anchor="middle" font-size="13" font-weight="700" fill="#0f2038">L3 Insertion sort</text>
-  <text x="700" y="106" text-anchor="middle" font-size="11" fill="#475569">first real algorithm</text>
-
-  <!-- L4 -->
-  <rect x="600" y="170" width="200" height="64" rx="14" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
-  <text x="700" y="196" text-anchor="middle" font-size="13" font-weight="700" fill="#0f2038">L4 Loop invariants</text>
-  <text x="700" y="216" text-anchor="middle" font-size="11" fill="#475569">init / maintain / terminate</text>
-
-  <!-- L5 -->
-  <rect x="320" y="170" width="200" height="64" rx="14" fill="#fce7f3" stroke="#be185d" stroke-width="2"/>
-  <text x="420" y="196" text-anchor="middle" font-size="13" font-weight="700" fill="#0f2038">L5 O / Θ / Ω</text>
-  <text x="420" y="216" text-anchor="middle" font-size="11" fill="#475569">growth-rate vocabulary</text>
-
-  <!-- L6 -->
-  <rect x="40" y="170" width="200" height="64" rx="14" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
-  <text x="140" y="196" text-anchor="middle" font-size="13" font-weight="700" fill="#0f2038">L6 Worst/best/avg/expected</text>
-  <text x="140" y="216" text-anchor="middle" font-size="11" fill="#475569">which case to report</text>
-
-  <!-- L7 -->
-  <rect x="320" y="280" width="240" height="64" rx="14" fill="#cffafe" stroke="#0891b2" stroke-width="2"/>
-  <text x="440" y="306" text-anchor="middle" font-size="13" font-weight="700" fill="#0f2038">L7 Plane sweep</text>
-  <text x="440" y="326" text-anchor="middle" font-size="11" fill="#475569">Θ(n²) → Θ(n log n) closest pair</text>
-
-  <line x1="240" y1="92" x2="316" y2="92" stroke="#7c3aed" stroke-width="2" marker-end="url(#map-ar)"/>
-  <line x1="520" y1="92" x2="596" y2="92" stroke="#7c3aed" stroke-width="2" marker-end="url(#map-ar)"/>
-  <line x1="700" y1="124" x2="700" y2="166" stroke="#7c3aed" stroke-width="2" marker-end="url(#map-ar)"/>
-  <line x1="596" y1="200" x2="524" y2="200" stroke="#7c3aed" stroke-width="2" marker-end="url(#map-ar)"/>
-  <line x1="316" y1="200" x2="244" y2="200" stroke="#7c3aed" stroke-width="2" marker-end="url(#map-ar)"/>
-  <line x1="240" y1="234" x2="380" y2="276" stroke="#7c3aed" stroke-width="2" marker-end="url(#map-ar)"/>
-  <line x1="420" y1="234" x2="440" y2="276" stroke="#7c3aed" stroke-width="2" marker-end="url(#map-ar)"/>
-</svg>`
+          caption: 'Use the same questions for a new algorithm. What must it return? Why does it work? Which operations matter, and how does their count grow?',
+          svg: diagrams.map
         },
         {
           type: 'heading',
@@ -4306,33 +2987,10 @@ const u1 = {
         },
         {
           type: 'diagram',
-          title: 'Common growth classes, slowest to fastest',
-          caption: 'Each rung dominates every rung below it asymptotically. Hover-equivalent: ask "how many ops at n = 1 000?" — the green band stays under a million; the red rungs explode.',
-          svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 360" role="img" aria-label="Growth-rate ladder">
-  <text x="440" y="26" text-anchor="middle" font-size="15" font-weight="800" fill="#0f2038">Growth ladder — n = 1 000 reference</text>
-  <line x1="80" y1="320" x2="80" y2="60" stroke="#94a3b8" stroke-width="2"/>
-  <g font-family="-apple-system, system-ui, sans-serif">
-    <!-- rungs -->
-    <g>
-      <rect x="80"  y="300" width="160" height="22" fill="#dcfce7" stroke="#16a34a"/><text x="160" y="316" text-anchor="middle" font-size="13" font-weight="700" fill="#0f2038">Θ(1)</text><text x="252" y="316" font-size="12" fill="#475569">≈ 1 op</text>
-      <rect x="80"  y="270" width="180" height="22" fill="#dcfce7" stroke="#16a34a"/><text x="170" y="286" text-anchor="middle" font-size="13" font-weight="700" fill="#0f2038">Θ(log n)</text><text x="270" y="286" font-size="12" fill="#475569">≈ 10 ops</text>
-      <rect x="80"  y="240" width="220" height="22" fill="#dcfce7" stroke="#16a34a"/><text x="190" y="256" text-anchor="middle" font-size="13" font-weight="700" fill="#0f2038">Θ(n)</text><text x="310" y="256" font-size="12" fill="#475569">≈ 1 000 ops</text>
-      <rect x="80"  y="210" width="280" height="22" fill="#fef9c3" stroke="#ca8a04"/><text x="220" y="226" text-anchor="middle" font-size="13" font-weight="700" fill="#0f2038">Θ(n log n)</text><text x="370" y="226" font-size="12" fill="#475569">≈ 10 000 ops</text>
-      <rect x="80"  y="180" width="360" height="22" fill="#fef9c3" stroke="#ca8a04"/><text x="260" y="196" text-anchor="middle" font-size="13" font-weight="700" fill="#0f2038">Θ(n²)</text><text x="450" y="196" font-size="12" fill="#475569">≈ 10⁶ ops — minutes</text>
-      <rect x="80"  y="150" width="500" height="22" fill="#ffe4e6" stroke="#dc2626"/><text x="330" y="166" text-anchor="middle" font-size="13" font-weight="700" fill="#0f2038">Θ(n³)</text><text x="590" y="166" font-size="12" fill="#475569">≈ 10⁹ ops — hours</text>
-      <rect x="80"  y="120" width="640" height="22" fill="#ffe4e6" stroke="#dc2626"/><text x="400" y="136" text-anchor="middle" font-size="13" font-weight="700" fill="#0f2038">Θ(2ⁿ)</text><text x="730" y="136" font-size="12" fill="#475569">infeasible past n ≈ 30</text>
-      <rect x="80"  y="90"  width="780" height="22" fill="#ffe4e6" stroke="#dc2626"/><text x="470" y="106" text-anchor="middle" font-size="13" font-weight="700" fill="#0f2038">Θ(n!)</text><text x="200" y="106" font-size="12" fill="#475569">infeasible past n ≈ 12</text>
-    </g>
-    <!-- right-side band labels -->
-    <text x="780" y="260" font-size="12" fill="#16a34a" font-weight="700" text-anchor="end">scalable (green)</text>
-    <text x="780" y="200" font-size="12" fill="#ca8a04" font-weight="700" text-anchor="end">watch input size (yellow)</text>
-    <text x="780" y="80" font-size="12" fill="#dc2626" font-weight="700" text-anchor="end">explosive (red)</text>
-    <!-- arrow -->
-    <line x1="80" y1="60" x2="80" y2="50" stroke="#0f2038" stroke-width="2"/>
-    <polygon points="74,50 86,50 80,40" fill="#0f2038"/>
-    <text x="100" y="55" font-size="11" fill="#475569" font-style="italic">faster growth</text>
-  </g>
-</svg>`
+          layout: 'paired',
+          title: 'The growth ladder at n = 1,000',
+          caption: 'These are values of representative functions, rounded where needed. A Θ-class alone does not give an exact operation count.',
+          svg: diagrams.ladder
         },
         {
           type: 'heading',
@@ -4519,7 +3177,7 @@ const u1 = {
               id: 'H5',
               source: 'L7 · plane sweep cost',
               question: 'Argue, without diving into the BST mechanics, why the plane-sweep closest-pair algorithm is Θ(n log n). Identify which step contributes the n log n factor and which step contributes the log n per insertion.',
-              solution: 'The sort-by-x phase is Θ(n log n) — that is one of the two log factors. The sweep itself processes n events; for each one, the algorithm performs O(log n) operations on the active-set BST (insert + at most a constant number of range queries by the packing argument). So the sweep itself is Θ(n · log n) = Θ(n log n). Adding the two phases gives Θ(n log n) total. The packing argument (≤ 7 candidates per insertion) is what keeps the candidate-check cost bounded — without it, we could not amortize to log n per point.'
+              solution: 'Sorting by x takes Θ(n log n) time. For each point, one y-range query costs O(log n + k), where k is at most six by the packing argument. Each point enters the balanced tree once and leaves at most once. Each update takes O(log n), so the entire sweep costs O(n log n). Including the sort gives Θ(n log n).'
             }
           ]
         },
@@ -4632,30 +3290,16 @@ const u1 = {
            'n¹⁄ˡᵒᵍ ⁿ < log log n < n < (3/2)ⁿ < n!',
            '(3/2)ⁿ < n < n! < n¹⁄ˡᵒᵍ ⁿ < log log n'],
           0, 'n¹⁄ˡᵒᵍ ⁿ = 2 (a constant), which beats log log n (→ ∞) but is dominated by every nᶜ with c > 0; n < (3/2)ⁿ by the polynomial-vs-exponential rule; (3/2)ⁿ < n! by Stirling.'),
-        mcq('algods-u1-l8-q13', '[Hard · L7] In plane-sweep closest pair, the per-point cost is O(log n) because:',
+        mcq('algods-u1-l8-q13', '[Hard · L7] In plane-sweep closest pair, the amortized cost per point is O(log n) because:',
           ['The active set is reset every iteration.',
            'A balanced BST gives O(log n) insert + the packing argument bounds candidate distance-checks by a constant.',
            'Distances are computed in constant time using a hash table.',
            'Sorting alone makes the rest free.'],
-          1, 'The two ingredients of the Θ(n log n) bound are: O(log n) BST updates per point and the geometric packing argument (≤ 7 candidates per insertion) that keeps distance checks constant.')
+          1, 'Each point enters and leaves the tree at most once, at O(log n) per update. The packing argument limits each range query to at most six candidates, so the query takes O(log n) time too.')
       ]
     }
   ]
 };
-
-u1.lessons.forEach((lesson, lessonIndex) => {
-  let diagramIndex = 0;
-  lesson.richContent?.forEach((blockItem) => {
-    if (blockItem.type !== 'diagram') {
-      return;
-    }
-    const replacementSvg = unit1CleanDiagramSvgs[lessonIndex]?.[diagramIndex];
-    if (replacementSvg) {
-      blockItem.svg = replacementSvg;
-    }
-    diagramIndex += 1;
-  });
-});
 
 const u2 = {
   id: 'algods-u2',

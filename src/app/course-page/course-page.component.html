@@ -156,9 +156,9 @@
             <pre><code>{{ block.code }}</code></pre>
           </figure>
 
-          <figure *ngSwitchCase="'diagram'" class="rich-diagram">
+          <figure *ngSwitchCase="'diagram'" class="rich-diagram" [class.rich-diagram--paired]="block.layout === 'paired'">
             <figcaption *ngIf="block.title"><app-math-text [text]="block.title"></app-math-text></figcaption>
-            <small class="diagram-scroll-hint"><i class="ph ph-arrows-horizontal" aria-hidden="true"></i>Scroll inside the diagram to explore</small>
+            <small *ngIf="block.layout !== 'paired'" class="diagram-scroll-hint"><i class="ph ph-arrows-horizontal" aria-hidden="true"></i>Scroll inside the diagram to explore</small>
             <div class="rich-diagram-canvas" [innerHTML]="trustedSvg(block.svg)"></div>
             <small *ngIf="block.caption"><app-math-text [text]="block.caption"></app-math-text></small>
           </figure>

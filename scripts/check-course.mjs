@@ -1,19 +1,27 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import vm from 'node:vm';
+import ts from 'typescript';
 
 const root = resolve(import.meta.dirname, '..');
-const dataPath = resolve(root, 'src/app/course-data.ts');
-const source = await readFile(dataPath, 'utf8');
-
-const executable = source
-  .replace(/^\s*\/\/\s*@ts-nocheck\s*$/m, '')
-  .replace(/export\s*\{[\s\S]*?\};\s*$/m, '')
-  .concat('\nglobalThis.__course = algorithmsAndDataStructuresCourse;');
-
-const context = {};
-vm.runInNewContext(executable, context, { filename: dataPath, timeout: 10_000 });
-const course = context.__course;
+// Evaluate the actual course and its pure diagram dependencies in isolation.
+const modules = new Map();
+for (const name of ['./components/interactive-artifacts/insertion-sort/insertion-trace', './unit-one-diagrams', './course-data']) {
+  const filename = resolve(root, 'src/app', name + '.ts');
+  const { outputText } = ts.transpileModule(await readFile(filename, 'utf8'), {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS }
+  });
+  const context = {
+    exports: {},
+    require(id) {
+      if (!modules.has(id)) throw new Error(`Unexpected course import: ${id}`);
+      return modules.get(id);
+    }
+  };
+  vm.runInNewContext(outputText, context, { filename, timeout: 10_000 });
+  modules.set(name, context.exports);
+}
+const course = modules.get('./course-data').algorithmsAndDataStructuresCourse;
 
 if (!course || !Array.isArray(course.units)) {
   throw new Error('Course data did not evaluate to a valid course object.');
@@ -43,6 +51,20 @@ if (lessonsWithoutRichContent.length) {
   throw new Error(`Lessons without rich content: ${lessonsWithoutRichContent.map((lesson) => lesson.id).join(', ')}`);
 }
 
+const figures = new Set(Object.values(modules.get('./unit-one-diagrams').diagrams));
+for (const lesson of course.units[0].lessons) {
+  const illustrations = lesson.richContent.filter(block => block.type === 'diagram');
+  if (!illustrations.length) throw new Error(`Missing diagram in ${lesson.title}`);
+  for (const { title, layout, caption, svg } of illustrations) {
+    const panels = svg?.match(/<svg [^>]*role="img" aria-label="[^"]+"/g);
+    if (!title || !caption || layout !== 'paired' || panels?.length !== 2 ||
+        /NaN|undefined|Infinity/.test(svg) || !figures.delete(svg)) {
+      throw new Error(`Incomplete or repeated Unit 1 diagram: ${title}`);
+    }
+  }
+}
+if (figures.size) throw new Error('Unused Unit 1 diagrams.');
+
 async function allFiles(path) {
   const entries = await readdir(path, { withFileTypes: true }).catch(() => null);
   if (!entries) return [path];
@@ -52,6 +74,7 @@ async function allFiles(path) {
 
 const contentRoots = [
   resolve(root, 'src/app/course-data.ts'),
+  resolve(root, 'src/app/unit-one-diagrams.ts'),
   resolve(root, 'src/app/components')
 ];
 const prohibited = new RegExp('\\b' + 'exam' + 's?\\b', 'i');
