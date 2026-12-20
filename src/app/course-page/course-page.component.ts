@@ -134,6 +134,10 @@ export class CoursePageComponent implements OnInit, OnDestroy {
     return this.course.units.indexOf(this.unit);
   }
 
+  get usesStudyLayout(): boolean {
+    return this.unit.id === 'algods-u1' || this.unit.id === 'algods-u2';
+  }
+
   toggleUnit(unitIndex: number): void {
     const next = new Set(this.expandedUnits);
     if (next.has(unitIndex)) {

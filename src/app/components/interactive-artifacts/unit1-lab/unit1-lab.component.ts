@@ -1,6 +1,7 @@
 import { Component, Input, OnChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { MathTextComponent } from '../../math-text/math-text.component';
 import { InsertionSortComponent } from '../insertion-sort/insertion-sort.component';
 
 /* ===========================================================================
@@ -79,7 +80,7 @@ interface GrowthFn {
 }
 
 /* ── L6: Case Analysis ──────────────────────────────────────────────────── */
-type CaseClass = 'best' | 'worst' | 'average' | 'na';
+type CaseClass = 'best' | 'worst' | 'average' | 'specific' | 'na';
 
 interface CaseCell {
   ops: number | null;
@@ -111,7 +112,7 @@ interface PefScenario {
 @Component({
   selector: 'app-unit1-lab',
   standalone: true,
-  imports: [CommonModule, FormsModule, InsertionSortComponent],
+  imports: [CommonModule, FormsModule, InsertionSortComponent, MathTextComponent],
   templateUrl: './unit1-lab.component.html',
   styleUrls: ['./unit1-lab.component.scss']
 })
@@ -131,7 +132,7 @@ export class Unit1LabComponent implements OnChanges {
     this.domPick = null;
     this.caseAlgo = 'linear-search';
     this.caseInput = null;
-    this.sweepStep = 0;
+    this.sweepReset();
     this.cmReset();
     this.invInput = '4 1 5 2 6 3';
     this.pefIndex = 0; this.pefSelected = null; this.pefRevealed = false;
@@ -294,9 +295,9 @@ export class Unit1LabComponent implements OnChanges {
       ],
       array: [3, 1, 4, 1, 5],
       resultLabel: 'sum',
-      symbolic: 'T(n) = c₁ + c₂(n+1) + c₃·n + c₄',
-      asymptotic: 'Θ(n)',
-      guardNote: 'The loop guard on line 2 runs n+1 times — n successes plus one final failure. The body on line 3 runs exactly n times.'
+      symbolic: '$T(n)=c_1+c_2(n+1)+c_3n+c_4$',
+      asymptotic: '$\\Theta(n)$',
+      guardNote: 'Line 2 makes $n+1$ tests. There are $n$ successes and one final failure. Line 3 runs $n$ times.'
     },
     {
       id: 'maximum',
@@ -311,9 +312,9 @@ export class Unit1LabComponent implements OnChanges {
       ],
       array: [3, 1, 4, 1, 5],
       resultLabel: 'best',
-      symbolic: 'T(n) = c₁ + c₂·n + c₃(n-1) + c₄·u + c₅',
-      asymptotic: 'Θ(n)',
-      guardNote: 'Line 4 runs only u times, where u is the number of new maxima found. The asymptotic class is Θ(n) regardless of u, since 0 <= u <= n-1.'
+      symbolic: '$T=c_1+c_2 n+c_3(n-1)+c_4u+c_5$',
+      asymptotic: '$\\Theta(n)$',
+      guardNote: 'Line 4 runs $u$ times, once for each new maximum. Since $0\\le u\\le n-1$, the scan still takes linear time.'
     },
     {
       id: 'search-found',
@@ -328,9 +329,9 @@ export class Unit1LabComponent implements OnChanges {
       array: [3, 7, 4, 1, 5, 9],
       target: 7,
       resultLabel: 'result',
-      symbolic: 'T(n) = c₁·k + c₂·k + c₃   (target at index k)',
-      asymptotic: 'Θ(1) here, Θ(n) worst case',
-      guardNote: 'An early return makes the exact count depend on k, the index of the target. This is why one algorithm needs a best/worst/average analysis.'
+      symbolic: '$T(k)=(c_1+c_2)k+c_3$',
+      asymptotic: '$\\Theta(k)$ for a match at $k$, $\\Theta(n)$ worst case',
+      guardNote: 'A match at index $k$ ends the search after $k$ comparisons. Here $k=2$.'
     },
     {
       id: 'search-absent',
@@ -345,8 +346,8 @@ export class Unit1LabComponent implements OnChanges {
       array: [3, 7, 4, 1, 5, 9],
       target: 8,
       resultLabel: 'result',
-      symbolic: 'T(n) = c₁(n+1) + c₂·n + c₄',
-      asymptotic: 'Θ(n)',
+      symbolic: '$T(n)=c_1(n+1)+c_2 n+c_4$',
+      asymptotic: '$\\Theta(n)$',
       guardNote: 'No element matches, so line 3 never runs. Every guard and every comparison is paid in full — this is the worst case.'
     }
   ];
@@ -598,20 +599,20 @@ export class Unit1LabComponent implements OnChanges {
    * L5 — GROWTH RATE EXPLORER
    * =================================================================== */
   readonly growthFns: GrowthFn[] = [
-    { key: '1', label: '1', color: '#64748b', rank: 0, f: () => 1 },
-    { key: 'loglogn', label: 'log log n', color: '#22d3ee', rank: 1, f: n => Math.max(0.1, Math.log2(Math.max(2, Math.log2(Math.max(2, n))))) },
-    { key: 'logn', label: 'log n', color: '#38bdf8', rank: 2, f: n => Math.max(0.1, Math.log2(Math.max(2, n))) },
-    { key: 'sqrtn', label: '√n', color: '#34d399', rank: 3, f: n => Math.sqrt(n) },
-    { key: 'n', label: 'n', color: '#a3e635', rank: 4, f: n => n },
-    { key: 'nlogn', label: 'n log n', color: '#facc15', rank: 5, f: n => n * Math.log2(Math.max(2, n)) },
-    { key: 'n2', label: 'n²', color: '#fb923c', rank: 6, f: n => n * n },
-    { key: 'n3', label: 'n³', color: '#f87171', rank: 7, f: n => n * n * n },
-    { key: '2n', label: '2ⁿ', color: '#e879f9', rank: 8, f: n => Math.pow(2, n) },
-    { key: 'nfact', label: 'n!', color: '#c084fc', rank: 9, f: n => { let p = 1; for (let k = 2; k <= n; k++) p *= k; return p; } }
+    { key: '1', label: '$1$', color: '#a9bace', rank: 0, f: () => 1 },
+    { key: 'loglogn', label: '$\\lg\\lg n$', color: '#22d3ee', rank: 1, f: n => Math.log2(Math.log2(n)) },
+    { key: 'logn', label: '$\\lg n$', color: '#38bdf8', rank: 2, f: n => Math.log2(n) },
+    { key: 'sqrtn', label: '$\\sqrt n$', color: '#34d399', rank: 3, f: n => Math.sqrt(n) },
+    { key: 'n', label: '$n$', color: '#a3e635', rank: 4, f: n => n },
+    { key: 'nlogn', label: '$n\\lg n$', color: '#facc15', rank: 5, f: n => n * Math.log2(n) },
+    { key: 'n2', label: '$n^2$', color: '#fb923c', rank: 6, f: n => n * n },
+    { key: 'n3', label: '$n^3$', color: '#f87171', rank: 7, f: n => n * n * n },
+    { key: '2n', label: '$2^n$', color: '#e879f9', rank: 8, f: n => Math.pow(2, n) },
+    { key: 'nfact', label: '$n!$', color: '#c084fc', rank: 9, f: n => { let p = 1; for (let k = 2; k <= n; k++) p *= k; return p; } }
   ];
 
   growthSelected = new Set<string>(['n', 'nlogn', 'n2', '2n']);
-  readonly growthTableNs = [1, 4, 8, 16, 32, 64, 256, 1024];
+  readonly growthTableNs = [2, 4, 8, 16, 32, 64, 256, 1024];
   readonly growthPlotMaxN = 24;
   readonly growthPlotW = 640;
   readonly growthPlotH = 300;
@@ -635,7 +636,7 @@ export class Unit1LabComponent implements OnChanges {
       const v = fn.f(this.growthPlotMaxN);
       if (isFinite(v) && v > max) max = v;
     }
-    return Math.log10(max + 1);
+    return Math.max(1, Math.ceil(Math.log10(max + 1)));
   }
 
   growthPath(fn: GrowthFn): string {
@@ -644,11 +645,10 @@ export class Unit1LabComponent implements OnChanges {
     const w = this.growthPlotW - padL - padR;
     const h = this.growthPlotH - padT - padB;
     const pts: string[] = [];
-    for (let step = 0; step <= 60; step++) {
-      const n = 1 + (step / 60) * (this.growthPlotMaxN - 1);
+    for (let n = 2; n <= this.growthPlotMaxN; n++) {
       const v = fn.f(n);
-      const y = ceil > 0 ? Math.log10(Math.max(0.5, v) + 1) / ceil : 0;
-      const px = padL + (step / 60) * w;
+      const y = ceil > 0 ? Math.log10(Math.max(0, v) + 1) / ceil : 0;
+      const px = padL + ((n - 2) / (this.growthPlotMaxN - 2)) * w;
       const py = padT + h - Math.min(1, Math.max(0, y)) * h;
       pts.push(`${px.toFixed(1)},${py.toFixed(1)}`);
     }
@@ -662,8 +662,8 @@ export class Unit1LabComponent implements OnChanges {
     const ticks: { y: number; label: string }[] = [];
     const maxPow = Math.ceil(ceil);
     const stepPow = Math.max(1, Math.ceil(maxPow / 5));
-    for (let p = 0; p <= maxPow; p += stepPow) {
-      const y = padT + h - (ceil > 0 ? (p / ceil) * h : 0);
+    for (let p = 0; p < maxPow; p += stepPow) {
+      const y = padT + h - (ceil > 0 ? (Math.log10(10 ** p + 1) / ceil) * h : 0);
       ticks.push({ y, label: p === 0 ? '1' : '10' + this.toSuper(p) });
     }
     return ticks;
@@ -675,8 +675,7 @@ export class Unit1LabComponent implements OnChanges {
   }
 
   growthFmt(v: number): string {
-    if (!isFinite(v)) return '∞';
-    if (v >= 1e15) return '> 10¹⁵';
+    if (!isFinite(v)) return '> 10³⁰⁸';
     if (v >= 1e9) {
       const exp = Math.floor(Math.log10(v));
       const mant = v / Math.pow(10, exp);
@@ -692,21 +691,21 @@ export class Unit1LabComponent implements OnChanges {
 
   /* dominant-term detector */
   readonly domExamples: { id: string; expr: string; theta: string; why: string }[] = [
-    { id: 'd1', expr: '3n² + 5n + 100', theta: 'Θ(n²)', why: 'The n² term dominates: for large n, 5n and 100 are negligible beside 3n². Constants (the 3) are dropped.' },
-    { id: 'd2', expr: '7n + 2n log n + 40', theta: 'Θ(n log n)', why: 'n log n grows faster than n, which grows faster than the constant 40. The fastest-growing term wins.' },
-    { id: 'd3', expr: '100n + 2ⁿ', theta: 'Θ(2ⁿ)', why: 'An exponential beats every polynomial. Even 100n is swallowed by 2ⁿ for large n.' },
-    { id: 'd4', expr: '6n³ + 1000n²', theta: 'Θ(n³)', why: 'n³ dominates n² no matter how large the constant 1000 is — constants never change the growth class.' },
-    { id: 'd5', expr: '50 + 8 log n', theta: 'Θ(log n)', why: 'log n grows without bound while 50 is fixed, so log n is the dominant term.' }
+    { id: 'd1', expr: '$3n^2+5n+100$', theta: '$\\Theta(n^2)$', why: 'The terms $5n$ and $100$ grow more slowly than $n^2$. The leading coefficient $3$ is constant.' },
+    { id: 'd2', expr: '$7n+2n\\log n+40$', theta: '$\\Theta(n \\log n)$', why: 'The ratio of $n\\log n$ to $n$ is $\\log n$, which grows without bound.' },
+    { id: 'd3', expr: '$100n+2^n$', theta: '$\\Theta(2^n)$', why: 'The exponential $2^n$ eventually exceeds every constant multiple of $n$, including $100n$.' },
+    { id: 'd4', expr: '$6n^3+1000n^2$', theta: '$\\Theta(n^3)$', why: 'Compare the terms by dividing. The ratio $6n^3/(1000n^2)=0.006n$ grows without bound.' },
+    { id: 'd5', expr: '$50+8\\log n$', theta: '$\\Theta(\\log n)$', why: 'The term $8\\log n$ grows without bound while $50$ stays fixed.' }
   ];
   domPick: string | null = null;
 
   /* O / Omega / Theta / o / omega cards */
   readonly boundCards: { sym: string; name: string; meaning: string; tone: string }[] = [
-    { sym: 'O(g)', name: 'Big-O', meaning: 'Upper bound. f grows no faster than g: f(n) <= c·g(n) eventually. "At most."', tone: 'blue' },
-    { sym: 'Ω(g)', name: 'Big-Omega', meaning: 'Lower bound. f grows no slower than g: f(n) >= c·g(n) eventually. "At least."', tone: 'gold' },
-    { sym: 'Θ(g)', name: 'Big-Theta', meaning: 'Tight bound. f grows exactly like g: O(g) and Ω(g) hold together. "Same class."', tone: 'green' },
-    { sym: 'o(g)', name: 'little-o', meaning: 'Strict upper bound. f grows strictly slower: f(n)/g(n) → 0. "Negligible against g."', tone: 'cyan' },
-    { sym: 'ω(g)', name: 'little-omega', meaning: 'Strict lower bound. f grows strictly faster: f(n)/g(n) → ∞. "Dominates g."', tone: 'purple' }
+    { sym: '$O(g)$', name: 'Big-O', meaning: 'Upper bound. Eventually $f(n)\\le c\\,g(n)$ for some fixed $c>0$.', tone: 'blue' },
+    { sym: '$\\Omega(g)$', name: 'Big-Omega', meaning: 'Lower bound. Eventually $f(n)\\ge c\\,g(n)$ for some fixed $c>0$.', tone: 'gold' },
+    { sym: '$\\Theta(g)$', name: 'Big-Theta', meaning: 'Tight bound. Both $O(g)$ and $\\Omega(g)$ hold, possibly with different constants.', tone: 'green' },
+    { sym: '$o(g)$', name: 'little-o', meaning: 'Strict upper bound. The ratio $f(n)/g(n)$ tends to $0$.', tone: 'cyan' },
+    { sym: '$\\omega(g)$', name: 'little-omega', meaning: 'Strict lower bound. The ratio $f(n)/g(n)$ tends to $\\infty$.', tone: 'purple' }
   ];
 
   /* proof mode: f(n) = 3n^2 + 5n + 100 = O(n^2) */
@@ -717,7 +716,8 @@ export class Unit1LabComponent implements OnChanges {
 
   get growthProofRows(): { n: number; f: number; cn2: number; state: 'hold' | 'break' | 'below' }[] {
     const rows: { n: number; f: number; cn2: number; state: 'hold' | 'break' | 'below' }[] = [];
-    for (const n of [1, 2, 5, 10, 20, 50]) {
+    const samples = new Set([1, 2, 5, 10, 20, 50, this.growthProofN0]);
+    for (const n of [...samples].sort((a, b) => a - b)) {
       const f = this.growthProofF(n);
       const cn2 = this.growthProofBound(n);
       const state = n < this.growthProofN0 ? 'below' : (cn2 >= f ? 'hold' : 'break');
@@ -727,17 +727,9 @@ export class Unit1LabComponent implements OnChanges {
   }
 
   get growthProofValid(): boolean {
-    for (let n = this.growthProofN0; n <= 400; n++) {
-      if (this.growthProofBound(n) < this.growthProofF(n)) return false;
-    }
-    return this.growthProofN0 >= 1;
-  }
-
-  get growthProofFirstFail(): number {
-    for (let n = this.growthProofN0; n <= 400; n++) {
-      if (this.growthProofBound(n) < this.growthProofF(n)) return n;
-    }
-    return -1;
+    // f(n)/n² = 3 + 5/n + 100/n² decreases for n > 0. Its largest value
+    // on the claimed range is at the threshold, so this check is exact.
+    return this.growthProofBound(this.growthProofN0) >= this.growthProofF(this.growthProofN0);
   }
 
   /* =====================================================================
@@ -750,27 +742,26 @@ export class Unit1LabComponent implements OnChanges {
     { id: 'first', label: 'Target is first', algos: ['linear-search'] },
     { id: 'last', label: 'Target is last', algos: ['linear-search'] },
     { id: 'absent', label: 'Target absent', algos: ['linear-search'] },
-    { id: 'middle', label: 'Target in the middle', algos: ['linear-search'] },
+    { id: 'middle', label: 'Uniform match position', algos: ['linear-search'] },
     { id: 'sorted', label: 'Already sorted', algos: ['insertion-sort'] },
     { id: 'reverse', label: 'Reverse sorted', algos: ['insertion-sort'] },
-    { id: 'nearly', label: 'Nearly sorted', algos: ['insertion-sort'] },
-    { id: 'random', label: 'Random order', algos: ['insertion-sort'] }
+    { id: 'nearly', label: 'Two adjacent inversions', algos: ['insertion-sort'] },
+    { id: 'random', label: 'Uniform random order', algos: ['insertion-sort'] }
   ];
 
-  private readonly caseN = 8;
 
   readonly caseData: Record<string, Record<string, CaseCell>> = {
     'linear-search': {
-      first: { ops: 1, cls: 'best', formula: 'T(n) = Θ(1)', rule: 'Best case = the minimum cost over all inputs of size n.', why: 'The target sits at index 1, so a single comparison succeeds. No input of this size can do fewer comparisons.' },
-      middle: { ops: 4, cls: 'average', formula: 'T(n) ≈ Θ(n/2) = Θ(n)', rule: 'Average case = expected cost over a distribution of inputs.', why: 'A target equally likely at any index needs (n+1)/2 comparisons on average. That is still Θ(n) — half of a linear scan.' },
-      last: { ops: 8, cls: 'worst', formula: 'T(n) = Θ(n)', rule: 'Worst case = the maximum cost over all inputs of size n.', why: 'The target is the very last element, so all n comparisons are made before it is found.' },
-      absent: { ops: 8, cls: 'worst', formula: 'T(n) = Θ(n)', rule: 'Worst case = the maximum cost over all inputs of size n.', why: 'No element matches, so the algorithm must inspect all n elements to be certain — the same cost as the last-element case.' }
+      first: { ops: 1, cls: 'best', formula: '$T(n)=\\Theta(1)$', rule: 'Best case = the minimum cost over all inputs of size n.', why: 'The target sits at index 1, so a single comparison succeeds. No input of this size can do fewer comparisons.' },
+      middle: { ops: 4.5, cls: 'average', formula: '$\\mathbb E[C]=(n+1)/2$', rule: 'Average over equally likely positions of a unique target.', why: 'At $n=8$, averaging $1$ through $8$ gives $4.5$ comparisons. Individual searches always use a whole number.' },
+      last: { ops: 8, cls: 'worst', formula: '$T(n)=\\Theta(n)$', rule: 'Worst case = the maximum cost over all inputs of size n.', why: 'The target is the very last element, so all n comparisons are made before it is found.' },
+      absent: { ops: 8, cls: 'worst', formula: '$T(n)=\\Theta(n)$', rule: 'Worst case = the maximum cost over all inputs of size n.', why: 'No element matches, so the algorithm must inspect all n elements to be certain — the same cost as the last-element case.' }
     },
     'insertion-sort': {
-      sorted: { ops: 7, cls: 'best', formula: 'T(n) = Θ(n)', rule: 'Best case = the minimum cost over all inputs of size n.', why: 'Every while-guard fails on its first test, so 0 shifts occur. Only n-1 comparisons total — a linear scan.' },
-      nearly: { ops: 11, cls: 'average', formula: 'T(n) = Θ(n + I)', rule: 'Input-sensitive case: cost depends on the inversion count I.', why: 'A nearly-sorted array has few inversions I, so few shifts. The running time Θ(n + I) sits between best and worst.' },
-      random: { ops: 21, cls: 'average', formula: 'T(n) = Θ(n²)', rule: 'Average case = expected cost over uniformly random permutations.', why: 'A random permutation has about n²/4 inversions on average, so insertion sort averages Θ(n²) — only a constant factor below the worst case.' },
-      reverse: { ops: 28, cls: 'worst', formula: 'T(n) = Θ(n²)', rule: 'Worst case = the maximum cost over all inputs of size n.', why: 'A reverse-sorted array has the maximum n(n-1)/2 inversions, so every element shifts past the whole prefix.' }
+      sorted: { ops: 0, cls: 'best', formula: '$T(n)=\\Theta(n)$', rule: 'Best case = the minimum cost over all inputs of size n.', why: 'Every inner test fails immediately. There are zero shifts and $n-1$ tests, so the scan still takes linear time.' },
+      nearly: { ops: 2, cls: 'specific', formula: '$T=\\Theta(n+I)$', rule: 'Count one shift per inversion.', why: 'In $[2,1,4,3,5,6,7,8]$ the pairs $(2,1)$ and $(4,3)$ are inverted. There are exactly two shifts.' },
+      random: { ops: 14, cls: 'average', formula: '$\\mathbb E[I]=n(n-1)/4$', rule: 'Average over all permutations of distinct keys.', why: 'Each of the $28$ pairs has probability $1/2$ of being inverted. The expected number of shifts is $14$.' },
+      reverse: { ops: 28, cls: 'worst', formula: '$T(n)=\\Theta(n^2)$', rule: 'Worst case = the maximum cost over all inputs of size n.', why: 'In decreasing order, each key moves past its whole prefix. That gives $n(n-1)/2$ shifts.' }
     }
   };
 
@@ -823,21 +814,11 @@ export class Unit1LabComponent implements OnChanges {
     return this.sweepPoints[Math.min(this.sweepStep, this.sweepPoints.length) - 1].x;
   }
 
-  get sweepDelta(): number {
-    const pts = this.sweepVisited;
-    if (pts.length < 2) return Infinity;
-    let min = Infinity;
-    for (let i = 0; i < pts.length; i++)
-      for (let j = i + 1; j < pts.length; j++) {
-        const d = Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y);
-        if (d < min) min = d;
-      }
-    return min;
-  }
+  sweepDelta = Infinity;
 
   get sweepDeltaLabel(): string {
     const d = this.sweepDelta;
-    return isFinite(d) ? d.toFixed(0) : '∞';
+    return isFinite(d) ? d.toFixed(2) : '∞';
   }
 
   get sweepActiveSet(): SweepPoint[] {
@@ -854,7 +835,7 @@ export class Unit1LabComponent implements OnChanges {
     return (k * (k - 1)) / 2;
   }
 
-  /* sweep: every new point compares only against the active strip */
+  /* Count actual distance checks inside the window at the start of each event. */
   sweepStripComparisons = 0;
 
   get sweepNaiveFull(): number {
@@ -864,27 +845,33 @@ export class Unit1LabComponent implements OnChanges {
 
   sweepNext(): void {
     if (this.sweepDone) return;
+    const p = this.sweepPoints[this.sweepStep];
+    const radius = this.sweepDelta;
+    for (const q of this.sweepActiveSet) {
+      if (p.x - q.x > radius || Math.abs(p.y - q.y) > radius) continue;
+      this.sweepStripComparisons++;
+      this.sweepDelta = Math.min(this.sweepDelta, Math.hypot(p.x - q.x, p.y - q.y));
+    }
     this.sweepStep++;
-    this.sweepStripComparisons += Math.max(0, this.sweepActiveSet.length - 1);
   }
 
-  sweepReset(): void { this.sweepStep = 0; this.sweepStripComparisons = 0; }
+  sweepReset(): void { this.sweepStep = 0; this.sweepDelta = Infinity; this.sweepStripComparisons = 0; }
 
   sweepInStrip(p: SweepPoint): boolean { return this.sweepActiveSet.some(a => a.id === p.id); }
 
   /* =====================================================================
    * L8 — COMPLEXITY MATCH GAME
    * =================================================================== */
-  readonly cmBuckets = ['Θ(1)', 'Θ(log n)', 'Θ(n)', 'Θ(n log n)', 'Θ(n²)'];
+  readonly cmBuckets = ['$\\Theta(1)$', '$\\Theta(\\log n)$', '$\\Theta(n)$', '$\\Theta(n \\log n)$', '$\\Theta(n^2)$'];
   readonly cmAlgos: CmAlgo[] = [
-    { id: 'a1', label: 'Linear search, worst case', sub: 'scan A[1..n] for v', correct: 'Θ(n)', why: 'One pass over all n elements when v is last or absent.' },
-    { id: 'a2', label: 'Binary search', sub: 'sorted array, halve the interval', correct: 'Θ(log n)', why: 'Each step discards half the interval, so log₂ n steps suffice.' },
-    { id: 'a3', label: 'Insertion sort, reverse input', sub: 'every element shifts fully', correct: 'Θ(n²)', why: 'n(n-1)/2 shifts — the maximum inversion count.' },
-    { id: 'a4', label: 'Insertion sort, sorted input', sub: 'no shifts needed', correct: 'Θ(n)', why: 'Every while-guard fails immediately: n-1 comparisons, 0 shifts.' },
-    { id: 'a5', label: 'Push onto a stack', sub: 'one operation, no scan', correct: 'Θ(1)', why: 'A single write at the top — independent of n.' },
-    { id: 'a6', label: 'Merge sort', sub: 'split, recurse, merge', correct: 'Θ(n log n)', why: 'log n levels, each doing Θ(n) merge work.' },
-    { id: 'a7', label: 'Plane-sweep closest pair', sub: 'sort + active-set queries', correct: 'Θ(n log n)', why: 'Sorting is n log n; each strip query is O(log n) with a balanced BST.' },
-    { id: 'a8', label: 'Sum of an array', sub: 'one accumulator pass', correct: 'Θ(n)', why: 'Exactly n additions, then return.' }
+    { id: 'a1', label: 'Linear search, worst case', sub: 'scan A[1..n] for v', correct: '$\\Theta(n)$', why: 'Search checks all $n$ entries when the only match is last or the target is absent.' },
+    { id: 'a2', label: 'Binary search, worst case', sub: 'sorted array, halve the interval', correct: '$\\Theta(\\log n)$', why: 'Each miss leaves at most half the entries. For $n\\ge1$, the worst case takes $\\lfloor\\lg n\\rfloor+1$ probes.' },
+    { id: 'a3', label: 'Insertion sort, reverse input', sub: 'every element shifts fully', correct: '$\\Theta(n^2)$', why: 'With distinct keys, every pair is inverted. That gives $n(n-1)/2$ shifts.' },
+    { id: 'a4', label: 'Insertion sort, sorted input', sub: 'no shifts needed', correct: '$\\Theta(n)$', why: 'Each of the $n-1$ passes tests the inner condition once and makes zero shifts.' },
+    { id: 'a5', label: 'Push onto a stack', sub: 'space is available at the top', correct: '$\\Theta(1)$', why: 'Writing the item and updating the top take constant time.' },
+    { id: 'a6', label: 'Merge sort', sub: 'split, recurse, merge', correct: '$\\Theta(n \\log n)$', why: 'There are $\\Theta(\\log n)$ merge levels with $\\Theta(n)$ work per level.' },
+    { id: 'a7', label: 'Plane-sweep closest pair', sub: 'sort + active-set queries', correct: '$\\Theta(n \\log n)$', why: 'Comparison merge sort takes $\\Theta(n\\log n)$ time. Each balanced-tree query takes $O(\\log n)$ time because at most six points qualify.' },
+    { id: 'a8', label: 'Sum of an array', sub: 'one accumulator pass', correct: '$\\Theta(n)$', why: 'Starting with zero gives exactly $n$ additions.' }
   ];
 
   cmActive: string | null = null;
@@ -919,7 +906,7 @@ export class Unit1LabComponent implements OnChanges {
   invInput = '4 1 5 2 6 3';
 
   get invArr(): number[] {
-    return this.invInput.split(/[\s,]+/).map(Number).filter(x => !isNaN(x)).slice(0, 9);
+    return this.invInput.split(/[\s,]+/).filter(Boolean).map(Number).filter(Number.isFinite).slice(0, 9);
   }
 
   get invPairs(): { i: number; j: number }[] {
@@ -945,9 +932,10 @@ export class Unit1LabComponent implements OnChanges {
 
   get invRuntime(): { tag: string; text: string } {
     const n = this.invArr.length, I = this.invCount, max = this.invMax;
-    if (I === 0) return { tag: 'Θ(n) — best case', text: 'Zero inversions: the array is already sorted. Insertion sort does 0 shifts and runs in linear time.' };
-    if (I === max) return { tag: 'Θ(n²) — worst case', text: `${I} inversions is the maximum for length ${n}. This is the reverse-sorted worst case.` };
-    return { tag: 'Θ(n + I)', text: `Insertion sort performs exactly I = ${I} shifts on this array — one shift per inversion. Its running time is Θ(n + I).` };
+    if (n === 0) return { tag: 'No values', text: 'Enter up to nine numbers separated by spaces or commas.' };
+    if (I === 0) return { tag: '$\\Theta(n)$ — best case', text: 'The array is already sorted. Insertion sort makes no shifts and runs in linear time.' };
+    if (I === max) return { tag: '$\\Theta(n^2)$ — worst case', text: `All $${I}$ pairs are inverted. This is the maximum for length $${n}$.` };
+    return { tag: '$\\Theta(n+I)$', text: `Insertion sort makes one shift per inversion. Here $I=${I}$.` };
   }
 
   /* =====================================================================

@@ -67,10 +67,14 @@ function checkMath(value, key = '') {
   }
 }
 
-for (const lesson of course.units[1].lessons) {
+for (const lesson of course.units.slice(0, 2).flatMap(unit => unit.lessons)) {
   checkMath(lesson.richContent);
   checkMath(lesson.practice);
   for (const block of lesson.richContent) {
+    if (block.type === 'code' && (!block.title || !block.lines?.length ||
+        block.lines.some(line => !line.code?.trim() || !line.note || line.code.match(/^ */)[0].length % 2))) {
+      throw new Error(`Incomplete pseudocode or inconsistent indentation in ${lesson.title}`);
+    }
     if (block.type === 'derivation' && (!block.title || !block.steps?.length ||
         block.steps.some(step => !step.latex || !step.note))) {
       throw new Error(`Incomplete derivation in ${lesson.title}`);

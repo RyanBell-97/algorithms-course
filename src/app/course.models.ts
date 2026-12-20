@@ -51,6 +51,11 @@ export interface DerivationStep {
   note: string;
 }
 
+export interface PseudocodeLine {
+  code: string;
+  note: string;
+}
+
 export interface RichLessonBlock {
   type: 'heading' | 'paragraph' | 'callout' | 'formula' | 'derivation' | 'code' | 'diagram' | 'table' | 'list' | 'interactive' | 'exercises';
   artifact?: string;
@@ -61,6 +66,7 @@ export interface RichLessonBlock {
   latex?: string;
   display?: boolean;
   steps?: DerivationStep[];
+  lines?: PseudocodeLine[];
   language?: string;
   code?: string;
   svg?: string;

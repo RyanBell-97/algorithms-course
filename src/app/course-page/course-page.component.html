@@ -106,7 +106,7 @@
     </div>
   </header>
 
-  <main id="lesson-content" class="lesson-page" [class.recurrences]="unit.id === 'algods-u2'" tabindex="-1" [inert]="menuOpen">
+  <main id="lesson-content" class="lesson-page" [class.study-layout]="usesStudyLayout" tabindex="-1" [inert]="menuOpen">
     <header class="lesson-hero">
       <div class="hero-copy">
         <p class="lesson-chapter"><span>Unit {{ currentUnitIndex + 1 }}</span>{{ unit.title }}</p>
@@ -149,14 +149,20 @@
             <figcaption *ngIf="block.caption"><app-math-text [text]="block.caption"></app-math-text></figcaption>
           </figure>
 
-          <app-derivation *ngSwitchCase="'derivation'" [title]="block.title || ''" [steps]="block.steps || []"></app-derivation>
+          <app-derivation *ngSwitchCase="'derivation'" [block]="block"></app-derivation>
 
-          <figure *ngSwitchCase="'code'" class="rich-code">
-            <figcaption *ngIf="block.title">
-              <span>{{ block.title }}</span><small *ngIf="block.language">{{ block.language }}</small>
-            </figcaption>
-            <pre><code>{{ block.code }}</code></pre>
-          </figure>
+          <ng-container *ngSwitchCase="'code'">
+            @if (block.lines) {
+              <app-derivation [block]="block"></app-derivation>
+            } @else {
+              <figure class="rich-code">
+                <figcaption *ngIf="block.title">
+                  <span>{{ block.title }}</span><small *ngIf="block.language">{{ block.language }}</small>
+                </figcaption>
+                <pre><code>{{ block.code }}</code></pre>
+              </figure>
+            }
+          </ng-container>
 
           <figure *ngSwitchCase="'diagram'" class="rich-diagram" [class.rich-diagram--paired]="block.layout === 'paired'">
             <figcaption *ngIf="block.title"><app-math-text [text]="block.title"></app-math-text></figcaption>
@@ -200,13 +206,13 @@
           <section *ngSwitchCase="'exercises'" class="rich-exercises" [attr.data-difficulty]="block.difficulty || 'easy'">
             <article *ngFor="let item of block.exercises || []" class="exercise-card">
               <header>
-                <span>{{ unit.id === 'algods-u2' ? 'Exercise ' + item.id.split('-').pop() : item.id }}</span>
+                <span>{{ usesStudyLayout ? 'Exercise ' + item.id.split('-').pop() : item.id }}</span>
                 <span *ngIf="item.source"><app-math-text [text]="item.source"></app-math-text></span>
                 <strong>{{ block.difficulty || 'easy' }}</strong>
               </header>
               <div class="exercise-question"><app-math-text [text]="item.question"></app-math-text></div>
               <details *ngIf="item.solution">
-                <summary>{{ unit.id === 'algods-u2' ? 'Solution' : 'Show solution' }}</summary>
+                <summary>{{ usesStudyLayout ? 'Solution' : 'Show solution' }}</summary>
                 <div><app-math-text [text]="item.solution"></app-math-text></div>
               </details>
             </article>

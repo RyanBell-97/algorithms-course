@@ -121,6 +121,7 @@ thead [data-kind="result"] { background: var(--accent-soft); }
     padding: 10px 14px;
     border: 0;
     min-width: 0;
+    overflow-wrap: anywhere;
   }
   tbody th:first-child {
     background: var(--surface-raised);
@@ -128,7 +129,7 @@ thead [data-kind="result"] { background: var(--accent-soft); }
     color: var(--text);
     font-size: 16px;
   }
-  tbody [data-kind="parameter"] { flex: 1 0 30%; }
+  tbody [data-kind="parameter"] { flex: 1 0 max(30%, min(100%, 7.5rem)); }
   tbody [data-kind="result"] {
     border-top: 1px solid var(--border);
     border-radius: 0 0 var(--radius) var(--radius);

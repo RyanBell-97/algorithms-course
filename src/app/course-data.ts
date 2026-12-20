@@ -54,6 +54,112 @@ const mcq = (id, prompt, options, answerIndex, explanation) => ({
 
 // Lessons --------------------------------------------------------------------
 
+// The RAM counts and invariant proofs refer to these same numbered lines.
+const introAlgorithms = {
+  maximum: {
+    type: 'code',
+    title: 'MAXIMUM(A)',
+    lines: [
+      { code: 'best = A[1]', note: 'Start with a value from the nonempty array.' },
+      { code: 'for i = 2 to A.length', note: 'Visit every remaining position once.' },
+      { code: '  if A[i] > best', note: 'Does this element beat the current maximum?' },
+      { code: '    best = A[i]', note: 'Keep the larger value.' },
+      { code: 'return best', note: 'Return the maximum after the scan.' }
+    ]
+  },
+  linear: {
+    type: 'code',
+    title: 'LINEAR-SEARCH(A, v)',
+    lines: [
+      { code: 'for i = 1 to A.length', note: 'Scan from left to right.' },
+      { code: '  if A[i] == v', note: 'Compare the current value with the target.' },
+      { code: '    return i', note: 'Stop at the first match.' },
+      { code: 'return NIL', note: 'The scan ended without a match.' }
+    ]
+  },
+  sum: {
+    type: 'code',
+    title: 'SUM-ARRAY(A)',
+    lines: [
+      { code: 'total = 0', note: 'An empty prefix has sum zero.' },
+      { code: 'for i = 1 to A.length', note: 'Test the loop once more after the last item.' },
+      { code: '  total = total + A[i]', note: 'Add the next element exactly once.' },
+      { code: 'return total', note: 'Return the sum of all $n$ elements.' }
+    ]
+  },
+  insertion: {
+    type: 'code',
+    title: 'INSERTION-SORT(A)',
+    lines: [
+      { code: 'for j = 2 to A.length', note: 'The first element already forms a sorted prefix.' },
+      { code: '  key = A[j]', note: 'Save the next value before moving anything.' },
+      { code: '  i = j - 1', note: 'Start at the right edge of the sorted prefix.' },
+      { code: '  while i > 0 and A[i] > key', note: 'Stop at the boundary or a value at most equal to the key.' },
+      { code: '    A[i + 1] = A[i]', note: 'Shift a larger value one position right.' },
+      { code: '    i = i - 1', note: 'Move left to the next candidate.' },
+      { code: '  A[i + 1] = key', note: 'Fill the gap and extend the sorted prefix.' }
+    ]
+  },
+  binary: {
+    type: 'code',
+    title: 'BINARY-SEARCH(A, v)',
+    lines: [
+      { code: 'lo = 1', note: 'The array must be sorted in nondecreasing order.' },
+      { code: 'hi = A.length', note: 'Both endpoints belong to the search interval.' },
+      { code: 'while lo <= hi', note: 'An empty interval ends the search.' },
+      { code: '  mid = floor((lo + hi) / 2)', note: 'Round down to choose a valid index.' },
+      { code: '  if A[mid] == v', note: 'Test the middle value.' },
+      { code: '    return mid', note: 'Return a matching index.' },
+      { code: '  else if A[mid] < v', note: 'All values up to the middle are too small.' },
+      { code: '    lo = mid + 1', note: 'Keep the right part.' },
+      { code: '  else', note: 'The middle value is too large.' },
+      { code: '    hi = mid - 1', note: 'Keep the left part.' },
+      { code: 'return NIL', note: 'No candidate remains.' }
+    ]
+  },
+  pairs: {
+    type: 'code',
+    title: 'CLOSEST-PAIR-NAIVE(P)',
+    lines: [
+      { code: 'delta = infinity', note: 'Assume at least two points.' },
+      { code: 'best = NIL', note: 'No pair has been checked yet.' },
+      { code: 'for i = 1 to P.length - 1', note: 'Choose the first point.' },
+      { code: '  for j = i + 1 to P.length', note: 'Use only later points to avoid double counting.' },
+      { code: '    d = distance(P[i], P[j])', note: 'Measure the Euclidean distance.' },
+      { code: '    if d < delta', note: 'Check for a new minimum.' },
+      { code: '      delta = d', note: 'Save the shorter distance.' },
+      { code: '      best = (P[i], P[j])', note: 'Keep the matching pair.' },
+      { code: 'return (best, delta)', note: 'All unordered pairs have been checked.' }
+    ]
+  },
+  sweep: {
+    type: 'code',
+    title: 'SWEEP-CLOSEST-PAIR(P)',
+    lines: [
+      { code: 'sort P by (x, y)', note: 'Visit points from left to right. Assume at least two points.' },
+      { code: 'delta = infinity', note: 'No distance is known before the second point.' },
+      { code: 'best = NIL', note: 'Keep the pair that attains the best distance.' },
+      { code: 'active = empty balanced tree', note: 'Order by $y$, then $x$ and a unique index to break ties.' },
+      { code: 'left = 1', note: 'Track the oldest active point in the sorted array.' },
+      { code: 'for each p in P', note: 'Process one event per point.' },
+      { code: '  while p.x - P[left].x > delta', note: 'The oldest point is too far to improve the answer.' },
+      { code: '    remove P[left] from active', note: 'Delete this point from the tree.' },
+      { code: '    left = left + 1', note: 'Advance the left boundary once per deletion.' },
+      { code: '  low = p.y - delta', note: 'Fix the search range before changing the distance.' },
+      { code: '  high = p.y + delta', note: 'Include both endpoints of the range.' },
+      { code: '  for q in active.range(low, high)', note: 'Report points whose $y$ coordinates lie in the range.' },
+      { code: '    d = distance(p, q)', note: 'Check the actual Euclidean distance.' },
+      { code: '    if d < delta', note: 'A closer pair has been found.' },
+      { code: '      delta = d', note: 'Tighten the distance bound.' },
+      { code: '      best = (p, q)', note: 'Record the pair.' },
+      { code: '      if delta == 0', note: 'Coincident points attain the smallest possible distance.' },
+      { code: '        return (best, 0)', note: 'Stop immediately.' },
+      { code: '  insert p into active', note: 'Make the point available to later events.' },
+      { code: 'return (best, delta)', note: 'Report the closest pair and its distance.' }
+    ]
+  }
+};
+
 const u1 = {
   id: 'algods-u1',
   title: 'Introduction and Algorithm Analysis',
@@ -72,13 +178,13 @@ const u1 = {
         },
         {
           type: 'paragraph',
-          text: 'An algorithm is more than code. It is a precise method for solving a computational problem. Before we care about programming language syntax, we need to know the input, the required output, why the method always produces that output, and how much time and memory it uses.'
+          text: 'An algorithm is a precise method for solving a computational problem. Start with the valid inputs and the required output. Then ask why the method always works and how much time and memory it uses.'
         },
         {
           type: 'diagram',
           layout: 'paired',
           title: 'The algorithm contract for sorting',
-          caption: 'Follow the 1 from fifth place to first. The curves link starting and ending positions. After five passes all six items are sorted, at a cost of 1 + 1 + 0 + 4 + 3 = 9 right shifts.',
+          caption: 'Follow the $1$ from fifth place to first. The curves link starting and ending positions. Sorting all six items takes five passes and $1+1+0+4+3=9$ right shifts.',
           svg: diagrams.contract
         },
         {
@@ -94,7 +200,7 @@ const u1 = {
           type: 'callout',
           tone: 'tip',
           title: 'A useful timeline',
-          text: 'Algorithms predate computers by millennia. The shift in the 20th century was not the invention of algorithms but the discovery of how to analyze them: input size n, asymptotic notation, lower bounds, and the very idea of an "uncomputable" problem (Turing, 1936).'
+          text: 'Algorithms predate computers by millennia. Modern analysis asks how cost changes with input size $n$, how much work a problem requires and whether an algorithm can solve it at all.'
         },
         {
           type: 'heading',
@@ -104,11 +210,11 @@ const u1 = {
         {
           type: 'list',
           items: [
-            'A computational problem describes which outputs are acceptable for each valid input. It is a specification, not yet an implementation.',
-            'An instance is one concrete input for the problem, for example the array [3, 1, 4, 1, 5].',
-            'An algorithm is a finite sequence of unambiguous, effectively executable steps.',
-            'Correctness means that for every valid input, the algorithm halts and returns an output satisfying the problem specification.',
-            'The input size n is the parameter used to measure cost. For an array problem, n is usually the number of elements.'
+            'A computational problem describes the acceptable outputs for each valid input.',
+            'An instance is one concrete input, such as the array $[3,1,4,1,5]$.',
+            'An algorithm gives precise, executable instructions and halts after a finite number of steps for every valid input.',
+            'An algorithm solves a problem correctly if it returns an acceptable output for every valid input.',
+            'Input size $n$ measures how much data the algorithm receives. For arrays, $n$ usually counts the elements.'
           ]
         },
         {
@@ -122,21 +228,22 @@ const u1 = {
         },
         {
           type: 'table',
-          caption: 'Knuth\'s five properties',
-          columns: ['Property', 'Meaning', 'Typical violation'],
+          caption: 'Check each of Knuth’s five properties against a concrete failure.',
+          columnStyles: ['subject', 'text', 'text'],
+          columns: ['Property', 'What to check', 'Example of a violation'],
           rows: [
-            ['Finiteness', 'The procedure must terminate after a finite number of steps for every valid input.', '"While true: keep guessing." — never halts on most inputs.'],
-            ['Definiteness', 'Each step is precisely defined; the action to take is unambiguous.', '"Pick a good pivot." — what counts as good?'],
-            ['Input', 'There are zero or more inputs from a specified set of valid inputs.', 'A procedure that silently assumes a sorted array without saying so.'],
-            ['Output', 'There are one or more outputs related to the inputs in a specified way.', 'A procedure that prints intermediate state but never returns the requested answer.'],
-            ['Effectiveness', 'Each operation must be basic enough to be performed exactly in a finite amount of time by a person using paper and pencil (or by a machine).', '"Compute the exact decimal expansion of pi." — not finite per step.']
+            ['Finiteness', 'Every valid input leads to termination.', 'Keep guessing forever.'],
+            ['Definiteness', 'Every step has a precise meaning.', '“Pick a good pivot” leaves the choice undefined.'],
+            ['Input', 'The procedure specifies its valid inputs, possibly none.', 'A search silently assumes sorted input.'],
+            ['Output', 'The procedure produces the specified result.', 'A search prints progress and never reports its answer.'],
+            ['Effectiveness', 'Each operation can be carried out exactly in finite time.', 'Write out every decimal digit of $\\pi$.']
           ]
         },
         {
           type: 'callout',
           tone: 'intuition',
           title: 'Quick mnemonic — "F-D-I-O-E"',
-          text: 'Finiteness, Definiteness, Input, Output, Effectiveness. If you can defend each of the five for your procedure, it is an algorithm. If even one fails, it is at most a heuristic, a specification, or wishful thinking.'
+          text: 'Finiteness, definiteness, input, output and effectiveness describe the procedure. To prove it solves a particular problem, check its result against that problem’s specification.'
         },
         {
           type: 'heading',
@@ -145,16 +252,17 @@ const u1 = {
         },
         {
           type: 'paragraph',
-          text: 'A common source of confusion is treating these three layers as synonyms. They are not. The problem is fixed by the application; algorithms compete to solve it; a program is one concrete encoding of an algorithm in a particular language on a particular machine.'
+          text: 'The problem states the goal. Different algorithms can achieve it. A program implements one of those methods in a particular language.'
         },
         {
           type: 'table',
-          caption: 'Three distinct layers',
-          columns: ['Layer', 'What it specifies', 'Example for sorting'],
+          caption: 'Follow the same sorting task from specification to implementation.',
+          columnStyles: ['subject', 'text', 'text'],
+          columns: ['Layer', 'What it specifies', 'Sorting example'],
           rows: [
-            ['Problem', 'The valid inputs and the relation each output must satisfy.', 'Given an array of n integers, return a permutation in non-decreasing order.'],
-            ['Algorithm', 'A finite, unambiguous, effective procedure that, for every valid input, produces an acceptable output.', 'Insertion sort, merge sort, quicksort, heap sort.'],
-            ['Program', 'A specific implementation of the algorithm in a programming language and runtime.', 'A C++ function void sort(int* a, int n) using merge sort with malloc-allocated buffers.']
+            ['Problem', 'Valid inputs and acceptable outputs.', 'Return a nondecreasing permutation of the $n$ input integers.'],
+            ['Algorithm', 'The steps that solve the problem.', 'Insertion sort extends a sorted prefix one element at a time.'],
+            ['Program', 'An implementation in a particular language.', 'A Python function that implements insertion sort on a list.']
           ]
         },
         {
@@ -174,41 +282,43 @@ const u1 = {
         },
         {
           type: 'table',
-          caption: 'Algorithm or not?',
-          columns: ['Procedure', 'Algorithm?', 'Reason'],
+          caption: 'Decide whether each description gives a precise, terminating procedure.',
+          columnStyles: ['subject', 'text', 'result'],
+          columns: ['Procedure', 'What to look for', 'Algorithm?'],
           rows: [
-            ['Try numbers until one looks good.', 'No', 'The stopping rule is subjective and may never halt.'],
-            ['For i from 1 to n, compare A[i] with best and update best if larger.', 'Yes', 'The loop is finite and every step is unambiguous.'],
-            ['Use the fastest possible sorting method.', 'No', 'It does not specify actual steps.'],
-            ['Run binary search on a sorted array by repeatedly halving the search interval until the value is found or the interval is empty.', 'Yes', 'The sorted-input precondition and finite halving loop are clear.']
+            ['Try numbers until one looks good.', 'The stopping rule is subjective and may never be satisfied.', 'No'],
+            ['Set the maximum to the first element of a nonempty array. Scan the rest, keeping the larger value each time.', 'The initial value, comparison and stopping point are specified.', 'Yes'],
+            ['Use the fastest possible sorting method.', 'The instruction gives a goal without any steps.', 'No'],
+            ['On a sorted array, compare the target with the middle element. Return its index on a match, otherwise repeat on the only possible side. Report failure when empty.', 'Each unsuccessful comparison removes at least one candidate.', 'Yes']
           ]
         },
         { type: 'interactive', artifact: 'algo-classifier' },
         {
           type: 'heading',
-          text: 'Algorithm vs heuristic',
+          text: 'Exact solutions and heuristics',
           level: 2
         },
         {
           type: 'paragraph',
-          text: 'A heuristic is a procedure that often produces a useful answer but is not guaranteed to be correct or to halt within a stated bound. Many real systems combine a heuristic with a verifier: the heuristic is fast but uncertain, and the verifier checks whether the candidate output meets the specification. For this course, "algorithm" always means a procedure with a proof of correctness on every valid input. We study heuristics later, mostly for problems where exact algorithms are too slow (NP-hard problems, for example).'
+          text: 'A heuristic is a rule intended to find a useful answer quickly. A heuristic can itself be an algorithm. The key question is what it guarantees for the original problem. For example, a route planner can always return a valid tour without guaranteeing the shortest tour.'
         },
         {
           type: 'table',
-          caption: 'Algorithm vs heuristic',
-          columns: ['Criterion', 'Algorithm', 'Heuristic'],
+          caption: 'Compare two ways to find a short tour through a set of cities.',
+          columnStyles: ['subject', 'text', 'text'],
+          columns: ['Criterion', 'Exact search', 'Nearest-neighbor heuristic'],
           rows: [
-            ['Always halts on every valid input', 'Yes — proved.', 'Often, but no proof of termination is required.'],
-            ['Always returns a correct output', 'Yes — proved.', 'Usually approximate, sometimes wrong.'],
-            ['Has a stated cost bound', 'Yes — for example O(n log n).', 'Often unanalyzed in the worst case.'],
-            ['Typical use', 'Provable parts of a system: sorting, search, parsing, compilers.', 'NP-hard problems, machine-learning training, real-time decision-making under time pressure.']
+            ['Rule', 'Enumerate all tours and keep a shortest one.', 'Repeatedly visit the nearest unvisited city, then return to the start.'],
+            ['Termination', 'There are finitely many tours.', 'Each step visits a new city until all are visited.'],
+            ['Guarantee', 'The tour has minimum length.', 'The tour visits every city, but it may be longer than necessary.'],
+            ['Cost', 'The number of tours grows factorially.', 'Scanning the remaining cities at each step takes $\\Theta(n^2)$ time.']
           ]
         },
         {
           type: 'callout',
           tone: 'warning',
           title: 'Common slip',
-          text: 'Stochastic gradient descent on a neural network is a heuristic for non-convex optimization. The fact that it usually works does not make it an algorithm in the formal sense — there is no proof that it reaches a global optimum.'
+          text: 'State the goal before judging correctness. A rule can always find a valid tour and still fail to find the shortest one.'
         },
         {
           type: 'heading',
@@ -217,13 +327,13 @@ const u1 = {
         },
         {
           type: 'paragraph',
-          text: 'Let P be a problem with a set of valid inputs and a solution relation Sol_P(I). An algorithm A solves P if the following statement is true.'
+          text: 'For problem $P$, let $\\mathcal I$ be its valid inputs and $\\mathrm{Sol}_P(I)$ its acceptable outputs on input $I$. A correct algorithm $A$ must halt on every $I\\in\\mathcal I$ and satisfy the condition below.'
         },
         {
           type: 'formula',
-          latex: 'forall I in mathcal{I}: A(I) text{ halts and } A(I) in mathrm{Sol}_P(I)',
+          latex: 'A(I)\\in\\mathrm{Sol}_P(I)',
           display: true,
-          caption: 'Read this as: for every valid input I, A terminates and returns an acceptable solution for I.'
+          caption: 'Every valid input must lead to an acceptable output. Several different outputs may be valid.'
         },
         {
           type: 'heading',
@@ -232,19 +342,9 @@ const u1 = {
         },
         {
           type: 'paragraph',
-          text: 'Here is a small example in CLRS-style pseudocode. The problem is: given a non-empty array A[1..n], return the maximum element.'
+          text: 'Given a nonempty array $A[1\\ldots n]$, return its largest value. The variable $\\mathrm{best}$ stores the largest value seen so far.'
         },
-        {
-          type: 'code',
-          title: 'MAXIMUM(A)',
-          language: 'pseudocode',
-          code: `MAXIMUM(A)
-  best = A[1]
-  for i = 2 to A.length
-      if A[i] > best
-          best = A[i]
-  return best`
-        },
+        introAlgorithms.maximum,
         {
           type: 'diagram',
           layout: 'paired',
@@ -264,20 +364,20 @@ const u1 = {
         {
           type: 'list',
           items: [
-            'Indentation indicates block structure (no braces, no end-keywords).',
-            'Assignment is written with "=" — distinct in context from the equality test "==". When clarity matters we write "←" for assignment.',
-            'Arrays are 1-indexed unless stated otherwise: A[1..n] means A[1], A[2], ..., A[n]. The notation A.length gives the index of the last element.',
-            'Variables declared inside a procedure are local; comments use //.',
-            '"return x" terminates the procedure and produces output x. After return, no further statements run.',
-            'Pass-by-reference is implicit for arrays and objects; pass-by-value otherwise. We never silently mutate inputs without saying so in the comment.',
-            'NIL denotes a sentinel value standing for "no result" (analogous to null in Java or None in Python).'
+            'Indentation groups the statements in each loop or branch.',
+            'A single equals sign assigns a value. A double equals sign tests equality.',
+            'Array indices start at one. The range $A[1\\ldots n]$ includes both endpoints and $A.\\mathrm{length}=n$.',
+            'Variables inside a procedure are local. A double slash starts a comment.',
+            'A return statement ends the procedure immediately.',
+            'An array passed to a procedure can be modified in place. We identify algorithms that change the input.',
+            'NIL indicates that there is no result, such as a missing search target.'
           ]
         },
         {
           type: 'callout',
           tone: 'tip',
           title: 'Why pseudocode and not Python?',
-          text: 'Pseudocode lets us state an algorithm without worrying about whether the language has by-reference arrays, garbage collection, or fast hash tables. The complexity statement "Θ(n)" should be true regardless of the host language.'
+          text: 'Pseudocode lets us focus on the steps. A bound such as $\\Theta(n)$ describes how the work grows under the stated cost model, across implementations using that model.'
         },
         {
           type: 'heading',
@@ -286,21 +386,22 @@ const u1 = {
         },
         {
           type: 'paragraph',
-          text: 'Trace MAXIMUM on A = [3, 1, 4, 1, 5, 9, 2, 6]. The important state variable is best.'
+          text: 'Trace MAXIMUM on $A=[3,1,4,1,5,9,2,6]$. Predict the value of $\\mathrm{best}$ after each comparison.'
         },
         {
           type: 'table',
-          caption: 'Trace of best so far',
-          columns: ['Step', 'A[i]', 'Comparison', 'best after step'],
+          caption: 'The first element initializes the maximum. Each later element costs one comparison.',
+          columnStyles: ['subject', 'parameter', 'text', 'result'],
+          columns: ['Step', '$A[i]$', 'Comparison', 'New maximum'],
           rows: [
-            ['Initial', 'A[1] = 3', 'none', '3'],
-            ['i = 2', '1', '1 > 3 is false', '3'],
-            ['i = 3', '4', '4 > 3 is true', '4'],
-            ['i = 4', '1', '1 > 4 is false', '4'],
-            ['i = 5', '5', '5 > 4 is true', '5'],
-            ['i = 6', '9', '9 > 5 is true', '9'],
-            ['i = 7', '2', '2 > 9 is false', '9'],
-            ['i = 8', '6', '6 > 9 is false', '9']
+            ['$i=1$', '$3$', 'Initialize', '$3$'],
+            ['$i=2$', '$1$', '$1>3$ is false', '$3$'],
+            ['$i=3$', '$4$', '$4>3$ is true', '$4$'],
+            ['$i=4$', '$1$', '$1>4$ is false', '$4$'],
+            ['$i=5$', '$5$', '$5>4$ is true', '$5$'],
+            ['$i=6$', '$9$', '$9>5$ is true', '$9$'],
+            ['$i=7$', '$2$', '$2>9$ is false', '$9$'],
+            ['$i=8$', '$6$', '$6>9$ is false', '$9$']
           ]
         },
         {
@@ -310,30 +411,22 @@ const u1 = {
         },
         {
           type: 'paragraph',
-          text: 'A second algorithm to make the pattern stick. Problem: given a non-empty array A[1..n] and a value v, return the smallest index i such that A[i] = v, or NIL if v does not appear in A.'
+          text: 'Given an array $A[1\\ldots n]$ and a target $v$, return the smallest index $i$ with $A[i]=v$. Return NIL if there is no match.'
         },
-        {
-          type: 'code',
-          title: 'LINEAR-SEARCH(A, v)',
-          language: 'pseudocode',
-          code: `LINEAR-SEARCH(A, v)
-  for i = 1 to A.length
-      if A[i] == v
-          return i
-  return NIL`
-        },
+        introAlgorithms.linear,
         {
           type: 'paragraph',
-          text: 'Trace LINEAR-SEARCH on A = [3, 1, 4, 1, 5] looking for v = 4.'
+          text: 'Search $A=[3,1,4,1,5]$ for $v=4$.'
         },
         {
           type: 'table',
-          caption: 'Trace of LINEAR-SEARCH(A, 4)',
-          columns: ['i', 'A[i]', 'A[i] == 4 ?', 'Action'],
+          caption: 'Stop as soon as the comparison succeeds.',
+          columnStyles: ['subject', 'parameter', 'parameter', 'result'],
+          columns: ['Index $i$', '$A[i]$', '$A[i]=4$?', 'Action'],
           rows: [
-            ['1', '3', 'false', 'continue to next i'],
-            ['2', '1', 'false', 'continue to next i'],
-            ['3', '4', 'true', 'return 3 — procedure halts immediately']
+            ['$1$', '$3$', 'No', 'Continue'],
+            ['$2$', '$1$', 'No', 'Continue'],
+            ['$3$', '$4$', 'Yes', 'Return index $3$']
           ]
         },
         {
@@ -344,21 +437,22 @@ const u1 = {
         },
         {
           type: 'heading',
-          text: 'Correctness',
+          text: 'Why the maximum scan works',
           level: 2
         },
         {
           type: 'callout',
           tone: 'proof',
           title: 'Loop invariant',
-          text: 'At the start of each loop iteration with index i, best is the maximum element of A[1..i-1].'
+          text: 'At the start of iteration $i$, $\\mathrm{best}$ is the maximum of $A[1\\ldots i-1]$.'
         },
         {
           type: 'list',
+          ordered: true,
           items: [
-            'Initialization: before the first iteration, i = 2 and best = A[1], so best is the maximum of A[1..1].',
-            'Maintenance: assume best is the maximum of A[1..i-1]. If A[i] > best, setting best = A[i] makes it the maximum of A[1..i]. Otherwise best remains the maximum of A[1..i].',
-            'Termination: after the loop finishes, i = n + 1, so the invariant says best is the maximum of A[1..n]. That is exactly the required output.'
+            'Initialize at $i=2$. The first element is the maximum of the one-element prefix.',
+            'Compare $A[i]$ with $\\mathrm{best}$. Keeping the larger value makes $\\mathrm{best}$ the maximum of $A[1\\ldots i]$.',
+            'At exit, $i=n+1$. The processed prefix is the whole array, so the result is its maximum.'
           ]
         },
         {
@@ -374,27 +468,28 @@ const u1 = {
         },
         {
           type: 'formula',
-          latex: 'T(n) = c_1 + c_2(n - 1) + c_3 = \\Theta(n)',
+          latex: 'T(n)=c_1+c_2(n-1)+c_3',
           display: true,
-          caption: 'There are n - 1 loop iterations and constant work in each iteration.'
+          caption: 'In a fixed-cost comparison model, the scan makes $n-1$ comparisons plus setup and return. Its total time is $\\Theta(n)$.'
         },
         {
           type: 'table',
-          caption: 'Cost summary',
-          columns: ['Quantity', 'Value', 'Why'],
+          caption: 'A maximum scan visits every element of a nonempty array.',
+          columnStyles: ['subject', 'text', 'result'],
+          columns: ['Quantity', 'Reason', 'Value'],
           rows: [
-            ['Input size', 'n', 'The array contains n elements.'],
-            ['Basic operation', 'comparison A[i] > best', 'This is the repeated operation that controls the loop cost.'],
-            ['Worst-case time', 'Θ(n)', 'The loop still checks every element.'],
-            ['Best-case time', 'Θ(n)', 'Even if A[1] is already the maximum, the algorithm must verify the rest.'],
-            ['Extra space', 'O(1)', 'Only best and i are stored in addition to the input.']
+            ['Input size', 'Count the elements.', '$n$'],
+            ['Key comparisons', 'Skip the first element after initialization.', '$n-1$'],
+            ['Worst-case time', 'Every element can trigger an update.', '$\\Theta(n)$'],
+            ['Best-case time', 'Even a maximum at the beginning must be verified.', '$\\Theta(n)$'],
+            ['Extra space', 'Keep a maximum and an index.', '$\\Theta(1)$']
           ]
         },
         {
           type: 'callout',
           tone: 'warning',
           title: 'Common mistake',
-          text: 'Do not say the best case is O(1) just because no update occurs. The comparisons still occur, so the running time is linear.'
+          text: 'Zero updates still require $n-1$ comparisons. The best-case running time is linear.'
         },
         {
           type: 'heading',
@@ -403,7 +498,7 @@ const u1 = {
         },
         {
           type: 'paragraph',
-          text: 'A correct algorithm with a slow runtime can be the difference between a feature shipping and an outage. Modern systems handle inputs of size 10⁶ to 10⁹; the gap between a Θ(n²) and a Θ(n log n) algorithm at n = 10⁶ is roughly six orders of magnitude: minutes versus weeks on the same hardware.'
+          text: 'At $n=10^6$, a count of $n^2$ is about $10^{12}$. A count of $n\\log_2 n$ is about $2\\cdot10^7$. With equal costs per operation, that is a factor of about $50{,}000$.'
         },
         {
           type: 'list',
@@ -419,7 +514,7 @@ const u1 = {
           type: 'callout',
           tone: 'intuition',
           title: 'Algorithms as a technology (CLRS Ch. 1.2)',
-          text: 'Hardware speed roughly doubles every two years; a better algorithm can deliver a factor-1000 improvement in a single replacement of code. Both matter, but only one of them is something you control directly.'
+          text: 'Doubling the input size roughly doubles a linear operation count and quadruples a quadratic one. A faster machine changes the time per operation. The algorithm determines how many operations you need.'
         },
         {
           type: 'heading',
@@ -428,13 +523,14 @@ const u1 = {
         },
         {
           type: 'list',
+          ordered: true,
           items: [
-            'Write a loop invariant for finding the minimum of an array.',
-            'Change MAXIMUM so it returns the index of the maximum value. What should the invariant track?',
-            'Give one example of a precise algorithm and one example of an ambiguous procedure.',
-            'Explain in one sentence why runtime analysis needs an input size parameter n.',
-            'For each of Knuth\'s five properties, describe a concrete way it can fail and how to repair it.',
-            'Modify LINEAR-SEARCH to return the LAST index where v occurs (instead of the first). State the new loop invariant.'
+            'Write an invariant for finding the minimum of an array.',
+            'Change MAXIMUM to return an index of the maximum value. What should the invariant track?',
+            'Give an example of a precise algorithm and an ambiguous procedure.',
+            'Why does a runtime analysis need an input size $n$?',
+            'For each of Knuth’s properties, describe a failure and a repair.',
+            'Modify linear search to return the last index where $v$ occurs. State the new invariant.'
           ]
         },
         {
@@ -445,19 +541,19 @@ const u1 = {
         {
           type: 'list',
           items: [
-            'An algorithm is a finite, definite, effective procedure with a clear input and output contract that halts on every valid input.',
-            'A problem specifies what; an algorithm specifies how; a program is one concrete realization in a programming language.',
-            'Knuth\'s five properties — finiteness, definiteness, input, output, effectiveness — are the standard checklist.',
-            'Correctness is proved with a loop invariant: initialization, maintenance, termination — never by example alone.',
-            'Runtime is analyzed as a function T(n) of the input size n, in primitive operations of an idealized machine.',
-            'A heuristic is not an algorithm: no termination or correctness guarantee on every valid input.'
+            'An algorithm uses definite, effective steps and halts on every valid input.',
+            'A problem specifies the goal, an algorithm gives a method and a program implements it.',
+            'Knuth’s five properties describe what to check in a procedure.',
+            'For loops, use initialization, maintenance and the exit condition to prove the result. Also prove termination.',
+            'Runtime $T(n)$ describes the work as a function of input size $n$.',
+            'A heuristic can be precise and terminating while offering a weaker guarantee than an exact solution.'
           ]
         },
         {
           type: 'callout',
           tone: 'tip',
           title: 'You are ready for the next lesson',
-          text: 'Lesson 2 introduces the RAM cost model — how we count "primitive operations" precisely so that the T(n) you saw in this lesson becomes a number you can compute by hand.'
+          text: 'Lesson 2 introduces the RAM model. You will assign a cost to each instruction and compute $T(n)$ by hand.'
         }
       ],
       content: teachingArc({
@@ -478,7 +574,7 @@ const u1 = {
           ['It always halts.', 'Each step is unambiguous.', 'It is the fastest known solution.', 'Its steps are effectively executable.'],
           2, 'Speed is desirable but not required. Algorithms can be slow and still be algorithms.'),
         mcq('algods-u1-l1-q2', 'What does "definiteness" mean in the definition of an algorithm?',
-          ['It always returns an integer.', 'Every step is unambiguous.', 'It is implemented in code.', 'It is at most O(n) time.'],
+          ['It always returns an integer.', 'Every step is unambiguous.', 'It is implemented in code.', 'It takes at most $O(n)$ time.'],
           1, 'Definiteness means each step is precisely specified — no interpretation needed.')
       ]
     },
@@ -495,13 +591,13 @@ const u1 = {
         },
         {
           type: 'paragraph',
-          text: 'The RAM model is the standard measuring device for algorithms. It gives us a clean way to ask: how many basic steps does this algorithm perform as the input size n grows? The model deliberately ignores hardware details such as caches, branch prediction, operating systems, and compiler tricks, because the first goal is to compare algorithms rather than benchmark one laptop.'
+          text: 'The Random Access Machine model lets us count basic steps as input size $n$ grows. It sets aside details such as caches and compiler optimizations so we can compare algorithms on the same terms.'
         },
         {
           type: 'diagram',
           layout: 'paired',
           title: 'What does one line of SUM-ARRAY cost?',
-          caption: 'At i = 3, total holds 4 + 1 = 5. The update uses a fixed number of operations on machine words, whatever the length of the array.',
+          caption: 'At $i=3$, the running sum is $4+1=5$. The next update uses a fixed number of operations on machine words, whatever the length of the array.',
           svg: diagrams.ram
         },
         {
@@ -512,12 +608,12 @@ const u1 = {
         {
           type: 'list',
           items: [
-            'A Random Access Machine is an idealized sequential computer used for algorithm analysis.',
-            'Memory is a sequence of cells. Accessing any cell by address is counted as one primitive operation.',
-            'A machine word is a value small enough to fit in one memory cell, often assumed to hold an input value or an index up to n.',
-            'Primitive operations include arithmetic on words, comparison, assignment, array access, and branch instructions.',
-            'The unit-cost assumption says each primitive operation costs O(1).',
-            'The input size n is the variable used in the final running-time function T(n).'
+            'A Random Access Machine is an idealized sequential computer.',
+            'Accessing a memory cell by address costs one primitive operation.',
+            'A machine word holds one input value or an index up to $n$ in our examples.',
+            'Basic word arithmetic, comparison, assignment, indexing and branching are primitive operations.',
+            'Each primitive operation takes $\\Theta(1)$ time.',
+            'The variable $n$ measures input size in the running-time function $T(n)$.'
           ]
         },
         {
@@ -531,25 +627,26 @@ const u1 = {
         },
         {
           type: 'table',
-          caption: 'RAM operations under the unit-cost model',
-          columns: ['Operation', 'Cost', 'Note'],
+          caption: 'A single line can stand for many operations. Assume arithmetic operands and results fit in a word.',
+          columnStyles: ['subject', 'text', 'parameter'],
+          columns: ['Operation', 'Assumption or explanation', 'Cost'],
           rows: [
-            ['Add, subtract, multiply, divide on machine-word integers', 'Θ(1)', 'Provided operands fit in one word.'],
-            ['Comparison (<, ≤, =, ≠) on words', 'Θ(1)', 'Branching on the result is also Θ(1).'],
-            ['Assignment x = y', 'Θ(1)', 'A copy of one word.'],
-            ['Array indexing A[i]', 'Θ(1)', 'Random access — independent of i.'],
-            ['Following a pointer / object field access', 'Θ(1)', 'Treated as one address resolution.'],
-            ['Procedure call and return', 'Θ(1) per call', 'Excluding the work done inside the body.'],
-            ['Sorting an array of n elements', '✗ Not primitive', 'Must be expressed as Θ(n log n) primitive ops.'],
-            ['Multiplying two integers of bit-length n', '✗ Not primitive when n is the input size', 'Needs the bit-cost model.'],
-            ['Allocating a block of n cells', '✗ Not primitive', 'Costs Θ(n) under the standard model.']
+            ['Word arithmetic', 'The model provides addition, subtraction, multiplication and division on words.', '$\\Theta(1)$'],
+            ['Comparison', 'Compare two words and branch on the result.', '$\\Theta(1)$'],
+            ['Assignment', 'Copy one word from $y$ to $x$.', '$\\Theta(1)$'],
+            ['Indexing', 'Read $A[i]$ directly by address.', '$\\Theta(1)$'],
+            ['Pointer access', 'Follow one stored address.', '$\\Theta(1)$'],
+            ['Procedure call', 'Count fixed call overhead separately from the work inside the procedure.', '$\\Theta(1)$'],
+            ['Sorting', 'The cost depends on the sorting algorithm. Merge sort takes $\\Theta(n\\log n)$ time.', 'Composite'],
+            ['Multiword multiplication', 'When operands span many words, count the operations on those words.', 'Composite'],
+            ['Initialize $n$ cells', 'Writing every cell takes one store per cell.', '$\\Theta(n)$']
           ]
         },
         {
           type: 'callout',
           tone: 'warning',
           title: 'A common slip',
-          text: 'Calling a library function such as sort(A) does not make sorting "free". The RAM cost of sort(A) is the number of primitive operations its implementation performs — usually Θ(n log n) — even if your code looks like one line.'
+          text: 'A call to a sorting routine is one line, but its cost includes all the work of the implementation. For example, merge sort takes $\\Theta(n\\log n)$ time.'
         },
         {
           type: 'callout',
@@ -573,13 +670,13 @@ const u1 = {
         },
         {
           type: 'paragraph',
-          text: 'For a pseudocode listing, assign a constant cost c_i to line i, and let t_i(n) be the number of times line i executes on inputs of size n. Then the total running time is the sum of line cost times line frequency.'
+          text: 'Give line $i$ a fixed cost $c_i$. For a particular input $I$ of size $n$, let $t_i(I)$ count the executions of that line.'
         },
         {
           type: 'formula',
-          latex: 'T(n) = sum_i c_i cdot t_i(n)',
+          latex: 'T(I)=\\sum_i c_i\\,t_i(I)',
           display: true,
-          caption: 'Constants c_i depend on the chosen RAM instruction costs; execution counts t_i(n) depend on the algorithm and input size.'
+          caption: 'Multiply each line’s cost by its execution count, then add. When the counts depend only on size, write $T(n)$.'
         },
         {
           type: 'heading',
@@ -592,33 +689,33 @@ const u1 = {
         },
         {
           type: 'formula',
-          latex: '\\sum_{k=1}^{n} 1 = n',
+          latex: '\\sum_{k=1}^{n}1=n',
           display: true,
-          caption: 'A loop body that runs n times: linear cost.'
+          caption: 'A constant-cost body runs once for each of $n$ iterations.'
         },
         {
           type: 'formula',
-          latex: '\\sum_{k=1}^{n} k = \\frac{n(n+1)}{2} = \\Theta(n^{2})',
+          latex: '\\sum_{k=1}^{n}k=\\frac{n(n+1)}{2}',
           display: true,
-          caption: 'Arithmetic series — appears whenever the inner-loop length grows linearly with the outer index.'
+          caption: 'An inner loop of length $k$ gives an arithmetic sum and $\\Theta(n^2)$ total iterations.'
         },
         {
           type: 'formula',
-          latex: '\\sum_{k=0}^{n-1} 2^{k} = 2^{n} - 1 = \\Theta(2^{n})',
+          latex: '\\sum_{k=0}^{n-1}2^k=2^n-1',
           display: true,
-          caption: 'Geometric series — appears in tree-shaped recursions and brute-force enumeration.'
+          caption: 'When work doubles each round, the geometric sum is $\\Theta(2^n)$.'
         },
         {
           type: 'callout',
           tone: 'tip',
           title: 'A handy shortcut',
-          text: 'A double-nested loop where i = 1..n and j = 1..i has cost 1 + 2 + ... + n = n(n+1)/2 = Θ(n²). A double loop with j = 1..n (independent of i) has cost n · n = n² exactly.'
+          text: 'For $i=1,\\ldots,n$, an inner loop from $1$ to $i$ gives a triangular count. An inner loop from $1$ to $n$ gives $n^2$ executions. Both totals are quadratic.'
         },
         {
           type: 'diagram',
           layout: 'paired',
           title: 'How the inner loop changes the count',
-          caption: 'Each filled square represents one execution of the inner loop body. The triangle has n(n + 1)/2 squares and the full grid has n². Both counts grow as Θ(n²).',
+          caption: 'Each square represents one execution of the inner loop body. The triangle has $n(n+1)/2$ squares and the full grid has $n^2$. Both counts grow as $\\Theta(n^2)$.',
           svg: diagrams.nestedLoops
         },
         {
@@ -628,101 +725,86 @@ const u1 = {
         },
         {
           type: 'paragraph',
-          text: 'Use SUM-ARRAY as a first counting example. The algorithm returns the sum of all elements in A[1..n].'
+          text: 'SUM-ARRAY returns the sum of $A[1\\ldots n]$. Count a loop test every time control reaches line 2, including the final failed test.'
         },
-        {
-          type: 'code',
-          title: 'SUM-ARRAY(A)',
-          language: 'pseudocode',
-          code: `SUM-ARRAY(A)
-  total = 0
-  for i = 1 to A.length
-      total = total + A[i]
-  return total`
-        },
+        introAlgorithms.sum,
         {
           type: 'table',
-          caption: 'Line-by-line RAM count',
-          columns: ['Line', 'Cost', 'Executions', 'Contribution'],
+          caption: 'Multiply each line’s unit cost by its execution count.',
+          columnStyles: ['subject', 'parameter', 'parameter', 'result'],
+          columns: ['Line in SUM-ARRAY', 'Cost', 'Executions', 'Contribution'],
           rows: [
-            ['total = 0', 'c1', '1', 'c1'],
-            ['for i = 1 to A.length', 'c2', 'n + 1 tests', 'c2(n + 1)'],
-            ['total = total + A[i]', 'c3', 'n', 'c3 n'],
-            ['return total', 'c4', '1', 'c4']
+            ['1 · Initialize sum', '$c_1$', '$1$', '$c_1$'],
+            ['2 · Test loop', '$c_2$', '$n+1$', '$c_2(n+1)$'],
+            ['3 · Add value', '$c_3$', '$n$', '$c_3n$'],
+            ['4 · Return sum', '$c_4$', '$1$', '$c_4$']
           ]
         },
         {
-          type: 'formula',
-          latex: 'T(n) = c_1 + c_2(n + 1) + c_3 n + c_4 = (c_2 + c_3)n + (c_1 + c_2 + c_4)',
-          display: true,
-          caption: 'The exact constants are not important for asymptotic growth.'
-        },
-        {
-          type: 'formula',
-          latex: 'T(n) = \\Theta(n)',
-          display: true,
-          caption: 'The linear term dominates for large n.'
+          type: 'derivation',
+          title: 'From line counts to linear time',
+          steps: [
+            { latex: 'T(n)=c_1+c_2(n+1)+c_3n+c_4', note: 'Add the four contributions in the table.' },
+            { latex: 'T(n)=(c_2+c_3)n+(c_1+c_2+c_4)', note: 'Each new element adds a loop test and an addition. The rest is fixed.' },
+            { latex: 'T(n)=2n+3', note: 'If every line costs one unit, set all four constants to $1$.' },
+            { latex: 'T(n)=\\Theta(n)', note: 'Any fixed positive costs give linear growth.' }
+          ]
         },
         {
           type: 'heading',
-          text: 'A harder example — line-by-line cost of insertion sort',
+          text: 'Counting the lines of insertion sort',
           level: 2
         },
         {
           type: 'paragraph',
-          text: 'A linear-time algorithm is too easy a target. The real value of the RAM model appears when an algorithm has nested loops and the inner-loop length depends on the outer index. Insertion sort (covered in detail in the next lesson) is the canonical example.'
+          text: 'In insertion sort, the inner loop depends on the input order. Count its tests separately from its body. Assume $n\\ge1$.'
         },
-        {
-          type: 'code',
-          title: 'INSERTION-SORT(A) — line numbers added for the cost table',
-          language: 'pseudocode',
-          code: `1  for j = 2 to A.length
-2      key = A[j]
-3      i = j - 1
-4      while i > 0 and A[i] > key
-5          A[i + 1] = A[i]
-6          i = i - 1
-7      A[i + 1] = key`
-        },
+        introAlgorithms.insertion,
         {
           type: 'paragraph',
-          text: 'Let t_j be the number of times the while-condition on line 4 is tested during outer iteration j. The inner-loop body (lines 5 and 6) runs exactly t_j − 1 times. The full table follows the same pattern as SUM-ARRAY, but the inner-loop counts depend on the input.'
+          text: 'Let $t_j$ count the tests on line 4 during pass $j$, including the last failed test. Lines 5 and 6 each execute $t_j-1$ times. Write $S$ for the total tests and $M$ for the total shifts.'
         },
         {
           type: 'table',
-          caption: 'CLRS-style line-by-line cost of INSERTION-SORT',
-          columns: ['Line', 'Cost', 'Times executed'],
+          caption: 'Match the line numbers with the listing above. Every outer pass ends with a single write of the key.',
+          columnStyles: ['subject', 'parameter', 'result'],
+          columns: ['Instruction', 'Cost', 'Executions'],
           rows: [
-            ['1: for j = 2 to A.length', 'c1', 'n'],
-            ['2: key = A[j]', 'c2', 'n − 1'],
-            ['3: i = j − 1', 'c3', 'n − 1'],
-            ['4: while i > 0 and A[i] > key', 'c4', 'sum of t_j for j = 2..n'],
-            ['5: A[i + 1] = A[i]', 'c5', 'sum of (t_j − 1)'],
-            ['6: i = i − 1', 'c6', 'sum of (t_j − 1)'],
-            ['7: A[i + 1] = key', 'c7', 'n − 1']
+            ['1 · Test outer loop', '$c_1$', '$n$'],
+            ['2 · Save key', '$c_2$', '$n-1$'],
+            ['3 · Set index', '$c_3$', '$n-1$'],
+            ['4 · Test inner loop', '$c_4$', '$S=\\sum_{j=2}^{n}t_j$'],
+            ['5 · Shift element', '$c_5$', '$M=\\sum_{j=2}^{n}(t_j-1)$'],
+            ['6 · Move left', '$c_6$', '$M$'],
+            ['7 · Place key', '$c_7$', '$n-1$']
           ]
         },
         {
-          type: 'formula',
-          latex: 'T(n) = c_1 n + (c_2 + c_3 + c_7)(n - 1) + c_4 \\sum_{j=2}^{n} t_j + (c_5 + c_6) \\sum_{j=2}^{n} (t_j - 1)',
-          display: true,
-          caption: 'Exact RAM cost as a function of the inner-loop counts t_j. The shape of T(n) depends on the input.'
+          type: 'derivation',
+          title: 'Account for every insertion',
+          steps: [
+            { latex: 'S=\\sum_{j=2}^{n}t_j', note: 'Count all inner tests across the $n-1$ passes.' },
+            { latex: 'M=S-(n-1)', note: 'Subtract one failed test per pass to count the shifts.' },
+            { latex: 'B=c_1n+(c_2+c_3+c_7)(n-1)', note: 'Group the work outside the inner loop.' },
+            { latex: 'T=B+c_4S+(c_5+c_6)M', note: 'Add the inner tests and the two operations per shift.' }
+          ]
         },
         {
           type: 'table',
-          caption: 'Best- and worst-case substitutions for t_j',
-          columns: ['Case', 'Input', 't_j on iteration j', 'Sum sum(t_j)', 'T(n)'],
+          caption: 'Assume distinct keys. The average row gives expected counts for a uniformly random permutation.',
+          columnStyles: ['subject', 'text', 'parameter', 'parameter', 'result'],
+          columns: ['Case', 'Input', 'Tests $t_j$', 'Total tests $S$', 'Time'],
           rows: [
-            ['Best', 'Already sorted', '1', 'n − 1', 'Θ(n)'],
-            ['Worst', 'Reverse sorted', 'j', 'n(n+1)/2 − 1', 'Θ(n²)'],
-            ['Average', 'Uniformly random', 'about j/2', 'about n²/4', 'Θ(n²)']
+            ['Best', 'Sorted', '$1$', '$n-1$', '$\\Theta(n)$'],
+            ['Worst', 'Reverse sorted', '$j$', '$\\frac{n(n+1)}{2}-1$', '$\\Theta(n^2)$'],
+            ['Average', 'Random order', '$\\frac{j+1}{2}$', '$\\frac{(n-1)(n+4)}{4}$', '$\\Theta(n^2)$']
           ]
         },
         {
           type: 'callout',
           tone: 'proof',
-          title: 'Why "asymptotically" the constants disappear',
-          text: 'In the worst-case formula every c_i is multiplied by either a constant, an n, or a sum proportional to n². The largest term is the n² piece from the inner-loop sums. For n large enough, the n² term dominates, and the constants only shift T(n) by a bounded factor. That is exactly what Θ(n²) means.'
+          title: 'Tests and shifts differ by one',
+          text: 'On pass $j$, the key is equally likely to occupy any of $j$ positions in a random permutation. The expected number of shifts is $(j-1)/2$. Adding the final test gives $(j+1)/2$ tests. Summing over the passes yields quadratic growth.'
         },
         {
           type: 'heading',
@@ -743,12 +825,13 @@ const u1 = {
         },
         {
           type: 'paragraph',
-          text: 'For A = [4, 1, 7, 2, 6], the input size is n = 5. If we temporarily pretend every line cost is 1, the loop test happens 6 times and the body happens 5 times.'
+          text: 'For $A=[4,1,7,2,6]$, we have $n=5$. At one unit per line execution, the count is $1+6+5+1=13$. The returned sum is a different number.'
         },
         {
           type: 'table',
-          caption: 'Trace of SUM-ARRAY on [4, 1, 7, 2, 6]',
-          columns: ['Iteration', 'A[i]', 'total before', 'total after'],
+          caption: 'Trace the change in the running sum at line 3.',
+          columnStyles: ['subject', 'parameter', 'parameter', 'result'],
+          columns: ['Iteration $i$', '$A[i]$', 'Sum before', 'Sum after'],
           rows: [
             ['1', '4', '0', '4'],
             ['2', '1', '4', '5'],
@@ -766,14 +849,15 @@ const u1 = {
           type: 'callout',
           tone: 'proof',
           title: 'Claim',
-          text: 'SUM-ARRAY performs Θ(n) RAM operations under the unit-cost RAM model.'
+          text: 'SUM-ARRAY performs $\\Theta(n)$ operations in the unit-cost RAM model.'
         },
         {
           type: 'list',
+          ordered: true,
           items: [
-            'Upper bound: each loop iteration performs at most a constant number of RAM operations, and there are n iterations, plus constant setup and return work. Therefore T(n) <= a n + b for constants a, b.',
-            'Lower bound: the algorithm reads every array element once. Reading n elements already costs at least d n operations for some positive constant d.',
-            'Together, T(n) is O(n) and Ω(n), so T(n) is Θ(n).'
+            'A fixed number of operations per element and fixed overhead give $T(n)\\le an+b$ for positive constants $a,b$.',
+            'Reading all $n$ elements costs at least $dn$ for a fixed $d>0$.',
+            'The upper and lower bounds agree, so $T(n)=\\Theta(n)$.'
           ]
         },
         {
@@ -783,27 +867,28 @@ const u1 = {
         },
         {
           type: 'table',
-          caption: 'What the RAM model gives you',
-          columns: ['Question', 'Answer for SUM-ARRAY', 'Reason'],
+          caption: 'Use the loop bound to explain why the input values make no difference.',
+          columnStyles: ['subject', 'text', 'result'],
+          columns: ['Quantity', 'Reason', 'Answer'],
           rows: [
-            ['Input size', 'n', 'The array contains n elements.'],
-            ['Basic operation', 'read/add/store in the loop', 'Each is constant cost under the RAM model.'],
-            ['Best case', 'Θ(n)', 'Every element must be included in the sum.'],
-            ['Worst case', 'Θ(n)', 'The loop length is always n.'],
-            ['Extra space', 'O(1)', 'The algorithm stores total and i only.']
+            ['Input size', 'Count array elements.', '$n$'],
+            ['Basic operation', 'Read, add and store one word.', '$\\Theta(1)$'],
+            ['Best case', 'Every element contributes.', '$\\Theta(n)$'],
+            ['Worst case', 'The loop length is fixed.', '$\\Theta(n)$'],
+            ['Extra space', 'Keep a running sum and an index.', '$\\Theta(1)$']
           ]
         },
         {
           type: 'callout',
           tone: 'warning',
           title: 'Common mistakes',
-          text: 'Do not count each pseudocode line once. Count how many times it executes. Also remember that loop tests often happen n + 1 times, even though the loop body runs n times.'
+          text: 'Count executions, including the failed loop test. In SUM-ARRAY the body runs $n$ times and the test runs $n+1$ times.'
         },
         {
           type: 'callout',
           tone: 'proof',
-          title: 'A first lower bound: reading the input is Ω(n)',
-          text: 'Any algorithm that examines every element of an input of size n performs at least n primitive operations. Therefore no algorithm that must look at all n inputs can run in time o(n). This is why "Θ(n)" is the gold standard for problems where you must touch every element (sum, max, copy).'
+          title: 'A lower bound from reading the input',
+          text: 'Any algorithm that must read all $n$ elements needs $\\Omega(n)$ operations in this model. A linear scan therefore has optimal asymptotic time for summing an array.'
         },
         {
           type: 'heading',
@@ -812,25 +897,26 @@ const u1 = {
         },
         {
           type: 'paragraph',
-          text: 'Concrete RAM-operation counts make the difference between runtime classes feel real. A modern CPU does roughly 10⁹ primitive operations per second, so dividing the cell value by 10⁹ gives an estimate in seconds.'
+          text: 'Compare the counts for representative functions. As a thought experiment, suppose a machine could execute $10^9$ of these operations per second.'
         },
         {
           type: 'table',
-          caption: 'Approximate operation counts at common input sizes',
-          columns: ['n', 'log₂ n', 'n', 'n log₂ n', 'n²', '2ⁿ'],
+          caption: 'Logarithmic counts are rounded to the nearest integer. Large exponential counts are shown by order of magnitude.',
+          columnStyles: ['subject', 'parameter', 'parameter', 'parameter', 'parameter'],
+          columns: ['Input $n$', '$\\log_2 n$', '$n\\log_2 n$', '$n^2$', '$2^n$'],
           rows: [
-            ['10', '3', '10', '33', '100', '1 024'],
-            ['100', '7', '100', '664', '10 000', '~10³⁰'],
-            ['1 000', '10', '1 000', '~10⁴', '10⁶', '> 10³⁰⁰'],
-            ['1 000 000', '20', '10⁶', '~2·10⁷', '10¹²', 'overflows'],
-            ['10⁹', '30', '10⁹', '~3·10¹⁰', '10¹⁸', 'absurd']
+            ['$10$', '$3$', '$33$', '$100$', '$1{,}024$'],
+            ['$100$', '$7$', '$664$', '$10^4$', '$\\approx1.27\\cdot10^{30}$'],
+            ['$1{,}000$', '$10$', '$9{,}966$', '$10^6$', '$\\approx1.07\\cdot10^{301}$'],
+            ['$10^6$', '$20$', '$19{,}931{,}569$', '$10^{12}$', '$>10^{301029}$'],
+            ['$10^9$', '$30$', '$29{,}897{,}352{,}854$', '$10^{18}$', '$>10^{301029995}$']
           ]
         },
         {
           type: 'callout',
           tone: 'tip',
           title: 'Reading the table',
-          text: 'At n = 10⁶, an n² algorithm needs around 10¹² ops — roughly 17 minutes at 10⁹ ops/sec. An n log n algorithm finishes in under 0.1 seconds. The constants in the RAM cost formula change the multiplier, but they cannot close that gap.'
+          text: 'At $n=10^6$, a quadratic count of $10^{12}$ takes about $1{,}000$ seconds at our assumed rate. The $n\\log_2 n$ count takes about $0.02$ seconds. Actual implementations have different costs per operation.'
         },
         {
           type: 'heading',
@@ -843,21 +929,22 @@ const u1 = {
         },
         {
           type: 'table',
-          caption: 'Unit-cost RAM versus bit-cost RAM',
-          columns: ['Aspect', 'Unit-cost RAM (default)', 'Bit-cost RAM'],
+          caption: 'Compare the cost of operating on two $b$-bit integers. The word model assumes the operands and result fit.',
+          columnStyles: ['subject', 'text', 'text'],
+          columns: ['Operation', 'Unit-cost RAM', 'Bit operations'],
           rows: [
-            ['Word size', 'Words hold any value used by the algorithm.', 'A word holds one bit; an n-bit number takes n cells.'],
-            ['Add two integers a + b', 'Θ(1)', 'Θ(max(|a|, |b|)) bits.'],
-            ['Multiply two n-bit integers', 'Θ(1)', 'Θ(n²) with schoolbook; Θ(n log n) with FFT.'],
-            ['Comparison a < b', 'Θ(1)', 'Θ(max(|a|, |b|)).'],
-            ['When to use it', 'Algorithm analysis where input values fit a machine word.', 'Cryptography, big-integer arithmetic, primality testing.']
+            ['Basic storage unit', 'One machine word', 'One bit'],
+            ['Addition', '$\\Theta(1)$', '$\\Theta(b)$ with carry propagation'],
+            ['Multiplication', '$\\Theta(1)$ if provided', '$\\Theta(b^2)$ using schoolbook multiplication'],
+            ['Comparison', '$\\Theta(1)$', '$\\Theta(b)$ in the worst case'],
+            ['When to use it', 'Values fit in machine words.', 'Operand length grows with the input.']
           ]
         },
         {
           type: 'callout',
           tone: 'intuition',
           title: 'How to spot when the bit-cost model matters',
-          text: 'If your algorithm processes integers whose bit-length is part of the input size (RSA keys, factoring), use bit-cost. If your inputs are array elements that fit in 32 or 64 bits, the unit-cost RAM model is safe.'
+          text: 'When a value occupies many words, track its length as well as the number of values. For example, adding two thousand-digit numbers takes more work than adding two single digits.'
         },
         {
           type: 'heading',
@@ -866,13 +953,14 @@ const u1 = {
         },
         {
           type: 'list',
+          ordered: true,
           items: [
-            'Count the RAM cost of a loop that computes the maximum of A[1..n].',
-            'For a double loop with i = 1..n and j = 1..n, how many times does the body execute?',
-            'Explain why T(n) = 7n + 20 is Θ(n).',
-            'Give one example where a bit-cost model would matter more than the unit-cost RAM model.',
-            'Write the line-by-line RAM cost table for LINEAR-SEARCH(A, v) and give T(n) in the worst case.',
-            'A loop runs from i = 1 to n, and inside it another loop runs from j = i to n. Show that the body executes n(n+1)/2 times.'
+            'Count the cost of finding the maximum of $A[1\\ldots n]$.',
+            'Both loops run from $1$ to $n$. How often does the inner body execute?',
+            'Explain why $T(n)=7n+20$ is $\\Theta(n)$.',
+            'Give an example where a bit-cost model is more appropriate.',
+            'Write a line-count table for linear search and find its worst-case cost.',
+            'For $i=1,\\ldots,n$, the inner index runs from $i$ to $n$. Show that the body executes $n(n+1)/2$ times.'
           ]
         },
         { type: 'interactive', artifact: 'ram-cost-counter' },
@@ -884,19 +972,19 @@ const u1 = {
         {
           type: 'list',
           items: [
-            'The RAM model assigns unit cost to each primitive operation: arithmetic, comparison, assignment, array access, branching.',
-            'Total runtime is T(n) = sum over lines of (cost of line × number of times the line runs).',
-            'For nested loops, the inner-loop count usually depends on the outer index — sum it as an arithmetic series 1 + 2 + ... + n = n(n+1)/2 = Θ(n²).',
-            'Constants in T(n) are unavoidable but eventually dominated by the highest-order term — that is what asymptotic notation captures.',
-            'Any algorithm that must read its full input has Ω(n) cost: there is no way around it under the RAM model.',
-            'When integers grow with the input size (cryptography, big-number arithmetic), prefer the bit-cost model.'
+            'The RAM model assigns constant cost to each primitive operation.',
+            'Multiply each line cost by its execution count and add the contributions.',
+            'For a growing inner loop, the sum $1+2+\\cdots+n=n(n+1)/2$ gives quadratic work.',
+            'The highest-order term determines asymptotic growth for a polynomial with positive leading coefficient.',
+            'Reading all $n$ elements costs $\\Omega(n)$.',
+            'Count bit operations when numbers no longer fit in machine words.'
           ]
         },
         {
           type: 'callout',
           tone: 'tip',
           title: 'You are ready for the next lesson',
-          text: 'Lesson 3 puts the RAM-counting machinery to work on insertion sort: a real algorithm whose best- and worst-case runtimes differ by a full factor of n.'
+          text: 'Lesson 3 uses these counts to explain why insertion sort can take linear or quadratic time depending on input order.'
         }
       ],
       content: teachingArc({
@@ -914,7 +1002,7 @@ const u1 = {
       }),
       practice: [
         mcq('algods-u1-l2-q1', 'In the RAM model, what is the cost of a single comparison between two machine-word integers?',
-          ['Θ(log n)', 'Θ(1)', 'Θ(n)', 'It depends on the bit length.'],
+          ['$\\Theta(\\log n)$', '$\\Theta(1)$', '$\\Theta(n)$', 'It depends on the bit length.'],
           1, 'Each primitive RAM operation costs unit time, regardless of the value of the operands (within machine-word size).'),
         mcq('algods-u1-l2-q2', 'Which of these is the RAM model NOT suited for as-is?',
           ['Counting comparisons in a sort.', 'Modeling the cost of CPU caches.', 'Worst-case time of insertion sort.', 'Analysing array index arithmetic.'],
@@ -940,7 +1028,7 @@ const u1 = {
           type: 'diagram',
           layout: 'paired',
           title: 'Where does the last key belong?',
-          caption: 'At j = 6 the first five values are in order. Saving the key lets the algorithm shift larger values one place to the right without losing the 3.',
+          caption: 'At $j=6$ the first five values are in order. Saving the key lets the algorithm shift larger values one place to the right without losing the $3$.',
           svg: diagrams.prefix
         },
         {
@@ -955,18 +1043,18 @@ const u1 = {
         {
           type: 'list',
           items: [
-            'It is correct on every input — provable, not just empirical.',
-            'It is in-place: it uses Θ(1) extra memory beyond the input array.',
-            'It is stable: equal keys keep their original relative order, which matters when sorting records by multiple fields.',
-            'It is online: it can sort an array as elements arrive one at a time, without seeing the full input first.',
-            'It is fast on small or nearly-sorted inputs, which is why production sorts (Java, .NET, V8) switch to insertion sort once a recursive subarray drops below ~16 elements.'
+            'A loop invariant explains why the result is correct for every input.',
+            'Insertion sort works in place and uses $\\Theta(1)$ extra space.',
+            'It is stable. Equal keys keep their original relative order.',
+            'It can accept elements one at a time and maintain a sorted sequence.',
+            'It works well on short arrays and on inputs with few inversions.'
           ]
         },
         {
           type: 'callout',
           tone: 'tip',
           title: 'Where you have already seen it',
-          text: 'Most hybrid sorts — Timsort (Python, Java), introsort (C++ STL), pdqsort (Rust) — call insertion sort on the small subarrays inside their recursion. The reason is the small constant factor: at n ≤ 16, Θ(n²) operations on insertion sort beat Θ(n log n) operations on merge or quicksort.'
+          text: 'Hybrid sorts often use insertion sort on small subarrays. The crossover depends on the implementation, the data and the hardware. Growth rates alone cannot give a universal cutoff.'
         },
         {
           type: 'heading',
@@ -976,12 +1064,12 @@ const u1 = {
         {
           type: 'list',
           items: [
-            'Sorting problem: given A[1..n], rearrange the elements so that A[1] <= A[2] <= ... <= A[n].',
-            'Permutation requirement: the output must contain exactly the original elements, only possibly in a different order.',
-            'Sorted prefix: at iteration j, A[1..j-1] is already sorted.',
-            'Key: the element A[j] currently being inserted into the sorted prefix.',
-            'In-place algorithm: uses only O(1) extra memory beyond the array.',
-            'Stable algorithm: equal keys keep their original relative order.'
+            'The output must satisfy $A[1]\\le A[2]\\le\\cdots\\le A[n]$.',
+            'A permutation keeps every original element with its original multiplicity.',
+            'At the start of pass $j$, the prefix $A[1\\ldots j-1]$ is sorted.',
+            'The key is the value of $A[j]$ saved before any shifts.',
+            'An in-place insertion sort uses only $O(1)$ extra memory.',
+            'A stable sort preserves the relative order of equal keys.'
           ]
         },
         {
@@ -1003,14 +1091,14 @@ const u1 = {
           type: 'diagram',
           layout: 'paired',
           title: 'Insertion sort, one pass at a time',
-          caption: 'The underline marks the sorted prefix and the highlighted cell shows where the key landed. The prefix grows even on pass j = 4, when no value shifts.',
+          caption: 'The underline marks the sorted prefix and the highlighted cell shows where the key landed. The prefix grows even on pass $j=4$, when no value shifts.',
           svg: diagrams.passes
         },
         {
           type: 'callout',
           tone: 'intuition',
           title: 'Watch the prefix grow',
-          text: 'Each pass adds one cell to the sorted prefix. After n − 1 passes the prefix covers the entire array. The interactive visualizer at the bottom of the lesson lets you step through this on your own input.'
+          text: 'Each pass adds one cell to the sorted prefix. For $n\\ge1$, the prefix covers the entire array after $n-1$ passes. Try your own input in the visualizer below.'
         },
         {
           type: 'heading',
@@ -1019,31 +1107,19 @@ const u1 = {
         },
         {
           type: 'paragraph',
-          text: 'For every position j from 2 to n, insertion sort assumes the prefix A[1..j-1] is sorted. It stores A[j] as key, shifts every larger prefix element one position to the right, and writes key into the open position.'
+          text: 'For each $j$ from $2$ through $n$, save $A[j]$ as the key. Shift larger elements in $A[1\\ldots j-1]$ one place right. Write the key into the gap.'
         },
         {
           type: 'heading',
           text: 'Step-by-step algorithm',
           level: 2
         },
-        {
-          type: 'code',
-          title: 'INSERTION-SORT(A)',
-          language: 'pseudocode',
-          code: `INSERTION-SORT(A)
-  for j = 2 to A.length
-      key = A[j]
-      i = j - 1
-      while i > 0 and A[i] > key
-          A[i + 1] = A[i]
-          i = i - 1
-      A[i + 1] = key`
-        },
+        introAlgorithms.insertion,
         {
           type: 'callout',
           tone: 'tip',
           title: 'Why the comparison is strict',
-          text: 'The test is A[i] > key, not A[i] >= key. That means equal elements are not shifted past each other, which is why insertion sort is stable.'
+          text: 'The test $A[i]>\\mathrm{key}$ stops at an equal value. That leaves earlier equal keys ahead of the new one and preserves stability.'
         },
         {
           type: 'heading',
@@ -1052,32 +1128,34 @@ const u1 = {
         },
         {
           type: 'paragraph',
-          text: 'Trace INSERTION-SORT on A = [5, 2, 4, 6, 1, 3]. Each row shows the array after the key has been inserted.'
+          text: 'Trace insertion sort on $A=[5,2,4,6,1,3]$. Predict the array after each insertion.'
         },
         {
           type: 'table',
-          caption: 'Insertion sort trace',
-          columns: ['Outer step', 'Key', 'What shifts?', 'Array after insertion'],
+          caption: 'The prefix gains one element per pass. The shift counts sum to $1+1+0+4+3=9$.',
+          columnStyles: ['subject', 'parameter', 'text', 'result'],
+          columns: ['Pass', 'Key', 'Values shifted right', 'Array after insertion'],
           rows: [
-            ['Start', '-', '-', '[5, 2, 4, 6, 1, 3]'],
-            ['j = 2', '2', '5 shifts right', '[2, 5, 4, 6, 1, 3]'],
-            ['j = 3', '4', '5 shifts right', '[2, 4, 5, 6, 1, 3]'],
-            ['j = 4', '6', 'nothing shifts', '[2, 4, 5, 6, 1, 3]'],
-            ['j = 5', '1', '6, 5, 4, 2 shift right', '[1, 2, 4, 5, 6, 3]'],
-            ['j = 6', '3', '6, 5, 4 shift right', '[1, 2, 3, 4, 5, 6]']
+            ['Start', '—', '—', '$[5,2,4,6,1,3]$'],
+            ['$j=2$', '$2$', '$5$', '$[2,5,4,6,1,3]$'],
+            ['$j=3$', '$4$', '$5$', '$[2,4,5,6,1,3]$'],
+            ['$j=4$', '$6$', 'None', '$[2,4,5,6,1,3]$'],
+            ['$j=5$', '$1$', '$6,5,4,2$', '$[1,2,4,5,6,3]$'],
+            ['$j=6$', '$3$', '$6,5,4$', '$[1,2,3,4,5,6]$']
           ]
         },
         {
           type: 'table',
-          caption: 'Zoom in on j = 5, key = 1',
-          columns: ['Action', 'i', 'Array state'],
+          caption: 'During pass $j=5$, keep the key $1$ in a separate variable. Duplicate values in the array are temporary.',
+          columnStyles: ['subject', 'parameter', 'result'],
+          columns: ['Action', 'Index $i$', 'Array contents'],
           rows: [
-            ['Store key = 1', '4', '[2, 4, 5, 6, _, 3]'],
-            ['6 > 1, shift 6', '3', '[2, 4, 5, 6, 6, 3]'],
-            ['5 > 1, shift 5', '2', '[2, 4, 5, 5, 6, 3]'],
-            ['4 > 1, shift 4', '1', '[2, 4, 4, 5, 6, 3]'],
-            ['2 > 1, shift 2', '0', '[2, 2, 4, 5, 6, 3]'],
-            ['Insert key at A[1]', '-', '[1, 2, 4, 5, 6, 3]']
+            ['Save the key', '$4$', '$[2,4,5,6,1,3]$'],
+            ['Shift $6$ right', '$3$', '$[2,4,5,6,6,3]$'],
+            ['Shift $5$ right', '$2$', '$[2,4,5,5,6,3]$'],
+            ['Shift $4$ right', '$1$', '$[2,4,4,5,6,3]$'],
+            ['Shift $2$ right', '$0$', '$[2,2,4,5,6,3]$'],
+            ['Write $1$ at $A[1]$', '$0$', '$[1,2,4,5,6,3]$']
           ]
         },
         {
@@ -1089,14 +1167,15 @@ const u1 = {
           type: 'callout',
           tone: 'proof',
           title: 'Outer-loop invariant',
-          text: 'At the start of each outer-loop iteration with index j, the subarray A[1..j-1] contains the original elements from positions 1 through j-1, but in sorted order.'
+          text: 'At the start of pass $j$, the prefix $A[1\\ldots j-1]$ is a sorted permutation of the original first $j-1$ elements.'
         },
         {
           type: 'list',
+          ordered: true,
           items: [
-            'Initialization: before the first iteration, j = 2, and A[1..1] has one element. A one-element array is sorted and is a permutation of itself.',
-            'Maintenance: assume A[1..j-1] is sorted. The while-loop shifts exactly the elements greater than key one position right. Elements <= key remain to its left, elements > key move to its right, and key is inserted into the gap. Therefore A[1..j] is sorted and contains the original first j elements.',
-            'Termination: the loop ends after j = n. The invariant then gives that A[1..n] is sorted and contains exactly the original elements. That is the sorting specification.'
+            'Initialize at $j=2$. The first element is a sorted permutation of itself. An empty array needs no work.',
+            'Shift only the values greater than the saved key. Inserting the key into the gap gives a sorted prefix of length $j$ with every original value preserved.',
+            'After the last pass, $j=n+1$. The prefix is the entire array, so it meets both sorting requirements.'
           ]
         },
         {
@@ -1112,35 +1191,40 @@ const u1 = {
         },
         {
           type: 'paragraph',
-          text: 'Let t_j be the number of times the while-condition is tested during outer iteration j. The value of t_j depends on how far key moves left.'
+          text: 'Let $t_j$ count all tests of the inner loop on pass $j$. For $s$ shifts, there are $s+1$ tests, including the final failed test.'
         },
         {
           type: 'formula',
-          latex: 'T(n) = a n + b \\sum_{j=2}^{n} t_j + c',
+          latex: 'T=a n+b\\sum_{j=2}^{n}t_j+c',
           display: true,
-          caption: 'The constants hide the fixed RAM costs of assignments, comparisons, and loop control.'
+          caption: 'Group the fixed line costs from the RAM lesson. The test count is the part that depends on the input order.'
         },
         {
           type: 'table',
-          caption: 'Best, worst, and average cases',
-          columns: ['Case', 'Input pattern', 'Behavior of t_j', 'Runtime'],
+          caption: 'Use distinct keys for the reverse and random cases. The average is over equally likely permutations.',
+          columnStyles: ['subject', 'text', 'parameter', 'result'],
+          columns: ['Case', 'Input', 'Tests per pass', 'Time'],
           rows: [
-            ['Best case', 'Already sorted', 't_j = 1', 'Θ(n)'],
-            ['Worst case', 'Reverse sorted', 't_j = j', 'Θ(n²)'],
-            ['Average case', 'Random order', 'about j/2 shifts on average', 'Θ(n²)']
+            ['Best', 'Already sorted', '$t_j=1$', '$\\Theta(n)$'],
+            ['Worst', 'Reverse sorted', '$t_j=j$', '$\\Theta(n^2)$'],
+            ['Average', 'Random order', '$\\mathbb E[t_j]=(j+1)/2$', '$\\Theta(n^2)$']
           ]
         },
         {
-          type: 'formula',
-          latex: '\\sum_{j=2}^{n} (j - 1) = \\frac{n(n-1)}{2} = \\Theta(n^{2})',
-          display: true,
-          caption: 'Reverse-sorted input forces the maximum possible number of shifts.'
+          type: 'derivation',
+          title: 'Count the worst-case shifts',
+          steps: [
+            { latex: 's_j=j-1', note: 'On a strictly decreasing input, the key passes every earlier element.' },
+            { latex: '\\sum_{j=2}^{n}s_j=1+2+\\cdots+(n-1)', note: 'Add the shifts across the $n-1$ passes.' },
+            { latex: '\\sum_{j=2}^{n}s_j=\\frac{n(n-1)}{2}', note: 'The sum counts every pair of indices exactly once.' },
+            { latex: 'T_{\\mathrm{worst}}(n)=\\Theta(n^2)', note: 'Each shift costs a constant. The remaining loop overhead is linear.' }
+          ]
         },
         {
           type: 'formula',
           latex: 'T(n) = \\Theta(n + I)',
           display: true,
-          caption: 'A sharper view: I is the number of inversions. Nearly sorted inputs have few inversions.'
+          caption: 'Count inversions $I$ to describe the actual input more precisely.'
         },
         {
           type: 'heading',
@@ -1149,74 +1233,77 @@ const u1 = {
         },
         {
           type: 'paragraph',
-          text: 'An inversion is a pair of indices (i, j) with i < j but A[i] > A[j] — that is, two elements out of order relative to each other. The number of inversions, I, captures exactly how unsorted the array is.'
+          text: 'An inversion is an out-of-order pair. The earlier element is strictly larger than the later one. Equal keys contribute zero inversions.'
         },
         {
           type: 'formula',
-          latex: 'I = \\#\\{(i, j) : 1 \\le i < j \\le n,\\ A[i] > A[j]\\}',
+          latex: 'I=\\sum_{1\\le i<j\\le n}\\mathbf 1\\{A[i]>A[j]\\}',
           display: true,
-          caption: 'Formal definition of inversion count.'
+          caption: 'Add one for each pair with $i<j$ and $A[i]>A[j]$. Each other pair contributes zero.'
         },
         {
           type: 'table',
-          caption: 'Inversion count for some inputs',
-          columns: ['Input', 'Inversions', 'Why'],
+          caption: 'Count the out-of-order pairs in each array. The middle column lists pairs by value.',
+          columnStyles: ['subject', 'text', 'result'],
+          columns: ['Input', 'Inverted pairs', 'Count'],
           rows: [
-            ['[1, 2, 3, 4]', '0', 'Already sorted — no out-of-order pair.'],
-            ['[2, 1, 3, 4]', '1', 'Only the pair (2, 1) is out of order.'],
-            ['[3, 1, 2]', '2', 'Pairs (3, 1) and (3, 2) are inverted.'],
-            ['[4, 3, 2, 1]', '6', 'Reverse-sorted: every pair is inverted = n(n−1)/2.']
+            ['$[1,2,3,4]$', 'None', '$0$'],
+            ['$[2,1,3,4]$', '$(2,1)$', '$1$'],
+            ['$[3,1,2]$', '$(3,1)$ and $(3,2)$', '$2$'],
+            ['$[4,3,2,1]$', 'Every pair', '$6$']
           ]
         },
         {
           type: 'callout',
           tone: 'proof',
-          title: 'Why insertion sort runs in Θ(n + I) time',
-          text: 'Each shift inside the inner while-loop fixes exactly one inversion: it moves a larger value past a smaller value. Therefore the total number of shifts equals I. The outer loop adds Θ(n) bookkeeping. Hence T(n) = Θ(n + I). Best case I = 0 gives Θ(n); worst case I = n(n−1)/2 gives Θ(n²).'
+          title: 'One shift per inversion',
+          text: 'Each shift moves one larger value past the saved key. Across all passes there are exactly $I$ shifts, plus $\\Theta(n)$ bookkeeping. Thus $T=\\Theta(n+I)$. Sorted input has $I=0$ and reverse-sorted distinct input has $I=n(n-1)/2$.'
         },
         {
           type: 'callout',
           tone: 'intuition',
           title: 'Practical consequence',
-          text: 'If you have an array that is already mostly sorted (only k elements out of place), insertion sort runs in Θ(n + k·n) ≈ Θ(n) when k is small. This is why hybrid sorts switch to insertion sort once a subarray becomes "nearly sorted" or short.'
+          text: 'If the number of inversions is $O(n)$, insertion sort takes $\\Theta(n)$ time. Even moving a single element across the entire array adds only $n-1$ inversions to an otherwise sorted input.'
         },
         {
           type: 'heading',
-          text: 'Comparison with other Θ(n²) sorts',
+          text: 'Comparing three elementary sorts',
           level: 3
         },
         {
           type: 'table',
-          caption: 'Insertion sort, bubble sort, selection sort',
+          caption: 'Assume standard in-place versions, bubble sort with early exit and random permutations of distinct keys for averages.',
+          columnStyles: ['subject', 'text', 'text', 'text'],
           columns: ['Property', 'Insertion sort', 'Bubble sort', 'Selection sort'],
           rows: [
-            ['Best-case time', 'Θ(n)', 'Θ(n)', 'Θ(n²)'],
-            ['Worst-case time', 'Θ(n²)', 'Θ(n²)', 'Θ(n²)'],
-            ['Average-case time', 'Θ(n²)', 'Θ(n²)', 'Θ(n²)'],
-            ['In-place', 'Yes', 'Yes', 'Yes'],
-            ['Stable', 'Yes', 'Yes', 'No (in standard form)'],
-            ['Adaptive (faster on near-sorted)', 'Yes', 'Yes (with early-exit flag)', 'No'],
-            ['Number of writes (worst case)', 'Θ(n²)', 'Θ(n²)', 'Θ(n)'],
-            ['Used in production?', 'Yes (small subarrays)', 'No (only didactic)', 'Rarely (when writes are expensive)']
+            ['Best time', '$\\Theta(n)$', '$\\Theta(n)$', '$\\Theta(n^2)$'],
+            ['Worst time', '$\\Theta(n^2)$', '$\\Theta(n^2)$', '$\\Theta(n^2)$'],
+            ['Average time', '$\\Theta(n^2)$', '$\\Theta(n^2)$', '$\\Theta(n^2)$'],
+            ['In place', 'Yes', 'Yes', 'Yes'],
+            ['Stable', 'Yes', 'Yes', 'No'],
+            ['Adapts to order', 'Work tracks inversions.', 'Stops after a pass with no swaps.', 'Scans every suffix.'],
+            ['Worst-case writes', '$\\Theta(n^2)$', '$\\Theta(n^2)$', '$\\Theta(n)$'],
+            ['Typical use', 'Small subarrays', 'Teaching adjacent swaps', 'Minimizing writes']
           ]
         },
         {
           type: 'callout',
           tone: 'tip',
           title: 'When selection sort wins',
-          text: 'Selection sort always performs Θ(n) writes, regardless of input. On hardware where writes are far more expensive than reads (flash memory, slow remote storage), selection sort can outperform insertion sort.'
+          text: 'Standard selection sort makes at most $n-1$ swaps. When writes cost much more than comparisons, this can outweigh the cost of scanning each suffix.'
         },
         {
           type: 'table',
-          caption: 'Properties to memorize',
+          caption: 'Test your recall of insertion sort. Assume a uniformly random permutation for the average.',
+          columnStyles: ['subject', 'result'],
           columns: ['Property', 'Insertion sort'],
           rows: [
-            ['Best-case time', 'Θ(n)'],
-            ['Worst-case time', 'Θ(n²)'],
-            ['Average-case time', 'Θ(n²)'],
-            ['Extra space', 'O(1)'],
-            ['Stable?', 'Yes'],
-            ['In-place?', 'Yes']
+            ['Best time', '$\\Theta(n)$'],
+            ['Worst time', '$\\Theta(n^2)$'],
+            ['Average time', '$\\Theta(n^2)$'],
+            ['Extra space', '$\\Theta(1)$'],
+            ['Stable', 'Yes'],
+            ['In place', 'Yes']
           ]
         },
         {
@@ -1240,21 +1327,22 @@ const u1 = {
         },
         {
           type: 'list',
+          ordered: true,
           items: [
-            'Trace INSERTION-SORT on [3, 1, 4, 1, 5]. Write the array after each outer iteration.',
-            'Modify the pseudocode to sort in non-increasing order.',
-            'State the loop invariant for the non-increasing version.',
-            'Count the exact number of comparisons on [6, 5, 4, 3, 2, 1].',
-            'Explain why replacing A[i] > key with A[i] >= key breaks stability.',
-            'Count the inversions in [3, 1, 4, 1, 5, 9, 2, 6] and verify the inner-loop shift count matches.',
-            'Show that insertion sort is "online": describe what happens if a new element is appended to an already-sorted A and you call the inner-loop one more time on it.'
+            'Trace insertion sort on $[3,1,4,1,5]$. Record each outer pass.',
+            'Modify the comparison to sort in nonincreasing order.',
+            'State the invariant for that version.',
+            'Count the comparisons between array values and the key on $[6,5,4,3,2,1]$.',
+            'Explain why using $A[i]\\ge\\mathrm{key}$ breaks stability.',
+            'Count inversions in $[3,1,4,1,5,9,2,6]$. Check that the shift count agrees.',
+            'Append an item to an already sorted array and describe the next insertion.'
           ]
         },
         {
           type: 'callout',
           tone: 'tip',
           title: 'Online algorithm — a useful side property',
-          text: 'A streaming application can call the inner shift-and-insert routine on each new element as it arrives, with no need to wait for the full input. The cost per insertion is O(n) in the worst case, so n insertions total Θ(n²) — the same as standard insertion sort, but distributed in real time.'
+          text: 'Appending a new element needs just one more insertion. With $n$ existing elements the worst cost of that insertion is $\\Theta(n)$. Building the sequence this way takes $\\Theta(n^2)$ time in the worst case.'
         },
         { type: 'interactive', artifact: 'insertion-sort-viz' },
         {
@@ -1265,12 +1353,12 @@ const u1 = {
         {
           type: 'list',
           items: [
-            'Insertion sort grows a sorted prefix one element at a time by shifting larger values right and dropping the new key into the gap.',
-            'Loop invariant: at the start of outer iteration j, A[1..j−1] is a sorted permutation of the original first j−1 elements.',
-            'Best-case Θ(n) on already sorted input; worst-case Θ(n²) on reverse-sorted input; average Θ(n²) on uniform random input.',
-            'Tighter bound: T(n) = Θ(n + I), where I is the number of inversions.',
-            'In-place (Θ(1) extra space), stable (strict comparison), online (works as elements stream in).',
-            'Used in production hybrid sorts as the base case for short subarrays — the small constants beat Θ(n log n) under that threshold.'
+            'Insertion sort shifts larger values right to make space for the next key.',
+            'Before pass $j$, the first $j-1$ entries are a sorted permutation of the original prefix.',
+            'Sorted input costs $\\Theta(n)$. The worst case and the average over random permutations both cost $\\Theta(n^2)$.',
+            'The input-sensitive bound is $\\Theta(n+I)$ for $I$ inversions.',
+            'The algorithm is stable, works online and uses $\\Theta(1)$ extra space.',
+            'Hybrid sorting algorithms often use insertion sort for short subarrays.'
           ]
         },
         {
@@ -1294,15 +1382,15 @@ const u1 = {
         practice: 'modify insertion sort to sort in non-increasing order and re-prove correctness.'
       }),
       practice: [
-        mcq('algods-u1-l3-q1', 'What input gives insertion sort its worst case?',
-          ['Already sorted.', 'Reverse sorted.', 'All equal.', 'Random.'],
-          1, 'Reverse-sorted input forces the inner loop to shift every previous element on every outer iteration: Θ(n²).'),
+        mcq('algods-u1-l3-q1', 'Which ordering of distinct keys gives the worst case for insertion sort?',
+          ['Already sorted.', 'Reverse sorted.', 'Every adjacent pair is swapped in an otherwise sorted array of at least four keys.', 'Only the last two elements are exchanged in an otherwise sorted array of at least four keys.'],
+          1, 'Every key in strictly decreasing order shifts past all previous elements, giving $\\Theta(n^2)$ time.'),
         mcq('algods-u1-l3-q2', 'Is insertion sort stable?',
-          ['Yes, because the inner test is strict (A[i] > key).', 'No, swapping equal keys reorders them.', 'Only when the input has unique keys.', 'Only on sorted inputs.'],
-          0, 'The strict comparison ensures equal keys do not pass each other, so insertion sort is stable.'),
-        mcq('algods-u1-l3-q3', 'Best-case time of insertion sort on already-sorted input?',
-          ['Θ(n²)', 'Θ(n log n)', 'Θ(n)', 'Θ(1)'],
-          2, 'On sorted input the inner while-test fails immediately; we still scan once over n elements.')
+          ['Yes, because the test is $A[i]>\\mathrm{key}$.', 'No, it reorders equal keys.', 'Only when every key differs.', 'Only on sorted inputs.'],
+          0, 'The strict comparison leaves earlier equal keys in front of later ones.'),
+        mcq('algods-u1-l3-q3', 'What is the running time on sorted input?',
+          ['$\\Theta(n^2)$', '$\\Theta(n\\log n)$', '$\\Theta(n)$', '$\\Theta(1)$'],
+          2, 'Each inner test fails immediately. The outer loop still makes $n-1$ passes.')
       ]
     },
     {
@@ -1318,13 +1406,13 @@ const u1 = {
         },
         {
           type: 'paragraph',
-          text: 'A loop invariant is the standard proof tool for showing that an iterative algorithm is correct. It is a statement that stays true every time the loop repeats. If it is true before the loop, preserved by one iteration, and strong enough when the loop stops, then the algorithm is correct.'
+          text: 'A loop invariant is a statement that holds every time control reaches the loop test. To prove correctness, establish it at the start, preserve it across each iteration and use it to justify the result at exit. Also show that the loop eventually stops.'
         },
         {
           type: 'diagram',
           layout: 'paired',
           title: 'Why the maximum stays correct',
-          caption: 'At the start of iteration i, best is the maximum of A[1..i−1]. The highlighted prefix shows which values the claim already covers.',
+          caption: 'At the start of iteration $i$, $\\mathrm{best}$ is the maximum of $A[1\\ldots i-1]$. The highlighted prefix shows which values the claim already covers.',
           svg: diagrams.invariant
         },
         {
@@ -1338,13 +1426,14 @@ const u1 = {
         },
         {
           type: 'table',
-          caption: 'Side by side: induction vs loop invariants',
-          columns: ['Step', 'Mathematical induction', 'Loop-invariant proof'],
+          caption: 'Compare induction on a number with induction on the number of completed iterations.',
+          columnStyles: ['subject', 'text', 'text'],
+          columns: ['Proof step', 'Mathematical induction', 'Loop proof'],
           rows: [
-            ['Statement', 'P(n) is true for all n ≥ 1.', 'Invariant I holds at the top of every iteration.'],
-            ['Base case', 'P(1) is true.', 'Initialization: I holds before iteration 1.'],
-            ['Inductive step', 'Assume P(k); prove P(k+1).', 'Maintenance: assume I before iteration k; show I before iteration k+1.'],
-            ['Conclusion', 'P(n) for all n ≥ 1.', 'I holds when the loop exits — combined with the exit condition this gives the postcondition (Termination).']
+            ['Statement', '$P(k)$ for every integer $k\\ge1$', 'The invariant holds at each loop test.'],
+            ['Base', 'Prove $P(1)$.', 'Establish the invariant before the first test.'],
+            ['Step', 'Assume $P(k)$ and prove $P(k+1)$.', 'Use the invariant and guard to show that one iteration preserves the invariant.'],
+            ['Conclusion', '$P(k)$ holds for all $k\\ge1$.', 'Combine the invariant with the exit condition. Prove separately that execution reaches an exit.']
           ]
         },
         {
@@ -1386,13 +1475,14 @@ const u1 = {
         },
         {
           type: 'table',
-          caption: 'Invariant intuition by algorithm',
-          columns: ['Algorithm', 'Processed part', 'Typical invariant'],
+          caption: 'The processed prefix ends just before the current index. Identify what the loop has established so far.',
+          columnStyles: ['subject', 'text', 'result'],
+          columns: ['Algorithm', 'Processed part', 'Invariant'],
           rows: [
-            ['Find maximum', 'A[1..i-1]', 'best is the maximum of A[1..i-1]'],
-            ['Linear search', 'A[1..i-1]', 'v does not appear in A[1..i-1]'],
-            ['Insertion sort', 'A[1..j-1]', 'A[1..j-1] is sorted and contains the original prefix elements'],
-            ['Sum array', 'A[1..i-1]', 'total equals the sum of A[1..i-1]']
+            ['Maximum', '$A[1\\ldots i-1]$', '$\\mathrm{best}$ is the largest prefix value.'],
+            ['Linear search', '$A[1\\ldots i-1]$', 'The prefix contains no copy of $v$.'],
+            ['Insertion sort', '$A[1\\ldots j-1]$', 'The prefix is a sorted permutation of its original values.'],
+            ['Array sum', '$A[1\\ldots i-1]$', 'The running sum equals the sum of the prefix.']
           ]
         },
         {
@@ -1402,19 +1492,17 @@ const u1 = {
         },
         {
           type: 'paragraph',
-          text: 'Let I(k) be the invariant before iteration k. A loop-invariant proof has the same shape as induction.'
+          text: 'Write $I(k)$ for the invariant at test $k$ and $G(k)$ for the condition that allows another iteration. For a loop that exits through its test, use the following proof structure.'
         },
         {
-          type: 'formula',
-          latex: 'I(1) quad text{and} quad forall k, I(k) Rightarrow I(k+1)',
-          display: true,
-          caption: 'Initialization is the base case. Maintenance is the inductive step.'
-        },
-        {
-          type: 'formula',
-          latex: 'I(m) land text{loop exits} Rightarrow text{postcondition}',
-          display: true,
-          caption: 'Termination connects the invariant to the algorithm specification.'
+          type: 'derivation',
+          title: 'From a loop test to a proof',
+          steps: [
+            { latex: 'I(1)', note: 'Establish the invariant before the first loop test.' },
+            { latex: 'I(k)\\land G(k)\\Rightarrow I(k+1)', note: 'Assume the invariant and a true guard. Prove that running the body restores the invariant at the next test.' },
+            { latex: '0\\le V(k+1)<V(k)', note: 'For a nonnegative integer measure $V$, strict decrease on each iteration guarantees termination.' },
+            { latex: 'I(m)\\land\\neg G(m)\\Rightarrow Q', note: 'At the final test $m$, prove the required postcondition $Q$. Justify any early returns separately.' }
+          ]
         },
         {
           type: 'heading',
@@ -1423,13 +1511,14 @@ const u1 = {
         },
         {
           type: 'list',
+          ordered: true,
           items: [
-            'Write the precondition: what is true about the input before the algorithm starts?',
-            'Write the postcondition: what must be true when the algorithm returns?',
-            'Identify the processed part of the input at the top of the loop.',
-            'State an invariant about that processed part.',
-            'Prove initialization, maintenance, and termination in that order.',
-            'Check that the invariant is not too weak at termination.'
+            'State what the input must satisfy.',
+            'State the result the procedure must return.',
+            'Identify the processed part at the top of each iteration.',
+            'Write an invariant about that part.',
+            'Prove initialization and maintenance.',
+            'Prove that the loop terminates and that every exit satisfies the postcondition.'
           ]
         },
         {
@@ -1439,41 +1528,34 @@ const u1 = {
         },
         {
           type: 'paragraph',
-          text: 'LINEAR-SEARCH returns the first index i such that A[i] = v, or NIL if v does not occur.'
+          text: 'Linear search returns the first index $i$ with $A[i]=v$, or NIL when $v$ is absent.'
         },
-        {
-          type: 'code',
-          title: 'LINEAR-SEARCH(A, v)',
-          language: 'pseudocode',
-          code: `LINEAR-SEARCH(A, v)
-  for i = 1 to A.length
-      if A[i] == v
-          return i
-  return NIL`
-        },
+        introAlgorithms.linear,
         {
           type: 'callout',
           tone: 'proof',
           title: 'Invariant',
-          text: 'At the start of each iteration with index i, the value v does not appear in A[1..i-1].'
+          text: 'At the start of iteration $i$, the target $v$ does not appear in $A[1\\ldots i-1]$.'
         },
         {
           type: 'list',
+          ordered: true,
           items: [
-            'Initialization: before i = 1, the prefix A[1..0] is empty, so v does not appear there.',
-            'Maintenance: assume v does not appear in A[1..i-1]. If A[i] = v, the algorithm returns correctly. If A[i] != v, then v does not appear in A[1..i], so the invariant holds for the next iteration.',
-            'Termination: if the loop finishes, every element A[1..n] was checked and none equaled v. Returning NIL is correct.'
+            'Before $i=1$, the prefix is empty. The claim holds automatically.',
+            'If $A[i]=v$, this is the first match. Otherwise the extended prefix $A[1\\ldots i]$ still contains no match.',
+            'The scan visits at most $n$ positions. If it finishes without returning, every comparison failed and NIL is correct.'
           ]
         },
         {
           type: 'table',
-          caption: 'Trace of LINEAR-SEARCH([4, 8, 1, 6], 6)',
-          columns: ['Iteration', 'Checked value', 'Invariant before iteration', 'Action'],
+          caption: 'Search $[4,8,1,6]$ for $6$. Read the prefix before checking the next value.',
+          columnStyles: ['subject', 'parameter', 'text', 'result'],
+          columns: ['Index $i$', '$A[i]$', 'Prefix known to exclude $6$', 'Action'],
           rows: [
-            ['i = 1', '4', '6 is not in empty prefix', 'continue'],
-            ['i = 2', '8', '6 is not in [4]', 'continue'],
-            ['i = 3', '1', '6 is not in [4, 8]', 'continue'],
-            ['i = 4', '6', '6 is not in [4, 8, 1]', 'return 4']
+            ['$1$', '$4$', 'Empty', 'Continue'],
+            ['$2$', '$8$', '$[4]$', 'Continue'],
+            ['$3$', '$1$', '$[4,8]$', 'Continue'],
+            ['$4$', '$6$', '$[4,8,1]$', 'Return index $4$']
           ]
         },
         {
@@ -1481,29 +1563,20 @@ const u1 = {
           text: 'Worked example: maximum search',
           level: 2
         },
-        {
-          type: 'code',
-          title: 'MAXIMUM(A)',
-          language: 'pseudocode',
-          code: `MAXIMUM(A)
-  best = A[1]
-  for i = 2 to A.length
-      if A[i] > best
-          best = A[i]
-  return best`
-        },
+        introAlgorithms.maximum,
         {
           type: 'callout',
           tone: 'proof',
           title: 'Invariant',
-          text: 'At the start of each iteration with index i, best is the maximum value in A[1..i-1].'
+          text: 'On a nonempty array, $\\mathrm{best}$ is the maximum of $A[1\\ldots i-1]$ before each test at index $i$.'
         },
         {
           type: 'list',
+          ordered: true,
           items: [
-            'Initialization: before i = 2, best = A[1], so best is the maximum of A[1..1].',
-            'Maintenance: if A[i] > best, update best to A[i]; otherwise keep best. In both cases best is the maximum of A[1..i].',
-            'Termination: after the final iteration, best is the maximum of A[1..n], so returning best is correct.'
+            'Before $i=2$, the maximum of the one-element prefix is $A[1]$.',
+            'Keep the larger of $\\mathrm{best}$ and $A[i]$. The result is the maximum of $A[1\\ldots i]$.',
+            'After $n-1$ comparisons, $i=n+1$ and the prefix covers the whole array.'
           ]
         },
         {
@@ -1513,52 +1586,38 @@ const u1 = {
         },
         {
           type: 'paragraph',
-          text: 'Binary search on a sorted array shows a different invariant style: the property is about the search interval, not a processed prefix. The invariant captures "the target, if present, lies in the current interval".'
+          text: 'Binary search maintains an interval of possible matches in a sorted array. The interval shrinks after each unsuccessful test.'
         },
-        {
-          type: 'code',
-          title: 'BINARY-SEARCH(A, v) — A sorted in non-decreasing order',
-          language: 'pseudocode',
-          code: `BINARY-SEARCH(A, v)
-  lo = 1
-  hi = A.length
-  while lo <= hi
-      mid = floor((lo + hi) / 2)
-      if A[mid] == v
-          return mid
-      else if A[mid] < v
-          lo = mid + 1
-      else
-          hi = mid - 1
-  return NIL`
-        },
+        introAlgorithms.binary,
         {
           type: 'callout',
           tone: 'proof',
           title: 'Invariant',
-          text: 'At the start of each iteration of the while-loop, if v appears anywhere in A, then v appears in A[lo..hi].'
+          text: 'If $v$ occurs in $A$, then at least one occurrence lies in $A[\\mathrm{lo}\\ldots\\mathrm{hi}]$.'
         },
         {
           type: 'list',
+          ordered: true,
           items: [
-            'Initialization: before the first iteration, lo = 1 and hi = n, so A[lo..hi] is the entire array. If v occurs anywhere in A, it occurs in A[lo..hi].',
-            'Maintenance: assume the invariant holds. The algorithm computes mid. If A[mid] = v, it returns mid (correct). If A[mid] < v, then since A is sorted, every element of A[lo..mid] is at most A[mid] < v, so v cannot occur in A[lo..mid]; if v occurs in A[lo..hi], it must occur in A[mid+1..hi]. Setting lo ← mid + 1 keeps the invariant. The case A[mid] > v is symmetric.',
-            'Termination: the loop exits when lo > hi, so the interval A[lo..hi] is empty. The invariant then says: if v appears anywhere in A, it appears in an empty subarray — contradiction. Hence v does not occur in A, and returning NIL is correct.'
+            'Initially $\\mathrm{lo}=1$ and $\\mathrm{hi}=n$. Every possible match is in the interval.',
+            'If $A[\\mathrm{mid}]=v$, return that index. If $A[\\mathrm{mid}]<v$, sorted order rules out every position through the midpoint. Otherwise it rules out the midpoint and every later position. Both updates preserve the invariant.',
+            'At $\\mathrm{lo}>\\mathrm{hi}$ the interval is empty. The invariant excludes a match anywhere in the array, so NIL is correct.'
           ]
         },
         {
           type: 'callout',
           tone: 'tip',
           title: 'Why the loop terminates at all',
-          text: 'After each iteration, hi − lo strictly decreases (because either lo grows or hi shrinks). The quantity hi − lo + 1 is a "decreasing measure" — it must eventually drop below 0, at which point lo > hi and the loop exits. We will use the same idea in the termination argument for any while-loop whose body has no obvious loop counter.'
+          text: 'The interval length $\\mathrm{hi}-\\mathrm{lo}+1$ is a nonnegative integer. Each unsuccessful iteration removes at least the midpoint. If no match is found, the length reaches zero and the loop exits.'
         },
         {
           type: 'table',
-          caption: 'Trace of BINARY-SEARCH on [1, 3, 5, 7, 9, 11, 13] for v = 11',
-          columns: ['Step', 'lo', 'hi', 'mid', 'A[mid]', 'Action'],
+          caption: 'Find $11$ in $[1,3,5,7,9,11,13]$. The endpoints are inclusive.',
+          columnStyles: ['subject', 'parameter', 'parameter', 'parameter', 'parameter', 'result'],
+          columns: ['Step', '$\\mathrm{lo}$', '$\\mathrm{hi}$', '$\\mathrm{mid}$', '$A[\\mathrm{mid}]$', 'Action'],
           rows: [
-            ['1', '1', '7', '4', '7',  '7 < 11 → lo = 5'],
-            ['2', '5', '7', '6', '11', 'A[mid] = v → return 6']
+            ['$1$', '$1$', '$7$', '$4$', '$7$', 'Set $\\mathrm{lo}=5$'],
+            ['$2$', '$5$', '$7$', '$6$', '$11$', 'Return index $6$']
           ]
         },
         {
@@ -1568,17 +1627,18 @@ const u1 = {
         },
         {
           type: 'paragraph',
-          text: 'For-loops have an obvious counter, so termination is "the counter reached the upper bound". While-loops are different: the loop body must reduce some quantity, and that quantity must be bounded below. This decreasing measure is sometimes called the loop variant (a different word from invariant — be careful).'
+          text: 'A loop variant is a nonnegative integer measure that decreases every time the body runs. A strictly decreasing sequence of nonnegative integers must be finite.'
         },
         {
           type: 'table',
-          caption: 'Termination measures for common loop shapes',
-          columns: ['Loop', 'Decreasing measure', 'Lower bound'],
+          caption: 'Choose a nonnegative integer that gets smaller whenever the loop continues.',
+          columnStyles: ['subject', 'text', 'result'],
+          columns: ['Loop', 'Why it decreases', 'Measure'],
           rows: [
-            ['for i = 1 to n', 'n − i', '0 (loop ends at i = n + 1)'],
-            ['Binary search while lo ≤ hi', 'hi − lo + 1', '0 (loop ends when interval empty)'],
-            ['Insertion sort inner while', 'i (the inner index)', '0 (loop ends at i = 0 or A[i] ≤ key)'],
-            ['Euclidean gcd while b ≠ 0', 'b (each step replaces b by a mod b < b)', '0']
+            ['Scan $i=1,\\ldots,n$', 'One fewer element remains after each pass.', '$n-i+1$'],
+            ['Binary search', 'Each failed probe discards the midpoint and part of the interval.', '$\\mathrm{hi}-\\mathrm{lo}+1$'],
+            ['Insertion sort', 'Each shift moves the index one place left.', '$i$'],
+            ['Euclid’s algorithm', 'For $a\\ge0$ and $b>0$, the next second argument is $a\\bmod b<b$.', '$b$']
           ]
         },
         {
@@ -1594,13 +1654,14 @@ const u1 = {
         },
         {
           type: 'table',
-          caption: 'Good vs weak invariants',
-          columns: ['Candidate invariant', 'Good?', 'Why'],
+          caption: 'Test whether the claim can establish the required output at exit.',
+          columnStyles: ['subject', 'text', 'result'],
+          columns: ['Candidate', 'What it proves', 'Sufficient?'],
           rows: [
-            ['The loop has not crashed.', 'No', 'True but useless; it does not imply the postcondition.'],
-            ['In insertion sort, A[1..j-1] is sorted.', 'Almost', 'Needs the permutation property too, otherwise elements could be lost.'],
-            ['In maximum search, best is some element of A.', 'No', 'Too weak; it does not show best is maximum.'],
-            ['In maximum search, best is max(A[1..i-1]).', 'Yes', 'It matches the processed prefix and implies the final result.']
+            ['The loop has not crashed.', 'The result may still be wrong.', 'No'],
+            ['The insertion-sort prefix is sorted.', 'Order is correct, but values could be lost.', 'No'],
+            ['The current maximum is some element of $A$.', 'A larger element may exist in the scanned prefix.', 'No'],
+            ['$\\mathrm{best}=\\max(A[1\\ldots i-1])$', 'At exit the prefix covers the whole nonempty array.', 'Yes']
           ]
         },
         {
@@ -1611,27 +1672,28 @@ const u1 = {
         },
         {
           type: 'heading',
-          text: 'Counter-example: a too-weak invariant gives a fake proof',
+          text: 'A counterexample to a weak invariant',
           level: 3
         },
         {
           type: 'paragraph',
-          text: 'It is instructive to see what goes wrong when the invariant is missing a clause. Consider a "buggy insertion sort" whose maintenance step accidentally drops the key instead of inserting it. With the weak invariant "A[1..j−1] is sorted" the proof appears to go through. With the right invariant ("A[1..j−1] is sorted and is a permutation of the original first j−1 elements") the maintenance step fails — exposing the bug.'
+          text: 'Start with $[2,1]$. Suppose insertion sort shifts the $2$ right but skips the final write of the saved key. The output $[2,2]$ is sorted. Can the proposed invariant detect the missing $1$?'
         },
         {
           type: 'table',
-          caption: 'Two attempts at insertion-sort invariants',
-          columns: ['Invariant', 'Maintenance attempt', 'Verdict'],
+          caption: 'Try both claims on the same faulty output.',
+          columnStyles: ['subject', 'text', 'text'],
+          columns: ['Claim about the prefix', 'After the faulty pass', 'Conclusion'],
           rows: [
-            ['"A[1..j−1] is sorted" (weak)',  'Sortedness is preserved by shifting elements right.', 'Misleading: an array of zeros is also sorted. The buggy code passes.'],
-            ['"A[1..j−1] is sorted AND a permutation of the original A[1..j−1]"',  'Permutation is preserved only if exactly one shift per displaced element and a final write of key.', 'Maintenance fails for the buggy version — the bug is caught.']
+            ['Sorted', '$2\\le2$ holds.', 'The claim misses the lost key.'],
+            ['Sorted permutation', '$[2,2]$ has two copies of $2$ and no $1$.', 'Maintenance fails and exposes the bug.']
           ]
         },
         {
           type: 'callout',
           tone: 'practice',
           title: 'Lesson',
-          text: 'A correct proof of a wrong algorithm means your invariant is too weak. Strengthen it until the maintenance step actually pins down what the loop body does to the data.'
+          text: 'A proof of sortedness alone can succeed on a broken sort. A proof of the full specification must also show that all values and their multiplicities are preserved.'
         },
         {
           type: 'heading',
@@ -1640,22 +1702,23 @@ const u1 = {
         },
         {
           type: 'table',
-          caption: 'A reference catalogue',
-          columns: ['Loop shape', 'Typical invariant', 'Example'],
+          caption: 'Choose what remains true when the loop advances.',
+          columnStyles: ['subject', 'text', 'text'],
+          columns: ['Pattern', 'Claim to maintain', 'Example'],
           rows: [
-            ['Scan a prefix; accumulate', 'partial result equals f(processed prefix)', 'sum, max, count, hash'],
-            ['Search a prefix; early return', 'target not found in processed prefix', 'linear search'],
-            ['Maintain a sorted prefix', 'processed prefix is sorted permutation of original prefix', 'insertion sort'],
-            ['Two-pointer scan', 'all "interesting" pairs lie between left and right pointers', 'sorted-array pair sum'],
-            ['Binary search on a range', 'target, if present, is in the current interval', 'binary search, lower_bound'],
-            ['Divide-and-conquer recursion', 'a recursive call produces a correct answer for its subinput', 'merge sort, quicksort']
+            ['Accumulate a prefix', 'The running result equals the function of the processed prefix.', 'Sum or maximum'],
+            ['Scan for a target', 'The processed prefix contains no match.', 'Linear search'],
+            ['Grow a sorted prefix', 'The prefix is a sorted permutation of the original prefix.', 'Insertion sort'],
+            ['Move two pointers', 'If a solution exists, some candidate pair remains between the pointers.', 'Pair sum in a sorted array'],
+            ['Shrink an interval', 'If the target occurs, a match remains in the current interval.', 'Binary search'],
+            ['Divide and conquer', 'Use an induction hypothesis for every strictly smaller subproblem.', 'Merge sort']
           ]
         },
         {
           type: 'callout',
           tone: 'tip',
           title: 'Hoare logic for the curious',
-          text: 'In formal program verification, an invariant {I} sits between a loop\'s pre- and post-conditions: {pre} loop {post}, with {I} forced before and after each iteration. The three-step proof you are using is the practical core of Hoare logic.'
+          text: 'In Hoare logic, a statement about the state before execution is a precondition. A postcondition describes the required state at exit. A loop invariant connects them through every iteration.'
         },
         {
           type: 'heading',
@@ -1668,11 +1731,12 @@ const u1 = {
         },
         {
           type: 'table',
-          caption: 'Correctness vs complexity',
+          caption: 'Match the question with the reasoning it needs.',
+          columnStyles: ['subject', 'text', 'text'],
           columns: ['Question', 'Tool', 'Typical evidence'],
           rows: [
             ['Does the algorithm return the right output?', 'Loop invariant', 'Initialization, maintenance, termination'],
-            ['Does the algorithm halt?', 'Loop bound or decreasing measure', 'i increases to n, or problem size shrinks'],
+            ['Does the algorithm halt?', 'Loop bound or decreasing measure', 'The number of unprocessed elements falls to zero.'],
             ['How fast is it?', 'RAM-model counting', 'Line execution counts and asymptotic notation'],
             ['How much memory does it use?', 'Space analysis', 'Extra variables and auxiliary data structures']
           ]
@@ -1684,14 +1748,15 @@ const u1 = {
         },
         {
           type: 'list',
+          ordered: true,
           items: [
-            'State and prove a loop invariant for SUM-ARRAY.',
-            'State and prove a loop invariant for finding the minimum element.',
-            'For binary search, what should the invariant say about the search interval?',
-            'Find the missing part: "At the start of iteration i, total equals ____."',
-            'Explain why "the algorithm is correct so far" is not a useful invariant.',
-            'Give a decreasing measure for the inner while-loop of insertion sort and prove it works.',
-            'For Euclidean gcd (a, b) → gcd(b, a mod b), state both an invariant and a termination measure.'
+            'Prove a loop invariant for SUM-ARRAY.',
+            'Prove an invariant for finding a minimum.',
+            'What should binary search maintain about its interval?',
+            'At the start of iteration $i$, what does the running sum equal?',
+            'Explain why “correct so far” cannot serve as a proof.',
+            'Give a decreasing measure for the inner loop of insertion sort.',
+            'For the update $(a,b)\\gets(b,a\\bmod b)$, state an invariant and a termination measure.'
           ]
         },
         { type: 'interactive', artifact: 'loop-invariant-builder' },
@@ -1715,7 +1780,7 @@ const u1 = {
           type: 'callout',
           tone: 'tip',
           title: 'You are ready for the next lesson',
-          text: 'Now that we can prove an algorithm is correct, the next lesson formalizes how we compare them by speed: the asymptotic notation O, Θ, Ω.'
+          text: 'Lesson 5 compares growth rates using $O$, $\\Theta$ and $\\Omega$.'
         }
       ],
       content: teachingArc({
@@ -1732,9 +1797,9 @@ const u1 = {
         practice: 'state and prove the invariant for "find the maximum element of A".'
       }),
       practice: [
-        mcq('algods-u1-l4-q1', 'Which step of the loop-invariant proof corresponds to the inductive hypothesis?',
+        mcq('algods-u1-l4-q1', 'Which part of a loop-invariant proof corresponds to the inductive step?',
           ['Initialisation', 'Maintenance', 'Termination', 'There is no inductive hypothesis in this proof technique.'],
-          1, 'Maintenance is exactly the inductive step: assume the invariant at iteration i, prove it at iteration i+1.'),
+          1, 'Maintenance uses the hypothesis at test $k$ to prove the invariant for test $k+1$.'),
         mcq('algods-u1-l4-q2', 'Why must the loop invariant be strong enough at termination?',
           ['So that the algorithm halts.', 'So that the invariant implies the algorithm met its specification.', 'So that the body has constant cost.', 'So that the loop is non-empty.'],
           1, 'Termination of the proof requires the invariant, plus the loop exit condition, to imply the goal.')
@@ -1753,13 +1818,13 @@ const u1 = {
         },
         {
           type: 'paragraph',
-          text: 'Asymptotic notation is the language we use to compare algorithms by growth rate. It deliberately ignores constant factors and lower-order terms so that we can talk about scalability: what happens when n becomes large?'
+          text: 'Asymptotic notation compares how costs grow as input size $n$ increases. It lets us separate growth rates from constant factors and lower-order terms.'
         },
         {
           type: 'diagram',
           layout: 'paired',
           title: 'What changes when the input doubles?',
-          caption: 'Compare the same function at n = 8 and n = 16. The values illustrate how quickly the functions separate. Their asymptotic order describes what happens as n keeps growing.',
+          caption: 'Compare the same function at $n=8$ and $n=16$. The asymptotic order describes what happens as $n$ keeps growing.',
           svg: diagrams.growth
         },
         {
@@ -1769,43 +1834,44 @@ const u1 = {
         },
         {
           type: 'paragraph',
-          text: 'Assume f and g are eventually nonnegative functions. The notation describes how f(n) compares to g(n) for all sufficiently large n.'
+          text: 'Assume $f$ and $g$ are eventually nonnegative. For ratios, assume $g(n)>0$ for all sufficiently large $n$.'
         },
         {
           type: 'table',
-          caption: 'The main asymptotic symbols',
-          columns: ['Notation', 'Meaning', 'Intuition'],
+          caption: 'Match each eventual comparison with its notation.',
+          columnStyles: ['subject', 'text', 'result'],
+          columns: ['Bound', 'Meaning', 'Notation'],
           rows: [
-            ['f(n) = O(g(n))', 'f is eventually at most a constant times g', 'Upper bound: f grows no faster than g'],
-            ['f(n) = Ω(g(n))', 'f is eventually at least a positive constant times g', 'Lower bound: f grows at least as fast as g'],
-            ['f(n) = Θ(g(n))', 'Both O(g) and Ω(g)', 'Tight bound: same growth class'],
-            ['f(n) = o(g(n))', 'f/g tends to 0', 'Strictly smaller growth'],
-            ['f(n) = ω(g(n))', 'f/g tends to infinity', 'Strictly larger growth']
+            ['Upper', '$f$ grows at most as fast as $g$, up to a constant.', '$f=O(g)$'],
+            ['Lower', '$f$ grows at least as fast as $g$, up to a positive constant.', '$f=\\Omega(g)$'],
+            ['Tight', 'Upper and lower bounds both hold.', '$f=\\Theta(g)$'],
+            ['Strictly smaller', '$f(n)/g(n)\\to0$', '$f=o(g)$'],
+            ['Strictly larger', '$f(n)/g(n)\\to\\infty$', '$f=\\omega(g)$']
           ]
         },
         {
           type: 'formula',
-          latex: 'f(n) = O(g(n)) \\iff \\exists c>0, \\exists n_0, \\forall n\\ge n_0:\\ 0\\le f(n)\\le c g(n)',
+          latex: '0\\le f(n)\\le c\\,g(n)',
           display: true,
-          caption: 'Big-O is an eventual upper bound.'
+          caption: 'For $f=O(g)$, find constants $c>0$ and $n_0$ so this upper bound holds for every $n\\ge n_0$.'
         },
         {
           type: 'formula',
-          latex: 'f(n) = \\Omega(g(n)) \\iff \\exists c>0,\\exists n_0,\\forall n\\ge n_0:\\ 0\\le c g(n)\\le f(n)',
+          latex: '0\\le c\\,g(n)\\le f(n)',
           display: true,
-          caption: 'Big-Ω is an eventual lower bound.'
+          caption: 'For $f=\\Omega(g)$, find constants $c>0$ and $n_0$ so this lower bound holds for every $n\\ge n_0$.'
         },
         {
           type: 'formula',
-          latex: 'f(n) = \\Theta(g(n)) \\iff f(n)=O(g(n)) \\text{ and } f(n)=\\Omega(g(n))',
+          latex: '0\\le c_1g(n)\\le f(n)\\le c_2g(n)',
           display: true,
-          caption: 'Big-Θ is the tight-growth statement to use whenever the upper and lower asymptotic bounds match.'
+          caption: 'For $f=\\Theta(g)$, both bounds must hold for all $n\\ge n_0$ with fixed $c_1,c_2>0$.'
         },
         {
           type: 'callout',
           tone: 'practice',
           title: 'Read the equals sign carefully',
-          text: 'The expression f(n) = O(g(n)) is standard notation, but it really means f belongs to the set O(g). It is not symmetric like ordinary equality.'
+          text: 'The notation $f(n)=O(g(n))$ means $f\\in O(g)$. You cannot reverse this relationship as you would an ordinary equality.'
         },
         {
           type: 'heading',
@@ -1814,13 +1880,13 @@ const u1 = {
         },
         {
           type: 'paragraph',
-          text: 'Each notation defines a set of functions. Big-O collects everything that grows no faster than g; Big-Ω collects everything that grows at least as fast; Big-Θ is the intersection. This view is often clearer than the inequality definitions when you are reasoning about families of functions.'
+          text: 'The functions in $O(g)$ grow at most as fast as $g$ up to constant factors. Those in $\\Omega(g)$ grow at least as fast. Their intersection is $\\Theta(g)$.'
         },
         {
           type: 'diagram',
           layout: 'paired',
-          title: 'Which functions belong to Θ(n)?',
-          caption: 'A function belongs to Θ(n) exactly when it belongs to both O(n) and Ω(n). Here the reference function is g(n) = n.',
+          title: 'Which functions have linear growth?',
+          caption: 'A function belongs to $\\Theta(n)$ exactly when it belongs to both $O(n)$ and $\\Omega(n)$. Here $g(n)=n$.',
           svg: diagrams.sets
         },
         {
@@ -1830,24 +1896,25 @@ const u1 = {
         },
         {
           type: 'paragraph',
-          text: 'When the limit lim_{n→∞} f(n)/g(n) exists, asymptotic class follows immediately. This is the fastest tool for "is f in O(g)?" questions in practice.'
+          text: 'Compute $L=\\lim_{n\\to\\infty}f(n)/g(n)$ when $g$ is eventually positive. The limit can give the comparison directly.'
         },
         {
           type: 'table',
-          caption: 'Reading the limit',
-          columns: ['lim_{n→∞} f(n)/g(n)', 'Conclusion', 'Symbol'],
+          caption: 'Interpret the ratio before choosing a symbol.',
+          columnStyles: ['subject', 'text', 'result'],
+          columns: ['Limit $L$', 'Growth comparison', 'Conclusion'],
           rows: [
-            ['0',                       'f grows strictly slower than g',     'f = o(g) — and therefore f = O(g) but not Θ(g) or Ω(g).'],
-            ['c, with 0 < c < ∞',      'f and g grow at the same rate',       'f = Θ(g) — and therefore both O(g) and Ω(g).'],
-            ['∞',                       'f grows strictly faster than g',     'f = ω(g) — and therefore f = Ω(g) but not Θ(g) or O(g).'],
-            ['Does not exist',          'No conclusion from this test alone', 'Use the inequality definition or split into cases.']
+            ['$0$', 'Strictly slower', '$f=o(g)$, so $f=O(g)$'],
+            ['$0<L<\\infty$', 'Same growth rate', '$f=\\Theta(g)$'],
+            ['$+\\infty$', 'Strictly faster', '$f=\\omega(g)$, so $f=\\Omega(g)$'],
+            ['No limit', 'The ratio test is inconclusive.', 'Use inequalities or split into cases.']
           ]
         },
         {
           type: 'callout',
           tone: 'tip',
           title: 'A textbook test',
-          text: 'For ratios of polynomials, exponentials, or logarithms, the limit either exists or is plus/minus infinity. L\'Hopital\'s rule helps when both functions tend to infinity: replace the ratio with the ratio of derivatives.'
+          text: 'When the ratio has the form $\\infty/\\infty$ or $0/0$, L’Hôpital’s rule may help. Check its differentiability and limit conditions before taking the ratio of derivatives.'
         },
         {
           type: 'heading',
@@ -1856,15 +1923,16 @@ const u1 = {
         },
         {
           type: 'table',
-          caption: 'Algebraic rules you can rely on',
+          caption: 'These rules hold for eventually nonnegative functions.',
+          columnStyles: ['subject', 'text', 'text'],
           columns: ['Rule', 'Statement', 'Example'],
           rows: [
-            ['Reflexivity', 'f = Θ(f), f = O(f), f = Ω(f)', 'n² = Θ(n²)'],
-            ['Symmetry of Θ', 'f = Θ(g) iff g = Θ(f)', '3n² = Θ(n²) ↔ n² = Θ(3n²)'],
-            ['Transpose symmetry', 'f = O(g) iff g = Ω(f)', 'n = O(n²) ↔ n² = Ω(n)'],
-            ['Transitivity',  'f = O(g) and g = O(h) ⇒ f = O(h)', 'n = O(n log n) and n log n = O(n²) ⇒ n = O(n²)'],
-            ['Sum rule',      'O(f) + O(g) = O(max(f, g))', 'O(n) + O(n²) = O(n²)'],
-            ['Product rule',  'O(f) · O(g) = O(f · g)', 'O(log n) · O(n) = O(n log n)']
+            ['Reflexivity', '$f=\\Theta(f)$, hence $f=O(f)$ and $f=\\Omega(f)$', '$n^2=\\Theta(n^2)$'],
+            ['Symmetry', '$f=\\Theta(g)$ iff $g=\\Theta(f)$', '$3n^2$ and $n^2$ are both $\\Theta(n^2)$.'],
+            ['Reversal', '$f=O(g)$ iff $g=\\Omega(f)$', '$n=O(n^2)$ implies $n^2=\\Omega(n)$.'],
+            ['Transitivity', 'If $f=O(g)$ and $g=O(h)$, then $f=O(h)$.', 'Compare $n$ to $n\\log n$, then to $n^2$.'],
+            ['Sum', '$O(f)+O(g)=O(\\max\\{f,g\\})$', '$O(n)+O(n^2)=O(n^2)$'],
+            ['Product', '$O(f)\\cdot O(g)=O(fg)$', '$O(\\log n)\\cdot O(n)=O(n\\log n)$']
           ]
         },
         {
@@ -1874,18 +1942,19 @@ const u1 = {
         },
         {
           type: 'paragraph',
-          text: 'If f(n) = 3n² + 5n + 100, the n² term eventually dominates the 5n and 100 terms. Also, the factor 3 only stretches the graph vertically. Asymptotic notation keeps the part that matters for growth: n².'
+          text: 'In $3n^2+5n+100$, the quadratic term eventually dominates. The factor $3$ scales the graph vertically. The growth class is $\\Theta(n^2)$.'
         },
         {
           type: 'table',
-          caption: 'What we ignore and what we keep',
+          caption: 'Keep the fastest-growing term and drop its constant factor.',
+          columnStyles: ['subject', 'parameter', 'result'],
           columns: ['Expression', 'Dominant growth', 'Tight class'],
           rows: [
-            ['7n + 20', 'n', 'Θ(n)'],
-            ['3n² + 5n + 100', 'n²', 'Θ(n²)'],
-            ['n log n + 50n', 'n log n', 'Θ(n log n)'],
-            ['2n³ + 100n² + 10', 'n³', 'Θ(n³)'],
-            ['5 * 2ⁿ + n¹⁰', '2ⁿ', 'Θ(2ⁿ)']
+            ['$7n+20$', '$n$', '$\\Theta(n)$'],
+            ['$3n^2+5n+100$', '$n^2$', '$\\Theta(n^2)$'],
+            ['$n\\log n+50n$', '$n\\log n$', '$\\Theta(n\\log n)$'],
+            ['$2n^3+100n^2+10$', '$n^3$', '$\\Theta(n^3)$'],
+            ['$5\\cdot 2^n+n^{10}$', '$2^n$', '$\\Theta(2^n)$']
           ]
         },
         {
@@ -1895,15 +1964,16 @@ const u1 = {
         },
         {
           type: 'paragraph',
-          text: 'To prove a Θ bound, prove both an upper bound and a lower bound by choosing constants. The constants do not need to be tight; they only need to work from some n0 onward.'
+          text: 'To prove a tight bound, choose constants for both directions. They only need to work from some threshold $n_0$ onward.'
         },
         {
           type: 'list',
+          ordered: true,
           items: [
-            'To prove f = O(g): find c and n0 such that f(n) <= c g(n) for all n >= n0.',
-            'To prove f = Ω(g): find c and n0 such that f(n) >= c g(n) for all n >= n0.',
-            'To prove f = Θ(g): prove both directions.',
-            'To disprove f = O(g): show f(n)/g(n) is unbounded, or show no constant c can work.'
+            'For $f=O(g)$, find $c>0$ and $n_0$ with $f(n)\\le c\\,g(n)$ whenever $n\\ge n_0$.',
+            'For $f=\\Omega(g)$, find $c>0$ and $n_0$ with $f(n)\\ge c\\,g(n)$ whenever $n\\ge n_0$.',
+            'For $f=\\Theta(g)$, establish both bounds and take the larger threshold.',
+            'To disprove $f=O(g)$ for eventually positive $g$, show that $f(n)/g(n)$ exceeds any fixed constant for arbitrarily large $n$.'
           ]
         },
         {
@@ -1913,25 +1983,24 @@ const u1 = {
         },
         {
           type: 'paragraph',
-          text: 'Let f(n) = 3n² + 5n + 100. We prove f(n) = Θ(n²).'
+          text: 'Let $f(n)=3n^2+5n+100$. We want a tight bound in terms of $n^2$.'
         },
         {
-          type: 'formula',
-          latex: '\\text{For } n\\ge 1:\\quad 3n^{2} + 5n + 100 \\le 3n^{2} + 5n^{2} + 100n^{2} = 108n^{2}',
-          display: true,
-          caption: 'This proves f(n) = O(n²) with c = 108 and n0 = 1.'
-        },
-        {
-          type: 'formula',
-          latex: '\\text{For } n\\ge 1:\\quad 3n^{2} + 5n + 100 \\ge 3n^{2}',
-          display: true,
-          caption: 'This proves f(n) = Ω(n²) with c = 3 and n0 = 1.'
+          type: 'derivation',
+          title: 'Find constants for both bounds',
+          steps: [
+            { latex: 'n\\le n^2,\\quad 1\\le n^2', note: 'Choose $n_0=1$. Both inequalities hold for every $n\\ge1$.' },
+            { latex: 'f(n)\\le 3n^2+5n^2+100n^2', note: 'Replace the linear and constant terms by larger quadratic terms.' },
+            { latex: 'f(n)\\le108n^2', note: 'Collect the coefficients to obtain $c_2=108$.' },
+            { latex: 'f(n)\\ge3n^2', note: 'Drop the two nonnegative terms to obtain $c_1=3$.' },
+            { latex: '3n^2\\le f(n)\\le108n^2', note: 'Both inequalities hold from $n_0=1$, so $f(n)=\\Theta(n^2)$.' }
+          ]
         },
         {
           type: 'callout',
           tone: 'proof',
-          title: 'Conclusion',
-          text: 'Since f is both O(n²) and Ω(n²), f is Θ(n²).'
+          title: 'Try a tighter upper bound',
+          text: 'Starting at $n=5$ lets us use $5n\\le n^2$ and $100\\le4n^2$. The new upper bound is $8n^2$. The growth class stays the same.'
         },
         {
           type: 'heading',
@@ -1940,19 +2009,19 @@ const u1 = {
         },
         {
           type: 'paragraph',
-          text: 'Decide whether 2²ⁿ = O(2ⁿ). Divide the two functions.'
+          text: 'Does $2^{2n}=O(2^n)$ hold? Divide the two functions.'
         },
         {
           type: 'formula',
-          latex: '\\frac{2^{2n}}{2^{n}} = 2^{n} \\to \\infty',
+          latex: '\\frac{2^{2n}}{2^n}=2^n\\to\\infty',
           display: true,
-          caption: 'The ratio is unbounded, so no constant c can make 2²ⁿ <= c 2ⁿ for all large n.'
+          caption: 'The ratio exceeds every fixed constant $c$, so the proposed upper bound fails.'
         },
         {
           type: 'callout',
           tone: 'warning',
           title: 'Result',
-          text: '2²ⁿ is not O(2ⁿ). Exponents are especially unforgiving: doubling the exponent is not a constant factor.'
+          text: 'Doubling the exponent multiplies the value by $2^n$, a factor that grows with $n$. Adding one to the exponent multiplies it by only $2$.'
         },
         {
           type: 'heading',
@@ -1961,63 +2030,66 @@ const u1 = {
         },
         {
           type: 'paragraph',
-          text: 'A common worry is "should I write log₂ n or log₁₀ n or ln n?". Asymptotically, the choice is irrelevant: all logarithms of n differ by a constant factor.'
+          text: 'Fix two bases $a,b>1$. Changing the base of a logarithm multiplies it by a positive constant.'
         },
         {
           type: 'formula',
-          latex: 'log_a n = frac{log_b n}{log_b a}',
+          latex: '\\log_a n=\\frac{\\log_b n}{\\log_b a}',
           display: true,
-          caption: 'Change-of-base identity. The factor 1 / log_b(a) is a positive constant, so log_a n and log_b n are within constant factors of each other.'
+          caption: 'The factor $1/\\log_b a$ is independent of $n$, so $\\log_a n=\\Theta(\\log_b n)$.'
         },
         {
           type: 'callout',
           tone: 'intuition',
           title: 'Practical convention',
-          text: 'In algorithm analysis we usually write "log n" without a base — by default it means log₂ n. The Θ-statement is unaffected by the choice.'
+          text: 'In this course $\\lg n=\\log_2 n$. We often write $\\log n$ in growth bounds where any fixed base greater than one gives the same class.'
         },
         {
           type: 'heading',
-          text: 'Hierarchy of growth — proven, not just claimed',
+          text: 'Why the growth hierarchy holds',
           level: 3
         },
         {
           type: 'paragraph',
-          text: 'Three facts to memorize and to be able to justify when asked: logs grow slower than every polynomial; polynomials grow slower than every exponential; exponentials grow slower than n!.'
+          text: 'Fix $c>0$ and $a>1$. Compare each pair by taking the ratio of the slower-growing function to the faster-growing one.'
+        },
+        {
+          type: 'derivation',
+          title: 'Compare a logarithm with a power',
+          steps: [
+            { latex: '\\lim_{n\\to\\infty}\\frac{\\ln n}{n^c}', note: 'Both numerator and denominator grow without bound.' },
+            { latex: '\\frac{1/n}{cn^{c-1}}=\\frac{1}{cn^c}', note: 'Use L’Hôpital’s rule on the continuous functions. The derivative ratio tends to zero.' },
+            { latex: '\\log n=o(n^c)', note: 'The original ratio also tends to zero. A fixed change of base preserves this limit.' }
+          ]
         },
         {
           type: 'formula',
-          latex: '\\forall c > 0:\\quad \\log n = o(n^{c})',
+          latex: '\\ln\\!\\left(\\frac{n^c}{a^n}\\right)=c\\ln n-n\\ln a',
           display: true,
-          caption: 'Logarithms grow strictly slower than any positive power of n. Proof sketch: by L\'Hopital, lim (log n) / n? = lim 1/(c ? n?) = 0.'
+          caption: 'The right side tends to $-\\infty$, since $\\ln n=o(n)$ and $\\ln a>0$. Thus $n^c=o(a^n)$.'
         },
         {
           type: 'formula',
-          latex: '\\forall c > 0, \\forall a > 1:\\quad n^{c} = o(a^{n})',
+          latex: '\\frac{a^{n+1}/(n+1)!}{a^n/n!}=\\frac{a}{n+1}',
           display: true,
-          caption: 'Every polynomial is dominated by every exponential with base > 1. Proof sketch: take the ratio nᶜ / aⁿ; ln of the ratio is c · ln n − n · ln a → −∞.'
-        },
-        {
-          type: 'formula',
-          latex: 'a^{n} = o(n!)',
-          display: true,
-          caption: 'Every fixed-base exponential is dominated by n!. The factorial eventually multiplies by larger and larger factors, while aⁿ keeps multiplying by the same a.'
+          caption: 'Successive ratios eventually fall below $1/2$. Therefore $a^n/n!$ tends to zero, giving $a^n=o(n!)$.'
         },
         {
           type: 'callout',
           tone: 'proof',
-          title: 'Stirling\'s approximation — a useful asymptote for n!',
-          text: 'n! ~ sqrt(2*pi*n) · (n/e)ⁿ. Equivalently, log(n!) = Θ(n log n). This is why comparison-based sorting needs Ω(n log n) comparisons in the worst case — there are n! permutations, and a binary decision tree of depth d has only 2ᵈ leaves.'
+          title: 'Why comparison sorting needs so many comparisons',
+          text: 'Stirling’s formula gives $n!\\sim\\sqrt{2\\pi n}(n/e)^n$ and $\\log(n!)=\\Theta(n\\log n)$. With distinct keys there are $n!$ input orders. A binary comparison tree of depth $d$ has at most $2^d$ leaves, so $d\\ge\\log_2(n!)$ in the worst case.'
         },
         {
           type: 'heading',
-          text: 'Concrete graph picture: c₁·g, c₂·g, n₀',
+          text: 'Bounding a polynomial between two curves',
           level: 3
         },
         {
           type: 'diagram',
           layout: 'paired',
-          title: 'Bounding 3n² + 5n + 100 between two curves',
-          caption: 'The earlier proof used 108n² from n = 1. Waiting until n = 5 lets us use the tighter upper bound 8n². Both choices establish Θ(n²).',
+          title: 'Two valid choices of constants',
+          caption: 'The first proof used $108n^2$ from $n=1$. Starting at $n=5$ permits the tighter bound $8n^2$. Both establish $\\Theta(n^2)$.',
           svg: diagrams.sandwich
         },
         {
@@ -2027,17 +2099,18 @@ const u1 = {
         },
         {
           type: 'paragraph',
-          text: 'Asymptotic notation is not just algebra. It tells us how an algorithm scales. For small n, constants can dominate. For large n, a better growth class usually wins.'
+          text: 'For small $n$, constants can decide which algorithm is faster. Compare the operation counts as $n$ grows.'
         },
         {
           type: 'table',
-          caption: 'Rough operation counts',
-          columns: ['n', 'n', 'n log₂ n', 'n²', '2ⁿ'],
+          caption: 'The first column also gives the linear count. Logarithmic products are rounded to the nearest integer.',
+          columnStyles: ['subject', 'parameter', 'parameter', 'parameter'],
+          columns: ['Input $n$', '$n\\log_2 n$', '$n^2$', '$2^n$'],
           rows: [
-            ['10', '10', 'about 33', '100', '1,024'],
-            ['100', '100', 'about 664', '10,000', 'huge'],
-            ['1,000', '1,000', 'about 9,966', '1,000,000', 'astronomical'],
-            ['1,000,000', '1,000,000', 'about 19,931,569', '10¹²', 'impossible']
+            ['$10$', '$33$', '$100$', '$1{,}024$'],
+            ['$100$', '$664$', '$10^4$', '$\\approx1.27\\cdot10^{30}$'],
+            ['$1{,}000$', '$9{,}966$', '$10^6$', '$\\approx1.07\\cdot10^{301}$'],
+            ['$10^6$', '$19{,}931{,}569$', '$10^{12}$', '$>10^{301029}$']
           ]
         },
         {
@@ -2047,14 +2120,15 @@ const u1 = {
         },
         {
           type: 'table',
-          caption: 'Pitfalls to avoid',
-          columns: ['Mistake', 'Why it is wrong', 'Better habit'],
+          caption: 'Check the direction and tightness of a growth claim.',
+          columnStyles: ['subject', 'text', 'text'],
+          columns: ['Mistake', 'Problem', 'Better habit'],
           rows: [
-            ['Saying O(n³) for insertion sort and stopping', 'Technically true but not tight', 'Use Θ(n²) for worst case'],
-            ['Treating O like equality', 'O is a set-like upper-bound relation', 'Read f = O(g) as f is in O(g)'],
-            ['Ignoring the words best, worst, average', 'The same algorithm can have different bounds by case', 'State which case you are analyzing'],
-            ['Comparing only constants', 'Constants matter at small n but vanish asymptotically', 'Compare dominant terms for large n'],
-            ['Claiming n² = O(n log n)', 'n/log n grows without bound', 'Use ratios to test suspicious claims']
+            ['Stopping at $O(n^3)$ for insertion sort', 'The bound is loose.', 'Give $\\Theta(n^2)$ for the worst case.'],
+            ['Reversing an upper bound', 'Membership need not be symmetric.', 'Read $f=O(g)$ as $f\\in O(g)$.'],
+            ['Omitting the case', 'Different inputs can have different costs.', 'Name the case and any probability assumptions.'],
+            ['Comparing only constants', 'Constants can dominate at small sizes.', 'Compare leading terms as $n$ grows.'],
+            ['Claiming $n^2=O(n\\log n)$', 'The ratio $n/\\log n$ diverges.', 'Test the ratio before choosing the bound.']
           ]
         },
         {
@@ -2064,44 +2138,46 @@ const u1 = {
         },
         {
           type: 'list',
+          ordered: true,
           items: [
-            'Prove 7n + 20 = Θ(n) by choosing constants.',
-            'Prove n log n = O(n²). Is it also Ω(n²)?',
-            'Decide whether 2ⁿ⁺¹ = O(2ⁿ).',
-            'Order these from slowest to fastest growth: n, log n, n², n log n, 2ⁿ.',
-            'Give a true but useless Big-O statement for merge sort, then give the tight one.',
-            'Use the limit test to show n² + 100n = Θ(n²) and to show that n / log n is in ω(1) but in o(n).',
-            'Find c₁, c₂, and n₀ that witness 5n log n + 3n² = Θ(n²).'
+            'Prove $7n+20=\\Theta(n)$ by choosing constants.',
+            'Prove $n\\log n=O(n^2)$. Is it also $\\Omega(n^2)$?',
+            'Decide whether $2^{n+1}=O(2^n)$.',
+            'Order $n$, $\\log n$, $n^2$, $n\\log n$ and $2^n$ by increasing growth.',
+            'Give a loose upper bound for merge sort and then a tight bound.',
+            'Use limits to classify $n^2+100n$ relative to $n^2$, and $n/\\log n$ relative to $1$ and $n$.',
+            'Find $c_1,c_2,n_0$ proving $5n\\log n+3n^2=\\Theta(n^2)$.'
           ]
         },
         { type: 'interactive', artifact: 'growth-rate-explorer' },
         {
           type: 'heading',
-          text: 'Constants matter at small n — a worked comparison',
+          text: 'When constants change the winner',
           level: 3
         },
         {
           type: 'paragraph',
-          text: 'Asymptotic notation throws away constants on purpose. In practice, two algorithms with very different constants can swap places at small n. Suppose algorithm A runs in 100 · n operations and algorithm B runs in 2 · n². Asymptotically A wins (linear beats quadratic). For small n the picture is reversed.'
+          text: 'Algorithm A uses $100n$ operations. Algorithm B uses $2n^2$. Solving $100n=2n^2$ for positive $n$ gives a crossover at $n=50$.'
         },
         {
           type: 'table',
-          caption: 'A (100n) vs B (2n²) — head-to-head',
-          columns: ['n', 'A: 100n', 'B: 2n²', 'Winner'],
+          caption: 'Compare the operation counts on each side of the crossover.',
+          columnStyles: ['subject', 'parameter', 'parameter', 'result'],
+          columns: ['Input $n$', 'A · $100n$', 'B · $2n^2$', 'Fewer operations'],
           rows: [
-            ['1', '100', '2', 'B'],
-            ['10', '1 000', '200', 'B'],
-            ['50', '5 000', '5 000', 'tie'],
-            ['100', '10 000', '20 000', 'A'],
-            ['1 000', '100 000', '2 000 000', 'A'],
-            ['1 000 000', '10⁸', '2·10¹²', 'A by far']
+            ['$1$', '$100$', '$2$', 'B'],
+            ['$10$', '$1{,}000$', '$200$', 'B'],
+            ['$50$', '$5{,}000$', '$5{,}000$', 'Tie'],
+            ['$100$', '$10{,}000$', '$20{,}000$', 'A'],
+            ['$10^3$', '$10^5$', '$2\\cdot10^6$', 'A'],
+            ['$10^6$', '$10^8$', '$2\\cdot10^{12}$', 'A']
           ]
         },
         {
           type: 'callout',
           tone: 'tip',
           title: 'Why hybrid algorithms exist',
-          text: 'A real implementation often runs the asymptotically slower algorithm on small inputs (insertion sort under ~16 elements) and switches to the asymptotically faster algorithm beyond that. The crossover point is exactly the n where the constant-factor advantage of the slower algorithm runs out.'
+          text: 'A hybrid algorithm can use one method on small inputs and switch to another as the input grows. The best threshold depends on the actual implementation.'
         },
         {
           type: 'heading',
@@ -2111,12 +2187,12 @@ const u1 = {
         {
           type: 'list',
           items: [
-            'O(g), Ω(g), Θ(g) are sets of functions defined by inequalities for all sufficiently large n. The "=" sign in f = O(g) is set membership.',
-            'Use the limit lim f(n)/g(n): 0 ⇒ f = o(g); finite positive ⇒ f = Θ(g); ∞ ⇒ f = ω(g).',
-            'Logarithms in any base are equivalent up to constant factors, so "log n" is unambiguous in asymptotic statements.',
-            'Standard hierarchy: log n = o(nᶜ) for any c > 0; nᶜ = o(aⁿ) for any a > 1; aⁿ = o(n!).',
-            'Stirling: log(n!) = Θ(n log n) — the lower bound for comparison-based sorting.',
-            'Constants and lower-order terms vanish asymptotically, but they decide the winner for small n. Hybrid algorithms exploit both regimes.'
+            'The sets $O(g)$, $\\Omega(g)$ and $\\Theta(g)$ describe eventual bounds.',
+            'A ratio with limit zero, a finite positive constant or infinity gives $o(g)$, $\\Theta(g)$ or $\\omega(g)$ respectively.',
+            'Any fixed logarithm base greater than one gives the same growth class.',
+            'For fixed $c>0$ and $a>1$, logarithms grow more slowly than $n^c$, which grows more slowly than $a^n$, which grows more slowly than $n!$.',
+            'The relation $\\log(n!)=\\Theta(n\\log n)$ gives a comparison-sorting lower bound.',
+            'Constants still matter at small input sizes.'
           ]
         },
         {
@@ -2140,15 +2216,15 @@ const u1 = {
         practice: 'decide whether 2ⁿ⁺¹ = O(2ⁿ), 2²ⁿ = O(2ⁿ), n² = O(n log² n), and justify each.'
       }),
       practice: [
-        mcq('algods-u1-l5-q1', 'Which is the tightest description of f(n) = 3n² + 5n + 100?',
-          ['Θ(n)', 'Θ(n²)', 'Θ(n³)', 'Θ(n log n)'],
-          1, 'The leading term dominates; constants drop. f = Θ(n²).'),
-        mcq('algods-u1-l5-q2', 'True or false: 2²ⁿ = O(2ⁿ).',
+        mcq('algods-u1-l5-q1', 'Which tight bound describes $f(n)=3n^2+5n+100$?',
+          ['$\\Theta(n)$', '$\\Theta(n^2)$', '$\\Theta(n^3)$', '$\\Theta(n\\log n)$'],
+          1, 'The leading term is quadratic, so $f(n)=\\Theta(n^2)$.'),
+        mcq('algods-u1-l5-q2', 'Does $2^{2n}=O(2^n)$ hold?',
           ['True', 'False'],
-          1, '2²ⁿ / 2ⁿ = 2ⁿ which goes to infinity, so no constant c bounds 2²ⁿ by c*2ⁿ. False.'),
-        mcq('algods-u1-l5-q3', 'Which is correct ordering by growth?',
-          ['n log n < n < n²', 'log n < n² < n log n', 'log n < n < n log n < n²', 'n² < n log n < n'],
-          2, 'log n grows slower than n; n log n is between n and n².')
+          1, 'The ratio $2^{2n}/2^n=2^n$ diverges, so no constant can give the proposed bound.'),
+        mcq('algods-u1-l5-q3', 'Which ordering holds for sufficiently large $n$?',
+          ['$n\\log n<n<n^2$', '$\\log n<n^2<n\\log n$', '$\\log n<n<n\\log n<n^2$', '$n^2<n\\log n<n$'],
+          2, 'The logarithm grows more slowly than $n$, and $n\\log n$ grows between $n$ and $n^2$.')
       ]
     },
     {
@@ -2180,25 +2256,26 @@ const u1 = {
         },
         {
           type: 'formula',
-          latex: 'T_{text{worst}}(n)=max_{|I|=n} T(I)',
+          latex: 'T_{\\mathrm{worst}}(n)=\\max_{\\lvert I\\rvert=n}T(I)',
           display: true,
-          caption: 'Worst-case time is the largest running time over all inputs of size n.'
+          caption: 'Take the largest running time over inputs $I$ of size $n$.'
         },
         {
           type: 'formula',
-          latex: 'T_{text{best}}(n)=min_{|I|=n} T(I)',
+          latex: 'T_{\\mathrm{best}}(n)=\\min_{\\lvert I\\rvert=n}T(I)',
           display: true,
-          caption: 'Best-case time is the smallest running time over all inputs of size n.'
+          caption: 'Take the smallest running time over the same inputs.'
         },
         {
           type: 'formula',
-          latex: 'T_{text{avg}}(n)=sum_{|I|=n} Pr[I],T(I)',
+          latex: 'T_{\\mathrm{avg}}(n)=\\sum_{\\lvert I\\rvert=n}p(I)\\,T(I)',
           display: true,
-          caption: 'Average or expected time needs probabilities on the inputs or on the algorithm choices.'
+          caption: 'For discrete inputs, weight each time by the probability $p(I)$ of that input. The probabilities at size $n$ sum to one.'
         },
         {
           type: 'table',
-          caption: 'Which case answers which question?',
+          caption: 'Decide which inputs or random choices the analysis covers.',
+          columnStyles: ['subject', 'text', 'text'],
           columns: ['Measure', 'Question it answers', 'When it is useful'],
           rows: [
             ['Worst case', 'How bad can it get?', 'Default when stating guarantees'],
@@ -2220,23 +2297,24 @@ const u1 = {
         },
         {
           type: 'paragraph',
-          text: 'CLRS gives three reasons we report worst case unless told otherwise. Reading them once is enough to settle most "which case should I report?" debates.'
+          text: 'Worst-case analysis gives a guarantee even when we have no information about the input distribution.'
         },
         {
           type: 'table',
-          caption: 'Three reasons to report worst-case time',
+          caption: 'Three reasons to start with a worst-case bound.',
+          columnStyles: ['subject', 'text'],
           columns: ['Reason', 'Explanation'],
           rows: [
-            ['It is an upper guarantee', 'A worst-case bound holds for every input of size n. A user can plan around it; a best- or average-case bound makes no such promise.'],
-            ['Worst-case inputs occur in practice', 'Real systems see adversarial or pathological inputs more often than uniform-random ones (think malicious users hitting a hash table).'],
-            ['Average case is often ≈ worst case', 'For sorting, searching, and many other problems, the asymptotic average and worst-case classes are the same — so worst case loses no precision but gains a guarantee.']
+            ['Predictable guarantee', 'The bound covers every input of size $n$.'],
+            ['Unfavorable inputs occur', 'An already sorted file can be a worst case for a simple first-pivot quicksort.'],
+            ['Sometimes as tight as the average', 'For successful linear search with a uniform target position, both worst and average time are $\\Theta(n)$.']
           ]
         },
         {
           type: 'callout',
           tone: 'intuition',
           title: 'When best case is interesting',
-          text: 'Best-case time matters when an algorithm is "adaptive" — faster on inputs that are already partly solved. Insertion sort runs in Θ(n) on sorted input, which is why hybrid sorts trigger it on nearly-sorted subarrays.'
+          text: 'An adaptive algorithm can exploit an input that is partly solved. Insertion sort takes $\\Theta(n)$ time on an already sorted array.'
         },
         {
           type: 'heading',
@@ -2245,23 +2323,24 @@ const u1 = {
         },
         {
           type: 'paragraph',
-          text: 'A useful mental model is to imagine an adversary who, after watching your algorithm, hands you the worst possible input. The worst-case bound is what your algorithm guarantees against that adversary. Real attacks on hash tables, regex engines, and sorting routines have all exploited algorithmic worst cases — so this is not just a theoretical worry.'
+          text: 'Imagine choosing the least favorable input for a fixed algorithm. A worst-case bound describes the cost even on that input.'
         },
         {
           type: 'table',
-          caption: 'Famous adversarial inputs',
-          columns: ['System', 'Algorithm', 'Adversarial input', 'Effect'],
+          caption: 'Which input property makes the procedure do the most work?',
+          columnStyles: ['subject', 'text', 'text', 'result'],
+          columns: ['Algorithm', 'Design choice', 'Unfavorable input', 'Effect'],
           rows: [
-            ['Web servers (2003)', 'Hash tables with predictable hash', 'Many keys colliding into one bucket', 'O(n) lookup, denial of service'],
-            ['Regex backtracking', 'NFA simulation by backtracking', 'Strings forcing exponential branches', 'ReDoS — minutes per request'],
-            ['Quicksort (deterministic pivot)', 'Pivot = first element', 'Already-sorted input', 'Θ(n²) sort time']
+            ['Hash table', 'Linear scan of a bucket', 'All $n$ keys share one bucket.', '$\\Theta(n)$ worst lookup'],
+            ['Backtracking search', 'Try both choices at each of $n$ levels.', 'No branch can be pruned.', '$2^n$ leaves'],
+            ['Quicksort', 'Use the first element as pivot.', 'Distinct keys already in sorted order.', '$\\Theta(n^2)$ time']
           ]
         },
         {
           type: 'callout',
           tone: 'tip',
-          title: 'Defense by randomization',
-          text: 'For each of the attacks above, the standard fix is to randomize: random hash seeds, random pivot, or random salt. After randomization, the worst-case input no longer exists from the attacker\'s point of view — what matters is the expected time over the algorithm\'s coin flips.'
+          title: 'What randomization changes',
+          text: 'Random pivots make the expected time of quicksort $\\Theta(n\\log n)$ on any fixed ordering of distinct keys. A sequence of unlucky pivots can still produce quadratic time. Randomization alone gives no general guarantee for other algorithms.'
         },
         {
           type: 'heading',
@@ -2277,32 +2356,28 @@ const u1 = {
           text: 'Worked example: linear search',
           level: 2
         },
-        {
-          type: 'code',
-          title: 'LINEAR-SEARCH(A, v)',
-          language: 'pseudocode',
-          code: `LINEAR-SEARCH(A, v)
-  for i = 1 to A.length
-      if A[i] == v
-          return i
-  return NIL`
-        },
+        introAlgorithms.linear,
         {
           type: 'table',
-          caption: 'Linear search cases',
-          columns: ['Case', 'Input situation', 'Comparisons', 'Runtime'],
+          caption: 'Count comparisons of array entries with the target. For a successful search, assume a unique match.',
+          columnStyles: ['subject', 'text', 'parameter', 'result'],
+          columns: ['Case', 'Input', 'Comparisons', 'Time'],
           rows: [
-            ['Best case', 'A[1] = v', '1', 'Θ(1)'],
-            ['Worst case', 'v absent or at A[n]', 'n', 'Θ(n)'],
-            ['Average case, successful search', 'v equally likely at any position', '(n + 1) / 2', 'Θ(n)'],
-            ['Average case, unsuccessful search', 'v absent', 'n', 'Θ(n)']
+            ['Best', '$A[1]=v$', '$1$', '$\\Theta(1)$'],
+            ['Worst', 'No match before the last element', '$n$', '$\\Theta(n)$'],
+            ['Average success', 'Each match position is equally likely.', '$(n+1)/2$', '$\\Theta(n)$'],
+            ['Unsuccessful', 'The target is absent.', '$n$', '$\\Theta(n)$']
           ]
         },
         {
-          type: 'formula',
-          latex: '\\mathbb{E}[\\text{comparisons}] = \\frac{1+2+\\cdots+n}{n}=\\frac{n+1}{2}=\\Theta(n)',
-          display: true,
-          caption: 'Successful linear search with a uniformly random target position.'
+          type: 'derivation',
+          title: 'Average a successful search',
+          steps: [
+            { latex: '\\Pr[J=j]=1/n', note: 'The unique match is equally likely at every position $j$ from $1$ to $n$.' },
+            { latex: '\\mathbb E[C]=\\frac{1}{n}\\sum_{j=1}^n j', note: 'Finding the match at position $j$ takes $j$ comparisons.' },
+            { latex: '\\mathbb E[C]=\\frac{n(n+1)}{2n}=\\frac{n+1}{2}', note: 'Divide the arithmetic sum by the number of positions.' },
+            { latex: '\\mathbb E[C]=\\Theta(n)', note: 'Five equally likely positions give three comparisons on average.' }
+          ]
         },
         {
           type: 'heading',
@@ -2311,45 +2386,47 @@ const u1 = {
         },
         {
           type: 'table',
-          caption: 'Insertion sort cases',
-          columns: ['Case', 'Input situation', 'Why', 'Runtime'],
+          caption: 'Assume distinct keys and a uniform permutation in the average case.',
+          columnStyles: ['subject', 'text', 'text', 'result'],
+          columns: ['Case', 'Input', 'Work per pass', 'Time'],
           rows: [
-            ['Best case', 'Already sorted', 'The inner while-loop stops immediately each time', 'Θ(n)'],
-            ['Worst case', 'Reverse sorted', 'Each key shifts through the entire sorted prefix', 'Θ(n²)'],
-            ['Average case', 'Random order', 'About half the prefix shifts on average', 'Θ(n²)']
+            ['Best', 'Sorted', 'No shifts', '$\\Theta(n)$'],
+            ['Worst', 'Reverse sorted', '$j-1$ shifts', '$\\Theta(n^2)$'],
+            ['Average', 'Random order', '$(j-1)/2$ expected shifts', '$\\Theta(n^2)$']
           ]
         },
         {
           type: 'formula',
-          latex: '\\sum_{j=2}^{n}(j-1)=\\frac{n(n-1)}{2}=\\Theta(n^{2})',
+          latex: '\\sum_{j=2}^{n}(j-1)=\\frac{n(n-1)}{2}',
           display: true,
-          caption: 'Reverse-sorted insertion sort shifts as many elements as possible.'
+          caption: 'A strictly decreasing input forces one shift for each pair of indices.'
         },
         {
           type: 'heading',
-          text: 'Worked example: quicksort — where the three measures really differ',
+          text: 'Why quicksort’s average differs from its worst case',
           level: 2
         },
         {
           type: 'paragraph',
-          text: 'For insertion sort and linear search the average-case Θ class equals the worst-case Θ class. Quicksort is the textbook counter-example: a Θ(n²) worst case but a Θ(n log n) average case. This is why quicksort is the algorithm that motivates probabilistic analysis in CLRS Ch. 7.'
+          text: 'With a simple linear partition and distinct keys, quicksort takes $\\Theta(n^2)$ time in the worst case and $\\Theta(n\\log n)$ on average under uniform permutations.'
         },
         {
           type: 'table',
-          caption: 'Quicksort across the three cases',
-          columns: ['Case', 'Pivot situation each call', 'Recursion shape', 'Runtime'],
+          caption: 'The source of randomness matters. Assume a standard two-way partition on distinct keys.',
+          columnStyles: ['subject', 'text', 'text', 'result'],
+          columns: ['Case', 'Pivot choice', 'Subproblems', 'Time'],
           rows: [
-            ['Best case',  'Pivot splits the array into two halves of equal size', 'Balanced binary tree of depth log n', 'Θ(n log n)'],
-            ['Worst case', 'Pivot is the smallest or largest element each call',  'Unbalanced — one subproblem of size n−1, one empty', 'Θ(n²)'],
-            ['Average case (uniformly random input, deterministic pivot)', 'Pivot is roughly the median in expectation', 'Mostly balanced — total work ≈ n log n', 'Θ(n log n) average'],
-            ['Expected case (random pivot, any input)', 'Same analysis but randomness is the algorithm\'s, not the input\'s', 'Same depth distribution', 'Θ(n log n) expected — independent of input order']
+            ['Best', 'Always a median', 'Nearly equal halves', '$\\Theta(n\\log n)$'],
+            ['Worst', 'Always an extreme', 'One empty side and one of size $n-1$', '$\\Theta(n^2)$'],
+            ['Average', 'First pivot on a random permutation', 'The pivot rank is uniform.', '$\\Theta(n\\log n)$'],
+            ['Expected', 'Uniform random pivot on a fixed input', 'The pivot rank is uniform at every call.', '$\\Theta(n\\log n)$']
           ]
         },
         {
           type: 'callout',
           tone: 'proof',
           title: 'Why the average is so much better than the worst',
-          text: 'A pivot is a "bad split" only if it lands in the smallest 25% or largest 25% of the array. In a uniformly random input, this happens with probability 1/2. So even fairly unbalanced splits give a recursion depth of about 2·log₂ n. The total work at each depth level is Θ(n), giving Θ(n log n) total — even though the worst single split could be Θ(n).'
+          text: 'A pivot in the middle half of the ranks leaves neither side much larger than three quarters of the input. Such pivots occur with probability about one half. A precise analysis counts the probability of comparing each pair of keys.'
         },
         {
           type: 'heading',
@@ -2358,19 +2435,24 @@ const u1 = {
         },
         {
           type: 'paragraph',
-          text: 'A clean way to compute averages of complicated quantities is to break them into simpler pieces using indicator random variables. For each event of interest, define an indicator that is 1 when the event happens and 0 otherwise. The expected value of an indicator equals the probability of the event.'
+          text: 'Assign one indicator to each event. It equals one when the event occurs and zero otherwise. Its expected value is the event probability.'
         },
         {
-          type: 'formula',
-          latex: 'X_{ij} = \\begin{cases} 1 & \\text{if event } E_{ij} \\text{ occurs} \\\\ 0 & \\text{otherwise} \\end{cases} \\quad \\Rightarrow \\quad \\mathbb{E}[X_{ij}] = \\Pr[E_{ij}]',
-          display: true,
-          caption: 'The defining identity. Linearity of expectation lets you sum these without worrying about independence.'
+          type: 'derivation',
+          title: 'From comparison events to an expected count',
+          steps: [
+            { latex: 'X_{ij}=\\mathbf 1\\{E_{ij}\\}', note: 'For ranks $i<j$, let $E_{ij}$ mean the two keys are compared.' },
+            { latex: '\\mathbb E[X_{ij}]=\\Pr(E_{ij})', note: 'The indicator contributes one exactly when the event occurs.' },
+            { latex: '\\Pr(E_{ij})=\\frac{2}{j-i+1}', note: 'With uniform random pivots, one endpoint must be the first pivot among ranks $i$ through $j$.' },
+            { latex: '\\mathbb E[C]=\\sum_{i<j}\\Pr(E_{ij})', note: 'Each pair is compared at most once. Linearity of expectation requires no independence.' },
+            { latex: '\\mathbb E[C]=2(n+1)H_n-4n', note: 'Group pairs by rank distance. The harmonic number $H_n=\\sum_{k=1}^{n}1/k$ grows as $\\Theta(\\log n)$.' }
+          ]
         },
         {
           type: 'callout',
           tone: 'intuition',
-          title: 'How quicksort uses this',
-          text: 'For each pair of elements (i, j) define X_{ij} = 1 if quicksort ever compares them. Total comparisons = ∑ X_{ij}. Each pair is compared at most once, with probability 2/(j−i+1) under random pivots. Summing the probabilities gives the famous 2n·H_n ≈ 2n·ln n bound — that is the Θ(n log n) average.'
+          title: 'Check a small case',
+          text: 'Three distinct keys give two neighboring pairs that are always compared. The two extremes are compared with probability $2/3$. Thus the expected count is $2+2/3=8/3$ comparisons.'
         },
         {
           type: 'heading',
@@ -2383,12 +2465,13 @@ const u1 = {
         },
         {
           type: 'table',
-          caption: 'Do not mix these ideas',
+          caption: 'State what stays fixed and what varies.',
+          columnStyles: ['subject', 'text', 'text'],
           columns: ['Term', 'Randomness comes from', 'Example'],
           rows: [
             ['Average case', 'Input distribution', 'Linear search where target position is uniform'],
             ['Expected time', 'Algorithm choices or input distribution', 'Randomized quicksort pivot choices'],
-            ['Worst case expected time', 'Worst input, average over algorithm randomness', 'Randomized algorithms with adversarial inputs'],
+            ['Worst-case expected time', 'Maximize over inputs after averaging the algorithm’s random choices.', 'The largest expected cost among fixed inputs of size $n$.'],
             ['Worst case', 'No probability needed', 'A deterministic upper guarantee']
           ]
         },
@@ -2405,24 +2488,25 @@ const u1 = {
         },
         {
           type: 'paragraph',
-          text: 'Hash tables are the most-used data structure where the gap between worst-case and expected-case time is large enough to change architectural decisions. The same operations have very different bounds depending on which case you measure.'
+          text: 'Consider separate chaining with bounded load factor and a fixed table during the operations. Lookup and deletion search by key. Insertion checks for an existing key before adding a new one. Under simple uniform hashing, the expected chain length is bounded.'
         },
         {
           type: 'table',
-          caption: 'Hash-table operation costs',
-          columns: ['Operation', 'Worst case', 'Expected (under simple uniform hashing)', 'Why the gap'],
+          caption: 'Assume the table has enough buckets for the keys. Build time counts the insertions into an empty table.',
+          columnStyles: ['subject', 'text', 'parameter', 'result'],
+          columns: ['Operation', 'Worst-case explanation', 'Worst time', 'Expected time'],
           rows: [
-            ['Insert',     'Θ(n)', 'Θ(1)', 'All keys could collide into the same bucket.'],
-            ['Lookup',     'Θ(n)', 'Θ(1)', 'Same — a long bucket chain is searched linearly.'],
-            ['Delete',     'Θ(n)', 'Θ(1)', 'Same.'],
-            ['Build a table of n keys', 'Θ(n²)', 'Θ(n)', 'Worst case: every insertion is Θ(n).']
+            ['Insert or update', 'Search an entire chain for a duplicate.', '$\\Theta(n)$', '$\\Theta(1)$'],
+            ['Lookup', 'Scan the only occupied bucket.', '$\\Theta(n)$', '$\\Theta(1)$'],
+            ['Delete by key', 'Find the last element in a long chain.', '$\\Theta(n)$', '$\\Theta(1)$'],
+            ['Build from $n$ distinct keys', 'The scans cost $0+1+\\cdots+(n-1)$ comparisons.', '$\\Theta(n^2)$', '$\\Theta(n)$']
           ]
         },
         {
           type: 'callout',
           tone: 'tip',
           title: 'Engineering takeaway',
-          text: 'When a textbook says hash tables are "Θ(1) per operation", read that as expected time under random keys or random hash functions. The worst case is Θ(n), and that is the bound an attacker can force unless you randomize the hash. Choose the right measure for the threat model.'
+          text: 'If duplicates are allowed and insertion simply prepends a node, insertion itself takes $\\Theta(1)$ even for a long chain. The table above includes the search for an existing key.'
         },
         {
           type: 'heading',
@@ -2431,12 +2515,13 @@ const u1 = {
         },
         {
           type: 'list',
+          ordered: true,
           items: [
-            'Does the question say worst, best, average, or expected?',
-            'If not, report worst case by default.',
-            'If average case is requested, identify the input distribution.',
-            'If expected time is requested, identify the random choices.',
-            'Keep correctness separate from runtime: a slow algorithm can still be correct.'
+            'Identify which case the question requests.',
+            'If the question gives no other guidance, report the worst case.',
+            'For the average case, state the input distribution.',
+            'For expected time, identify the random choices.',
+            'Check correctness separately from running time.'
           ]
         },
         {
@@ -2446,14 +2531,15 @@ const u1 = {
         },
         {
           type: 'list',
+          ordered: true,
           items: [
-            'Give best-case and worst-case runtimes for linear search when the target may be absent.',
-            'For insertion sort, name one best-case input and one worst-case input of length 6.',
-            'Explain why selection sort has Θ(n²) comparisons even in the best case.',
-            'For a randomized algorithm, distinguish expected time from worst-case time in one sentence.',
-            'Suppose search targets are twice as likely to be near the beginning of the array. What must be specified before computing an average?',
-            'Construct an adversarial input that forces deterministic-pivot quicksort into its Θ(n²) worst case.',
-            'Explain in one or two lines why randomizing the pivot turns the Θ(n²) worst case of quicksort into a Θ(n log n) expected time, and why an adversary can no longer force the worst case.'
+            'Give the best and worst times for linear search when the target may be absent.',
+            'Give a best and a worst input of length six for insertion sort.',
+            'Why does selection sort make $\\Theta(n^2)$ comparisons even in the best case?',
+            'Distinguish expected time from worst-case time in one sentence.',
+            'Which probabilities do you need to average search time when early positions are more likely?',
+            'Describe an input that makes first-pivot quicksort take $\\Theta(n^2)$ time.',
+            'Explain why random pivots give $\\Theta(n\\log n)$ expected time while a quadratic run is still possible.'
           ]
         },
         { type: 'interactive', artifact: 'case-analysis-sim' },
@@ -2465,19 +2551,19 @@ const u1 = {
         {
           type: 'list',
           items: [
-            'Best, worst, and average are three different runtime measures over the set of inputs of size n. Best is min, worst is max, average is an expectation under a stated distribution.',
-            'Worst-case is the default: it gives an upper guarantee, often occurs in practice, and is usually asymptotically equal to the average for typical algorithms.',
-            'Average-case analysis requires an explicit distribution; without one, "average" is not well-defined.',
-            'Expected time is the average over the algorithm\'s own random choices and is the right measure for randomized algorithms.',
-            'Quicksort is the canonical example where worst (Θ(n²)) and expected (Θ(n log n)) genuinely differ.',
-            'Adversarial inputs are real (hash flooding, ReDoS, sorted-input quicksort). Randomization is the standard defense — once the algorithm is random, no fixed input is "the" worst case.'
+            'For inputs of size $n$, the best time is a minimum and the worst time a maximum.',
+            'A worst-case bound covers every input of the stated size.',
+            'An average requires an explicit distribution.',
+            'For a randomized algorithm, you can fix the input and average over its own choices.',
+            'Quicksort with random pivots on distinct keys takes $\\Theta(n\\log n)$ expected time and $\\Theta(n^2)$ worst-case time.',
+            'Randomization changes the distribution of costs. A bad run may remain possible.'
           ]
         },
         {
           type: 'callout',
           tone: 'tip',
           title: 'You are ready for the next lesson',
-          text: 'Lesson 7 puts the asymptotic vocabulary to a different use: it shows how a smarter data structure plus geometric insight turns an obvious Θ(n²) closest-pair search into a Θ(n log n) plane-sweep algorithm.'
+          text: 'Lesson 7 uses a geometric observation and a balanced tree to reduce a closest-pair search from $\\Theta(n^2)$ to $\\Theta(n\\log n)$ time.'
         }
       ],
       content: teachingArc({
@@ -2512,13 +2598,13 @@ const u1 = {
         },
         {
           type: 'paragraph',
-          text: 'Plane sweep is a strategy for geometric problems: sort events from left to right, move an imaginary vertical line across the plane, and maintain only the information that can still affect the answer. In this first taste, the goal is not to master the full closest-pair algorithm yet. The goal is to see how sorting plus a data structure can turn an obvious quadratic search into an n log n algorithm.'
+          text: 'Sort the points from left to right, then move an imaginary vertical line across them. Retain the earlier points that could still improve the answer. For the closest pair, this reduces quadratic work to $\\Theta(n\\log n)$ time with a suitable active set.'
         },
         {
           type: 'diagram',
           layout: 'paired',
           title: 'How the sweep finds a closer pair',
-          caption: 'At step 5 the shaded window extends δ to the left of p and δ above and below it. Only q lies inside. The hollow point at (9, 6) comes later.',
+          caption: 'At step 5 the window extends $\\delta$ to the left of $p$ and $\\delta$ above and below it. Only $q$ lies inside. The hollow point at $(9,6)$ comes later.',
           svg: diagrams.sweep
         },
         {
@@ -2528,17 +2614,18 @@ const u1 = {
         },
         {
           type: 'paragraph',
-          text: 'The sweep-line technique entered computer science through computational geometry in the 1970s. Two foundational results set the pattern that hundreds of later algorithms follow: sort the events, sweep, and maintain a data structure that captures only what is still relevant.'
+          text: 'Computational geometry helped popularize the sweep-line technique in the 1970s. These results illustrate how sorted events and an active set can reduce the work.'
         },
         {
           type: 'table',
-          caption: 'Landmark sweep-line algorithms',
-          columns: ['Year', 'Authors', 'Problem', 'Improvement over naive'],
+          caption: 'Classical geometric problems and the costs of their efficient algorithms. Here $k$ counts intersections.',
+          columnStyles: ['subject', 'text', 'text', 'text'],
+          columns: ['Period', 'Contributors', 'Problem', 'Time or technique'],
           rows: [
-            ['1975', 'Shamos & Hoey', 'Closest pair of n points',           'Θ(n²) → Θ(n log n)'],
-            ['1979', 'Bentley & Ottmann', 'Find all k intersections of n line segments', 'Θ(n²) → Θ((n + k) log n)'],
-            ['1986', 'Fortune', 'Compute the Voronoi diagram of n points',  'Θ(n²) → Θ(n log n)'],
-            ['~1990', 'Various', 'Map overlay, polygon clipping, hidden-surface removal in graphics', 'Sweep + interval tree']
+            ['1975', 'Shamos and Hoey', 'Closest pair of $n$ points', '$O(n\\log n)$'],
+            ['1979', 'Bentley and Ottmann', 'Report segment intersections', '$O((n+k)\\log n)$'],
+            ['1986', 'Fortune', 'Construct a Voronoi diagram', '$O(n\\log n)$'],
+            ['Later applications', 'Various authors', 'Map overlay and polygon clipping', 'Sweep with interval queries']
           ]
         },
         {
@@ -2555,19 +2642,19 @@ const u1 = {
         {
           type: 'list',
           items: [
-            'A plane-sweep algorithm processes geometric events in sorted coordinate order.',
-            'The sweep line is an imaginary line that moves across the plane, usually left to right.',
-            'The active set stores objects near the sweep line that can still affect future answers.',
-            'For closest pair, delta is the best distance found so far.',
-            'A balanced binary search tree can keep the active set sorted by y-coordinate.',
-            'The closest-pair problem asks for the pair of points with minimum Euclidean distance.'
+            'A sweep processes geometric events in sorted coordinate order.',
+            'An imaginary line moves across the plane, usually from left to right.',
+            'The active set stores earlier objects that may still matter.',
+            'For closest pair, $\\delta$ denotes the smallest distance seen so far.',
+            'A balanced search tree keeps active points ordered by their $y$ coordinates.',
+            'The goal is to find two distinct input points at minimum Euclidean distance.'
           ]
         },
         {
           type: 'callout',
           tone: 'practice',
           title: 'Why this appears in Unit 1',
-          text: 'The FSU order uses plane sweep as motivation for asymptotic thinking. You are not expected to know balanced BST implementation yet; that comes later. Here, focus on why O(n²) and O(n log n) behave very differently.'
+          text: 'Focus on which comparisons the sweep avoids. The balanced tree supplies efficient updates and range queries. Its implementation comes later in the course.'
         },
         {
           type: 'heading',
@@ -2576,53 +2663,44 @@ const u1 = {
         },
         {
           type: 'paragraph',
-          text: 'The naive closest-pair algorithm compares every point with every other point. Plane sweep avoids most comparisons. Once the sweep line has moved far enough, an old point cannot form a closer pair than the current best distance delta, so it can be removed from consideration.'
+          text: 'A naive search compares every pair. In a left-to-right sweep, a point more than $\\delta$ to the left cannot improve the answer now or later. The sweep can safely remove it.'
         },
         {
           type: 'table',
-          caption: 'Naive search vs sweep-line thinking',
-          columns: ['Approach', 'What it compares', 'Main cost'],
+          caption: 'Compare how many candidate points each approach needs to inspect.',
+          columnStyles: ['subject', 'text', 'result'],
+          columns: ['Approach', 'Candidates', 'Cost'],
           rows: [
-            ['Naive', 'Every pair of points', 'Θ(n²) distance checks'],
-            ['Sweep line', 'Only nearby active candidates', 'Sort + active-set updates'],
-            ['Sweep line with balanced BST', 'Candidates by y-coordinate inside the strip', 'Θ(n log n) total time']
+            ['All pairs', 'Every unordered pair', '$\\Theta(n^2)$'],
+            ['Sweep with a list', 'Potentially every active point', 'Up to $\\Theta(n^2)$'],
+            ['Sweep with a balanced tree', 'Query a short vertical interval.', '$\\Theta(n\\log n)$']
           ]
         },
         {
           type: 'heading',
-          text: 'The naive Θ(n²) baseline, written out',
+          text: 'How many pairs does a naive search check?',
           level: 3
         },
         {
           type: 'paragraph',
           text: 'Before designing a clever algorithm, write down the naive one and see exactly what it costs. The naive closest-pair algorithm is a double loop over all unordered pairs.'
         },
+        introAlgorithms.pairs,
         {
-          type: 'code',
-          title: 'CLOSEST-PAIR-NAIVE(P)',
-          language: 'pseudocode',
-          code: `CLOSEST-PAIR-NAIVE(P)
-  delta = infinity
-  best  = NIL
-  for i = 1 to P.length - 1
-      for j = i + 1 to P.length
-          d = distance(P[i], P[j])
-          if d < delta
-              delta = d
-              best  = (P[i], P[j])
-  return (best, delta)`
-        },
-        {
-          type: 'formula',
-          latex: '\\binom{n}{2} = \\frac{n(n-1)}{2} = \\Theta(n^{2})',
-          display: true,
-          caption: 'Number of unordered pairs — the inner-loop body executes this many times.'
+          type: 'derivation',
+          title: 'Count each unordered pair once',
+          steps: [
+            { latex: 'C(n)=\\sum_{i=1}^{n-1}(n-i)', note: 'Point $i$ has $n-i$ later partners.' },
+            { latex: 'C(n)=(n-1)+(n-2)+\\cdots+1', note: 'The last two points form just one pair.' },
+            { latex: 'C(n)=\\binom n2=\\frac{n(n-1)}{2}', note: 'For six points, the naive search measures $15$ distances.' },
+            { latex: 'C(n)=\\Theta(n^2)', note: 'The quadratic term dominates as the input grows.' }
+          ]
         },
         {
           type: 'callout',
           tone: 'warning',
-          title: 'Why Θ(n²) breaks at scale',
-          text: 'At n = 10⁵ points (a small geographic dataset) the naive algorithm performs ~5·10⁹ distance computations. At ~10⁹ ops/sec this is ~5 seconds in the best case and minutes once cache and floating-point overhead are counted. At n = 10⁶ it becomes infeasible.'
+          title: 'The cost of comparing every pair',
+          text: 'For $100{,}000$ points this means $4{,}999{,}950{,}000$ distance checks. Multiplying the number of points by ten makes the pair count about a hundred times larger.'
         },
         {
           type: 'heading',
@@ -2631,42 +2709,25 @@ const u1 = {
         },
         {
           type: 'paragraph',
-          text: 'For closest pair, sort points by x-coordinate. Sweep from left to right. Maintain an active set containing only points whose x-coordinate differs from the current point by at most delta. Store the active set ordered by y-coordinate so nearby candidates can be found efficiently.'
+          text: 'Sort points by $x$. Before processing $p$, remove points more than $\\delta$ to the left. Keep the remaining points ordered by $y$ so we can query the vertical interval around $p$.'
         },
         {
           type: 'formula',
-          latex: '\\delta = \\min\\{\\text{distance between two points seen so far}\\}',
+          latex: '\\delta=\\min_{1\\le i<j\\le k}d(p_i,p_j)',
           display: true,
-          caption: 'The current best distance defines the active strip.'
+          caption: 'After processing $k\\ge2$ points, $\\delta$ is the smallest distance among them. Start at infinity until the first pair is checked.'
         },
         {
           type: 'heading',
           text: 'Step-by-step algorithm idea',
           level: 2
         },
-        {
-          type: 'code',
-          title: 'SWEEP-CLOSEST-PAIR sketch',
-          language: 'pseudocode',
-          code: `SWEEP-CLOSEST-PAIR(P)
-  sort P by x-coordinate
-  delta = infinity
-  active = empty set ordered by y-coordinate
-  for each point p in sorted order
-      remove points q from active with p.x - q.x > delta
-      candidates = points in active with |q.y - p.y| <= delta
-      for each q in candidates
-          delta = min(delta, distance(p, q))
-          if delta == 0
-              return 0
-      insert p into active
-  return delta`
-        },
+        introAlgorithms.sweep,
         {
           type: 'callout',
           tone: 'tip',
           title: 'What is being hidden for now',
-          text: 'The hard geometric fact is that only a constant number of candidates need to be checked inside the delta-by-2delta region. The proof uses a packing argument and is easier once the data structures are familiar.'
+          text: 'A range query reports only the points inside a $\\delta$ by $2\\delta$ window. To see why the number of results stays small, divide that window into six cells.'
         },
         {
           type: 'heading',
@@ -2675,20 +2736,20 @@ const u1 = {
         },
         {
           type: 'paragraph',
-          text: 'Once two points have been processed, δ is finite. If two points coincide, the algorithm can stop because no distance is smaller than zero. Otherwise the search window is δ wide and 2δ tall. Divide it into two columns and three rows. Each cell has width δ/2 and height 2δ/3, so its diagonal is 5δ/6 by the Pythagorean theorem.'
+          text: 'After the first two points, $\\delta$ is finite. A distance of zero ends the search. Otherwise the window is $\\delta$ wide and $2\\delta$ tall. Split it into two columns and three rows. Each cell has width $\\delta/2$, height $2\\delta/3$ and diagonal $5\\delta/6$ by the Pythagorean theorem.'
         },
         {
           type: 'diagram',
           layout: 'paired',
           title: 'Why at most six earlier points fit',
-          caption: 'Earlier points are at least δ apart. Even opposite corners of a cell are closer than δ, so each cell holds at most one earlier point. Count a point on a dividing line in just one cell. The new point p is separate.',
+          caption: 'Earlier points are at least $\\delta$ apart. The diagonal is shorter than $\\delta$, so each cell holds at most one earlier point. Assign a point on a dividing line to just one cell. The new point $p$ is separate.',
           svg: diagrams.packing
         },
         {
           type: 'callout',
           tone: 'proof',
           title: 'The crucial consequence',
-          text: 'Each new point triggers only O(1) distance computations against the active set. Multiplied by n points and amortized with the BST, the total work is O(n log n) — a definite improvement over O(n²).'
+          text: 'Each point triggers only $O(1)$ distance computations. The initial sort, tree updates and range queries together take $O(n\\log n)$ time.'
         },
         {
           type: 'heading',
@@ -2697,26 +2758,27 @@ const u1 = {
         },
         {
           type: 'paragraph',
-          text: 'Trace the sweep on a concrete 6-point set sorted by x: P = [(1, 5), (2, 1), (4, 4), (7, 2), (8, 3), (9, 6)]. The sweep maintains the active set (points still within δ in x of the next point) and updates δ whenever a closer pair is found.'
+          text: 'Follow the six points in increasing order of $x$. Each row shows the points removed, the candidates returned by the tree and the best distance after processing the new point.'
         },
         {
           type: 'table',
-          caption: 'Step-by-step plane sweep on P',
-          columns: ['Step', 'Process p', 'Trim active set', 'Candidates near p in y', 'New δ', 'Closest pair so far'],
+          caption: 'The candidate window uses the distance at the start of the step. A dash means no pair is available yet.',
+          columnStyles: ['subject', 'text', 'text', 'text', 'result'],
+          columns: ['Step and point', 'Removed', 'Candidates', 'Closest pair so far', 'New $\\delta$'],
           rows: [
-            ['1', '(1, 5)', '— (active set empty)', 'none',                   '∞',           '—'],
-            ['2', '(2, 1)', '(1, 5) stays (Δx = 1 ≤ ∞)', '(1, 5)',             '√17 ≈ 4.12',  '(1, 5)–(2, 1)'],
-            ['3', '(4, 4)', '(1, 5) stays (Δx = 3 ≤ 4.12); (2, 1) stays', '(1, 5), (2, 1)', '√10 ≈ 3.16',  '(1, 5)–(4, 4)'],
-            ['4', '(7, 2)', '(1, 5) and (2, 1) drop (Δx > 3.16); (4, 4) stays', '(4, 4) — within Δy ≤ 3.16', '√13 ≈ 3.61 → no update; δ stays 3.16', '(1, 5)–(4, 4)'],
-            ['5', '(8, 3)', '(4, 4) drops (Δx = 4 > 3.16); (7, 2) stays', '(7, 2)',          '√2 ≈ 1.41',  '(7, 2)–(8, 3)'],
-            ['6', '(9, 6)', '(7, 2) drops (Δx = 2 > 1.41). Only (8, 3) stays.', 'None. For (8, 3), Δy = 3 > 1.41.', 'No distance check. δ stays √2 ≈ 1.41.', '(7, 2)–(8, 3)']
+            ['1 · $(1,5)$', 'None', 'None', '—', '$\\infty$'],
+            ['2 · $(2,1)$', 'None', '$(1,5)$', '$(1,5)$ and $(2,1)$', '$\\sqrt{17}\\approx4.12$'],
+            ['3 · $(4,4)$', 'None', '$(2,1)$ and $(1,5)$', '$(1,5)$ and $(4,4)$', '$\\sqrt{10}\\approx3.16$'],
+            ['4 · $(7,2)$', '$(1,5)$ and $(2,1)$', '$(4,4)$', '$(1,5)$ and $(4,4)$', '$\\sqrt{10}\\approx3.16$'],
+            ['5 · $(8,3)$', '$(4,4)$', '$(7,2)$', '$(7,2)$ and $(8,3)$', '$\\sqrt{2}\\approx1.41$'],
+            ['6 · $(9,6)$', '$(7,2)$', 'None', '$(7,2)$ and $(8,3)$', '$\\sqrt{2}\\approx1.41$']
           ]
         },
         {
           type: 'callout',
           tone: 'intuition',
           title: 'What the trace shows',
-          text: 'After step 5, δ collapses from ~3.16 to ~1.41. From that point on, the active set is much smaller — most older points have been trimmed out because they sit more than 1.41 to the left in x. The active set can still be large in general. The packing argument limits how many points the y-range query returns.'
+          text: 'Step 4 tests a distance of $\\sqrt{13}$, so $\\sqrt{10}$ stays best. Step 5 reduces it to $\\sqrt2$. At step 6 the point $(8,3)$ is still active, but its vertical gap of $3$ exceeds $\\sqrt2$. The packing argument limits the query results even when the active set is large.'
         },
         {
           type: 'heading',
@@ -2725,11 +2787,12 @@ const u1 = {
         },
         {
           type: 'list',
+          ordered: true,
           items: [
-            'When processing p, any point farther than delta in x-coordinate cannot make a pair closer than delta with p.',
-            'Therefore removing those old points cannot remove a better answer.',
-            'Any pair closer than the current delta must lie inside the active strip when the rightmost point of the pair is processed.',
-            'The active set ordered by y lets the algorithm find the only candidates that could improve delta.'
+            'At point $p$, an earlier point with horizontal gap greater than $\\delta$ cannot improve the answer.',
+            'The horizontal gap can only grow and the best distance can only shrink. Removing that point is safe.',
+            'A closer pair must have both coordinate gaps smaller than $\\delta$ when its later point is processed.',
+            'The range query includes every such candidate. Checking their distances maintains the best pair.'
           ]
         },
         {
@@ -2739,60 +2802,63 @@ const u1 = {
         },
         {
           type: 'table',
-          caption: 'Cost breakdown',
-          columns: ['Part', 'Cost with balanced BST', 'Reason'],
+          caption: 'With a balanced tree, each point is inserted once and removed at most once. Let $k$ be the number of reported candidates.',
+          columnStyles: ['subject', 'text', 'result'],
+          columns: ['Part', 'Reason', 'Cost'],
           rows: [
-            ['Sort by x', 'Θ(n log n)', 'Comparison sorting lower bound appears later in the course'],
-            ['Insert/delete active points', 'O(log n) each', 'Balanced BST update'],
-            ['Candidate lookup by y', 'O(log n + k)', 'Range query plus candidates'],
-            ['Total', 'Θ(n log n)', 'n events, logarithmic updates, constant candidate bound']
+            ['Sort by $x$', 'Use a standard comparison merge sort.', '$\\Theta(n\\log n)$'],
+            ['Insert or delete', 'One balanced-tree update', '$O(\\log n)$ each'],
+            ['Query by $y$', 'Find the range and report $k\\le6$ points.', '$O(\\log n+k)$'],
+            ['Total', 'One sort, $n$ queries and at most $2n$ updates.', '$\\Theta(n\\log n)$']
           ]
         },
         {
           type: 'formula',
-          latex: '\\Theta(n^{2}) \\quad \\text{vs.} \\quad \\Theta(n\\log n)',
+          latex: '\\Theta(n^2)\\quad\\text{vs.}\\quad\\Theta(n\\log n)',
           display: true,
-          caption: 'Both solve the same problem, but the growth rates separate dramatically.'
+          caption: 'A naive search checks every pair. The sweep spends most of its time sorting points and maintaining the active set.'
         },
         {
           type: 'table',
-          caption: 'Why the asymptotic improvement matters',
-          columns: ['n', 'n² pair checks', 'n log₂ n scale'],
+          caption: 'The middle column is an exact count of unordered pairs. The last column is a rounded growth estimate for comparison.',
+          columnStyles: ['subject', 'parameter', 'parameter'],
+          columns: ['Points $n$', 'Naive checks $\\binom n2$', '$n\\log_2 n$'],
           rows: [
-            ['1,000', '1,000,000', 'about 9,966'],
-            ['100,000', '10,000,000,000', 'about 1,660,964'],
-            ['1,000,000', '1,000,000,000,000', 'about 19,931,569']
+            ['$1{,}000$', '$499{,}500$', '$9{,}966$'],
+            ['$100{,}000$', '$4{,}999{,}950{,}000$', '$1{,}660{,}964$'],
+            ['$1{,}000{,}000$', '$499{,}999{,}500{,}000$', '$19{,}931{,}569$']
           ]
         },
         {
           type: 'callout',
           tone: 'warning',
           title: 'Common mistake',
-          text: 'Do not say "sort makes it faster" by itself. Sorting costs Θ(n log n). The sweep also needs efficient updates and a y-range query that returns only a constant number of candidates.'
+          text: 'Sorting alone does not bound the number of comparisons. The sweep also needs efficient updates and a $y$-range query that returns a bounded number of candidates.'
         },
         {
           type: 'heading',
-          text: 'Other Θ(n log n) approaches to closest pair',
+          text: 'Another approach to closest pair',
           level: 3
         },
         {
           type: 'paragraph',
-          text: 'Plane sweep is not the only way to reach Θ(n log n) for closest pair. Knowing the alternative is useful because each technique generalizes to a different family of problems.'
+          text: 'Plane sweep and divide and conquer both achieve $\\Theta(n\\log n)$ time for closest pair.'
         },
         {
           type: 'table',
-          caption: 'Two routes to Θ(n log n) closest pair',
-          columns: ['Approach', 'Outline', 'Generalizes to'],
+          caption: 'Both methods use coordinate order to limit comparisons.',
+          columnStyles: ['subject', 'text', 'text'],
+          columns: ['Approach', 'How it works', 'Related applications'],
           rows: [
-            ['Plane sweep + balanced BST', 'Sort by x, sweep with an active set ordered by y. O(log n) per insertion/query.', 'Bentley–Ottmann line-segment intersection, Fortune\'s Voronoi diagram, segment intersection.'],
-            ['Divide and conquer', 'Split the points by x into two halves, recurse, then merge by checking only points within δ of the dividing line.', 'Convex hull (CLRS Ch. 33), counting inversions, generic D&C with combine-step Θ(n).']
+            ['Plane sweep', 'Sort by $x$ and maintain an active set ordered by $y$.', 'Segment intersections and Voronoi diagrams'],
+            ['Divide and conquer', 'Split by $x$, recurse, then check a narrow strip in $y$ order with a linear combine step.', 'Convex hulls and inversion counting']
           ]
         },
         {
           type: 'callout',
           tone: 'tip',
           title: 'Divide-and-conquer in one line',
-          text: 'Closest-pair-DnC: T(n) = 2 T(n/2) + Θ(n) by the merge step → T(n) = Θ(n log n) by the master theorem. We will derive this carefully when we get to recurrences in Unit 2.'
+          text: 'With the points presorted and a linear combine step, $T(n)=2T(n/2)+\\Theta(n)$. Unit 2 explains why this gives $T(n)=\\Theta(n\\log n)$.'
         },
         {
           type: 'heading',
@@ -2802,11 +2868,11 @@ const u1 = {
         {
           type: 'list',
           items: [
-            'Bentley–Ottmann: report all k intersections of n line segments in Θ((n + k) log n).',
-            'Fortune\'s algorithm: build the Voronoi diagram of n points in Θ(n log n) — used in motion planning and graphics.',
-            'Map overlay: combine two planar subdivisions into one in Θ((n + k) log n) where k is the number of intersections.',
-            'Skyline (rectangle silhouette): merge n rectangles of varying heights in Θ(n log n) using the active set of "currently visible" rectangles.',
-            'Interval scheduling: with sorted endpoints, sweep across time and choose non-overlapping intervals greedily.'
+            'Bentley–Ottmann reports $k$ intersections among $n$ segments in $O((n+k)\\log n)$ time under standard general-position assumptions.',
+            'Fortune’s algorithm constructs a Voronoi diagram in $O(n\\log n)$ time.',
+            'Map overlay uses a sweep to identify intersections between subdivisions.',
+            'Skyline algorithms track the tallest active rectangle as the sweep crosses endpoints.',
+            'A time sweep can process interval endpoints in chronological order.'
           ]
         },
         {
@@ -2816,14 +2882,15 @@ const u1 = {
         },
         {
           type: 'list',
+          ordered: true,
           items: [
-            'Explain why a point with x-coordinate less than p.x - delta can be removed from the active set.',
-            'For n = 100,000, compare the scale of n² and n log n.',
-            'Name the data structure that keeps the active set ordered by y-coordinate.',
-            'Why is this lesson only a first taste rather than the full proof?',
-            'Give another situation where sorting first might reduce repeated comparisons later.',
-            'Walk through the 6-point trace above on paper and verify the final closest pair is (7, 2)–(8, 3).',
-            'Sketch the δ × 2δ rectangle for p = (8, 3) when δ = 3.16, and identify which earlier points fall inside it.'
+            'Why can a point more than $\\delta$ behind the sweep be removed?',
+            'For $n=100{,}000$, compare $n^2$ with $n\\log_2 n$.',
+            'What keeps the active set ordered by $y$?',
+            'Which part of the proof limits the number of candidates?',
+            'Where else could sorting reduce repeated comparisons?',
+            'Verify that $(7,2)$ and $(8,3)$ are the closest pair in the trace.',
+            'Sketch the window for $p=(8,3)$ and $\\delta=\\sqrt{10}$. Which earlier points lie inside?'
           ]
         },
         { type: 'interactive', artifact: 'sweep-line-viz' },
@@ -2835,12 +2902,12 @@ const u1 = {
         {
           type: 'list',
           items: [
-            'Plane sweep is a meta-strategy: turn a 2D problem into a sequence of 1D events processed in sorted order, maintaining only the active cross-section.',
-            'For closest pair, the naive Θ(n²) algorithm is replaced by sort-by-x, sweep, and an active set ordered by y.',
-            'Each range query returns at most six candidates. Each point enters and leaves the tree at most once, so the total time including sorting is Θ(n log n).',
-            'Adversarial inputs cannot break this bound: the analysis is purely deterministic.',
-            'Divide-and-conquer is an alternative Θ(n log n) approach to the same problem, generalizing differently than plane sweep does.',
-            'The same sweep idea solves Bentley–Ottmann line-segment intersections, Fortune\'s Voronoi diagram, map overlay, and skyline merging.'
+            'A plane sweep processes sorted events while maintaining an active set.',
+            'A naive closest-pair search checks $\\binom n2$ distances. The sweep checks nearby candidates only.',
+            'Packing limits each query to at most six earlier points. Each point enters and leaves the tree at most once.',
+            'Including comparison sorting, the algorithm runs in $\\Theta(n\\log n)$ time.',
+            'Divide and conquer can reach the same bound with a linear combine step.',
+            'Related sweeps handle segment intersections, map overlays and skylines.'
           ]
         },
         {
@@ -2864,9 +2931,9 @@ const u1 = {
         practice: 'sketch the active set on the sample 6-point input and identify when delta updates.'
       }),
       practice: [
-        mcq('algods-u1-l7-q1', 'Why does plane sweep beat O(n²) for closest pair?',
-          ['It uses a faster CPU.', 'It uses a balanced tree to find a constant number of candidates in O(log n) time per query.', 'It precomputes the answer.', 'It uses parallelism.'],
-          1, 'The sorted active set + balanced BST means each step is O(log n) work, summed over n points.')
+        mcq('algods-u1-l7-q1', 'Why does the closest-pair sweep improve on checking all pairs?',
+          ['It needs a faster CPU.', 'A balanced tree finds a bounded number of candidates in $O(\\log n)$ query time.', 'It precomputes the answer.', 'It requires parallelism.'],
+          1, 'Each point enters and leaves the tree at most once. The $O(\\log n)$ query overhead and constant candidate count give $O(n\\log n)$ total time.')
       ]
     },
     {
@@ -2882,13 +2949,13 @@ const u1 = {
         },
         {
           type: 'paragraph',
-          text: 'You have finished Unit 1. This lesson is the consolidation pass. It walks you through a one-page summary of the seven lessons, hands you a graduated set of exercises (easy → medium → hard), and provides full solutions in a separate section so you can attempt everything first without temptation.'
+          text: 'Review the seven lessons, try the interactive activities and work through the exercises. Each problem has its own solution that you can open after you attempt it.'
         },
         {
           type: 'callout',
           tone: 'tip',
-          title: 'A learning protocol',
-          text: 'Read the refresher; close the page; reproduce the cheat-sheet from memory; only then attempt the exercises. The act of regenerating the summary is what builds long-term recall — not re-reading.'
+          title: 'Test yourself',
+          text: 'Hide the results in the reference table. Predict the time bounds for one algorithm, reveal the row and explain any differences. Revisit the lesson if you cannot justify a result.'
         },
         {
           type: 'heading',
@@ -2916,66 +2983,74 @@ const u1 = {
         },
         {
           type: 'heading',
-          text: 'Quick refresher — the seven lessons in one table',
+          text: 'The seven lessons at a glance',
           level: 2
         },
         {
           type: 'table',
-          caption: 'One row per lesson; the "you should be able to" column is the learning checklist.',
-          columns: ['Lesson', 'Central idea', 'You should be able to'],
+          caption: 'Use the last column as a checklist before attempting the exercises.',
+          columnStyles: ['subject', 'text', 'text'],
+          columns: ['Lesson', 'Central idea', 'Can you do this?'],
           rows: [
-            ['L1', 'Algorithm = finite, definite, effective procedure with input/output contract.', 'State Knuth\'s 5 properties; classify a procedure as algorithm vs heuristic; write CLRS pseudocode.'],
-            ['L2', 'RAM model: each primitive op is unit cost; T(n) = ∑ c_i · t_i(n).', 'Build a line-by-line cost table for any pseudocode; sum arithmetic / geometric series.'],
-            ['L3', 'Insertion sort: extend a sorted prefix one key at a time.', 'Write the pseudocode; trace on any input; state the invariant; give best/worst/avg.'],
-            ['L4', 'Loop invariant proofs: initialization, maintenance, termination.', 'Write a correctness proof for SUM-ARRAY, MAXIMUM, LINEAR-SEARCH, BINARY-SEARCH.'],
-            ['L5', 'Asymptotic notation O / Θ / Ω, plus o / ω.', 'Apply the limit test; use the algebraic rules; place a function in the growth hierarchy.'],
-            ['L6', 'Best, worst, average, expected — four distinct measures.', 'Pick the right measure for a problem; recognize when worst ≠ average (quicksort).'],
-            ['L7', 'Plane sweep: sort + active set + balanced BST = Θ(n log n).', 'Explain why naive closest-pair is Θ(n²) and how the packing argument bounds candidates.']
+            ['1 · Algorithms', 'Specify the input, output and precise steps.', 'Classify a procedure and write pseudocode.'],
+            ['2 · RAM model', 'Multiply each line cost by its execution count.', 'Build a cost table and evaluate the sum.'],
+            ['3 · Insertion sort', 'Extend a sorted prefix one key at a time.', 'Trace a pass and count inversions.'],
+            ['4 · Invariants', 'Establish and preserve a claim that proves the result on exit.', 'Prove a scan or binary search correct.'],
+            ['5 · Growth', 'Compare eventual upper, lower and tight bounds.', 'Use a limit or find constants for a proof.'],
+            ['6 · Cases', 'Separate guarantees from averages.', 'Identify the input distribution or random choices.'],
+            ['7 · Plane sweep', 'Order events and update an active set.', 'Explain the six-candidate bound and $\\Theta(n\\log n)$ time.']
           ]
         },
         {
           type: 'heading',
-          text: 'Cheat sheet — formulas you must know cold',
+          text: 'Formula and algorithm reference',
           level: 2
         },
         {
-          type: 'formula',
-          latex: '\\sum_{k=1}^{n} 1 = n,\\quad \\sum_{k=1}^{n} k = \\tfrac{n(n+1)}{2},\\quad \\sum_{k=0}^{n-1} 2^{k} = 2^{n} - 1',
-          display: true,
-          caption: 'The three sums that appear in almost every RAM analysis.'
+          type: 'derivation',
+          title: 'Three sums to recognize',
+          steps: [
+            { latex: '\\sum_{k=1}^{n}1=n', note: 'Use this for a fixed amount of work per iteration.' },
+            { latex: '\\sum_{k=1}^{n}k=\\frac{n(n+1)}{2}', note: 'Use this when the inner loop gains one iteration on each pass.' },
+            { latex: '\\sum_{k=0}^{n-1}2^k=2^n-1', note: 'Use this when work doubles at each of $n$ levels.' }
+          ]
         },
         {
           type: 'formula',
-          latex: 'f = O(g) \\iff \\exists c > 0,\\ \\exists n_0:\\quad 0 \\le f(n) \\le c \\cdot g(n) \\quad \\text{for all } n \\ge n_0',
+          latex: '0\\le f(n)\\le c\\,g(n)',
           display: true,
-          caption: 'Big-O — the eventual upper bound.'
+          caption: 'To prove $f=O(g)$, choose $c>0$ and $n_0$ so this holds for all $n\\ge n_0$.'
         },
         {
-          type: 'formula',
-          latex: '\\log n = o(n^{c}) \\ \\text{for } c>0,\\quad n^{c} = o(a^{n}) \\ \\text{for } a>1,\\quad a^{n} = o(n!)',
-          display: true,
-          caption: 'The standard hierarchy of growth.'
+          type: 'derivation',
+          title: 'Compare neighboring growth rates',
+          steps: [
+            { latex: '\\log n=o(n^c)', note: 'Every positive power eventually outgrows a logarithm. Fix $c>0$.' },
+            { latex: 'n^c=o(a^n)', note: 'Every exponential with a fixed base $a>1$ eventually outgrows that power.' },
+            { latex: 'a^n=o(n!)', note: 'The ratio $a^n/n!$ tends to zero because each new factor in the denominator grows.' }
+          ]
         },
         {
           type: 'table',
-          caption: 'Algorithm property cheat-sheet for Unit 1',
-          columns: ['Algorithm', 'Best', 'Worst', 'Average', 'Space', 'Stable?'],
+          caption: 'Assume uniform successful search positions, random permutations of distinct keys for sorting averages and early exit for bubble sort. Space excludes the input.',
+          columnStyles: ['subject', 'parameter', 'parameter', 'parameter', 'parameter', 'result'],
+          columns: ['Algorithm', 'Best', 'Average', 'Extra space', 'Stable?', 'Worst time'],
           rows: [
-            ['Linear search',    'Θ(1)',    'Θ(n)',    'Θ(n)',    'Θ(1)', '—'],
-            ['Binary search',    'Θ(1)',    'Θ(log n)','Θ(log n)','Θ(1)', '—'],
-            ['Maximum scan',     'Θ(n)',    'Θ(n)',    'Θ(n)',    'Θ(1)', '—'],
-            ['Insertion sort',   'Θ(n)',    'Θ(n²)',   'Θ(n²)',   'Θ(1)', 'Yes'],
-            ['Selection sort',   'Θ(n²)',   'Θ(n²)',   'Θ(n²)',   'Θ(1)', 'No'],
-            ['Bubble sort',      'Θ(n)',    'Θ(n²)',   'Θ(n²)',   'Θ(1)', 'Yes'],
-            ['Quicksort (det.)', 'Θ(n log n)','Θ(n²)','Θ(n log n)','Θ(log n)', 'No'],
-            ['Closest-pair sweep','Θ(n log n)','Θ(n log n)','Θ(n log n)','Θ(n)', '—']
+            ['Linear search', '$\\Theta(1)$', '$\\Theta(n)$', '$\\Theta(1)$', '—', '$\\Theta(n)$'],
+            ['Binary search', '$\\Theta(1)$', '$\\Theta(\\log n)$', '$\\Theta(1)$', '—', '$\\Theta(\\log n)$'],
+            ['Maximum scan', '$\\Theta(n)$', '$\\Theta(n)$', '$\\Theta(1)$', '—', '$\\Theta(n)$'],
+            ['Insertion sort', '$\\Theta(n)$', '$\\Theta(n^2)$', '$\\Theta(1)$', 'Yes', '$\\Theta(n^2)$'],
+            ['Selection sort', '$\\Theta(n^2)$', '$\\Theta(n^2)$', '$\\Theta(1)$', 'No', '$\\Theta(n^2)$'],
+            ['Bubble sort', '$\\Theta(n)$', '$\\Theta(n^2)$', '$\\Theta(1)$', 'Yes', '$\\Theta(n^2)$'],
+            ['Quicksort, first pivot', '$\\Theta(n\\log n)$', '$\\Theta(n\\log n)$', '$O(n)$ worst', 'No', '$\\Theta(n^2)$'],
+            ['Closest-pair sweep', '$\\Theta(n\\log n)$', '$\\Theta(n\\log n)$', '$\\Theta(n)$', '—', '$\\Theta(n\\log n)$']
           ]
         },
         {
           type: 'callout',
           tone: 'practice',
-          title: 'Memorize this row',
-          text: 'Insertion sort: Θ(n) best, Θ(n²) worst and average, Θ(1) extra space, stable, and in-place. This row connects the unit’s cost, correctness, and asymptotic-analysis ideas.'
+          title: 'Space depends on the implementation',
+          text: 'The table uses iterative binary search, ordinary recursive in-place quicksort and a sweep with comparison merge sort. Quicksort can use a linear stack on extreme splits. Recursing on the smaller side and iterating on the larger one reduces its stack bound to $O(\\log n)$.'
         },
         {
           type: 'heading',
@@ -2990,7 +3065,7 @@ const u1 = {
           type: 'diagram',
           layout: 'paired',
           title: 'The growth ladder at n = 1,000',
-          caption: 'These are values of representative functions, rounded where needed. A Θ-class alone does not give an exact operation count.',
+          caption: 'These are representative function values, rounded where needed. A $\\Theta$ class alone cannot predict an exact operation count.',
           svg: diagrams.ladder
         },
         {
@@ -3000,7 +3075,7 @@ const u1 = {
         },
         {
           type: 'paragraph',
-          text: 'A quick warm-up: drag your eyes between the two columns and pair them up. This forces you to recall the cheat-sheet rows in a different order than you learned them — much better for memory than re-reading.'
+          text: 'Match each algorithm to the stated complexity. Try it without looking at the table above.'
         },
         { type: 'interactive', artifact: 'complexity-match' },
         {
@@ -3010,14 +3085,14 @@ const u1 = {
         },
         {
           type: 'paragraph',
-          text: 'The number of inversions in an array directly determines insertion-sort runtime: T(n) = Θ(n + I). Type any array and watch the red arcs jump on every out-of-order pair. The runtime estimate updates live.'
+          text: 'For insertion sort, $T=\\Theta(n+I)$, where $I$ counts inversions. Enter an array and inspect the arcs connecting inverted pairs.'
         },
         { type: 'interactive', artifact: 'inversion-counter' },
         {
           type: 'callout',
           tone: 'intuition',
           title: 'What this widget teaches',
-          text: 'Try the four presets and watch the I value. Sorted = 0, reverse = n(n−1)/2 (the maximum). "Almost sorted" gives a tiny I — confirming why hybrid sorts use insertion sort on nearly-sorted subarrays. Quick mental model: each red arc costs one shift in the inner loop.'
+          text: 'Sorted input gives $I=0$. Strictly decreasing input gives the maximum $I=n(n-1)/2$. Each inversion corresponds to one shift in the inner loop.'
         },
         {
           type: 'heading',
@@ -3026,7 +3101,7 @@ const u1 = {
         },
         {
           type: 'paragraph',
-          text: 'These exercises only check that the vocabulary has stuck. If you cannot answer them in under 30 seconds each, re-read the relevant lesson before going on. Click "Show solution" only after you have your own answer on paper.'
+          text: 'Attempt each question before opening its solution.'
         },
         {
           type: 'exercises',
@@ -3035,38 +3110,38 @@ const u1 = {
             {
               id: 'E1',
               source: 'L3 · trace',
-              question: 'Trace INSERTION-SORT on A = [12, 5, 9, 1, 8]. Write A after each outer iteration j = 2, 3, 4, 5.',
-              solution: '[12, 5, 9, 1, 8] → j=2: [5, 12, 9, 1, 8] → j=3: [5, 9, 12, 1, 8] → j=4: [1, 5, 9, 12, 8] → j=5: [1, 5, 8, 9, 12].'
+              question: 'Trace insertion sort on $A=[12,5,9,1,8]$. Write the array after passes $j=2,3,4,5$.',
+              solution: '$j=2$ gives $[5,12,9,1,8]$.\n$j=3$ gives $[5,9,12,1,8]$.\n$j=4$ gives $[1,5,9,12,8]$.\n$j=5$ gives $[1,5,8,9,12]$.'
             },
             {
               id: 'E2',
               source: 'L5 · classify',
-              question: 'Give the tightest Θ-class of f(n) = n³/1000 − 100·n² − 100·n + 3.',
-              solution: 'Θ(n³). The leading term is n³/1000; the constant 1/1000 is irrelevant; the lower-order terms −100n² and −100n are eventually dominated by n³/1000.'
+              question: 'Give a tight bound for $f(n)=n^3/1000-100n^2-100n+3$.',
+              solution: 'The term $n^3/1000$ eventually dominates every lower-order term. The positive constant factor leaves $f(n)=\\Theta(n^3)$.'
             },
             {
               id: 'E3',
               source: 'L5 · ordering',
-              question: 'Order from slowest to fastest growth: log n, n, n log n, n², 2ⁿ.',
-              solution: 'log n < n < n log n < n² < 2ⁿ. Justified pairwise by the limit test or the standard hierarchy from L5.'
+              question: 'Order $\\log n$, $n$, $n\\log n$, $n^2$ and $2^n$ by increasing growth.',
+              solution: 'For sufficiently large $n$, $\\log n<n<n\\log n<n^2<2^n$. Dividing each function by its successor gives a limit of zero.'
             },
             {
               id: 'E4',
               source: 'L1 · algorithm vs heuristic',
-              question: 'Decide algorithm or not: "Try random pivots and stop after 100 attempts; report the best result so far."',
-              solution: 'Algorithm. The procedure has a clear input (something to optimize), a clear output (the best result), runs for a finite (≤ 100) number of steps, and every step is unambiguous. It is a randomized algorithm — the output may not be the global best, but the procedure itself satisfies all five Knuth properties.'
+              question: 'Draw 100 indices independently and uniformly from a nonempty array. Return the largest value sampled. Is this an algorithm? Does it guarantee the array maximum?',
+              solution: 'It is a randomized algorithm with a fixed number of draws and a specified output. It can miss the largest element, so it is only a heuristic for the exact maximum.'
             },
             {
               id: 'E5',
               source: 'L6 · case',
-              question: 'What is the best-case time of LINEAR-SEARCH(A, v) when v is in A and the array has length n? Why?',
-              solution: 'Θ(1). The best case occurs when v is at A[1]; the for-loop returns on its first comparison.'
+              question: 'What is the best-case time of linear search when $v$ occurs in an array of length $n$?',
+              solution: 'If $A[1]=v$, the first comparison succeeds. The cost is $\\Theta(1)$.'
             },
             {
               id: 'E6',
               source: 'L2 · cost',
-              question: 'A double for-loop runs i = 1..n, j = 1..n with one constant-cost line in the body. How many times is the body executed?',
-              solution: 'n² body executions. Both loops run exactly n times independently of each other, so the body is hit n · n = n² times.'
+              question: 'Two nested loops each run from $1$ to $n$ independently. How many times does the inner body execute?',
+              solution: 'Each of $n$ outer passes runs the body $n$ times, giving $n\\cdot n=n^2$ executions.'
             }
           ]
         },
@@ -3086,38 +3161,38 @@ const u1 = {
             {
               id: 'M1',
               source: 'CLRS 2.1-3 · adapted',
-              question: 'Write LINEAR-MIN(A) that returns the index of the smallest element of A[1..n]. State a loop invariant about A[1..i−1] and prove initialization, maintenance, termination.',
-              solution: 'Pseudocode: LINEAR-MIN(A): m ← 1; for i = 2 to A.length: if A[i] < A[m] then m ← i; return m. Invariant: at the start of iteration i, m is the index of the minimum of A[1..i−1]. Initialization: i = 2, m = 1, and A[1..1] = {A[1]} has minimum A[1]. Maintenance: assume m is the min index of A[1..i−1]. If A[i] < A[m] we update m ← i; otherwise A[m] ≤ A[i] still, so m is also a min index of A[1..i]. Termination: at exit i = n+1, so m is the min index of A[1..n]. ✓'
+              question: 'Design a scan returning the index of the smallest value in a nonempty array $A$. State and prove a loop invariant.',
+              solution: 'Set $m=1$. For $i=2,\\ldots,n$, replace $m$ with $i$ if $A[i]<A[m]$. Return $m$ after the loop.\nBefore each pass, $m$ indexes a minimum of $A[1\\ldots i-1]$. At $i=2$, the prefix has only $A[1]$. Each comparison retains an index of the minimum of the extended prefix. At $i=n+1$ it covers the entire array.'
             },
             {
               id: 'M2',
               source: 'CLRS 2.2-2 · adapted',
-              question: 'SELECTION-SORT picks the minimum of A[i..n] and swaps it with A[i] for i = 1..n−1. State a loop invariant for the outer loop, and explain in two sentences why the inner-loop cost is independent of the input — i.e. why best, worst, and average are all Θ(n²).',
-              solution: 'Outer-loop invariant: at the start of iteration i, A[1..i−1] is sorted and contains the i−1 smallest elements of the original array. Inner-loop cost: the inner loop scans A[i..n] for its minimum, doing exactly n−i comparisons regardless of element values. Sum over i = 1 to n−1 of (n − i) = n(n−1)/2 = Θ(n²). The count is data-independent, so best = worst = average = Θ(n²).'
+              question: 'Selection sort swaps the minimum of $A[i\\ldots n]$ into $A[i]$. State its outer-loop invariant. Why do the best, average and worst times agree?',
+              solution: 'Before pass $i$, the first $i-1$ elements are the smallest $i-1$ original values in sorted order.\nScanning the remaining suffix takes $n-i$ comparisons regardless of its order. Summing from $i=1$ through $n-1$ gives $n(n-1)/2$ comparisons and $\\Theta(n^2)$ time in every case.'
             },
             {
               id: 'M3',
               source: 'CLRS 3.1-1 · adapted',
-              question: 'Let f and g be eventually nonnegative. Prove that max(f(n), g(n)) = Θ(f(n) + g(n)).',
-              solution: 'For all n with f(n), g(n) ≥ 0: max(f(n), g(n)) ≤ f(n) + g(n) (one term is at most the sum), and max(f(n), g(n)) ≥ ½ · (f(n) + g(n)) (because max ≥ average of two values). So with c₁ = ½, c₂ = 1, n₀ = 1 we have c₁(f + g) ≤ max(f, g) ≤ c₂(f + g), giving max(f, g) = Θ(f + g). ✓'
+              question: 'For eventually nonnegative $f,g$, prove $\\max(f(n),g(n))=\\Theta(f(n)+g(n))$.',
+              solution: 'Choose $n_0$ large enough that both functions are nonnegative for every $n\\ge n_0$. The larger value is at least their average and at most their sum.\nThus $(f+g)/2\\le\\max(f,g)\\le f+g$, with $c_1=1/2$ and $c_2=1$.'
             },
             {
               id: 'M4',
               source: 'L2 · triangular loop',
-              question: 'Consider the loop "for i = 1 to n: for j = i to n: do constant work". Compute the exact number of body executions and conclude its Θ-class.',
-              solution: 'Body executions = Σ from i=1 to n of (n − i + 1) = n + (n−1) + ... + 1 = n(n+1)/2 = Θ(n²). The triangular shape gives the same Θ-class as a square loop, only with half the constant.'
+              question: 'For $i=1,\\ldots,n$, run an inner loop from $j=i$ through $n$. Count the body executions and give a tight bound.',
+              solution: 'Pass $i$ has $n-i+1$ executions. The total is $\\sum_{i=1}^n(n-i+1)=n+(n-1)+\\cdots+1=n(n+1)/2$, hence $\\Theta(n^2)$.'
             },
             {
               id: 'M5',
               source: 'L4 · binary-search invariant',
-              question: 'State a loop invariant for BINARY-SEARCH(A, v) on a sorted array, and write a one-line termination measure. Hint: the invariant is about the search interval; the measure is hi − lo + 1.',
-              solution: 'Invariant: at the start of each iteration of the while-loop, if v is in A then v is in A[lo..hi]. Termination measure: hi − lo + 1, which strictly decreases each iteration (because either lo grows or hi shrinks) and is bounded below by 0. When the measure reaches 0 the loop exits.'
+              question: 'State a binary-search invariant for a sorted array and give a termination measure.',
+              solution: 'If $v$ appears anywhere, it appears in the current interval $A[\\mathrm{lo}\\ldots\\mathrm{hi}]$. Its length $\\mathrm{hi}-\\mathrm{lo}+1$ is a nonnegative integer that decreases on each unsuccessful probe. At zero, the loop exits.'
             },
             {
               id: 'M6',
               source: 'L6 · adversarial',
-              question: 'Construct an input that forces deterministic-pivot QUICKSORT (pivot = first element) into Θ(n²) on n = 6 elements. Then explain in one line why randomizing the pivot defeats this adversary.',
-              solution: 'Adversarial input for n = 6: any sorted array, e.g. [1, 2, 3, 4, 5, 6]. With pivot = first element, the partition produces a left part of size 0 and a right part of size n−1 — recursion is unbalanced at every level, giving 6 + 5 + 4 + 3 + 2 + 1 = 21 = Θ(n²) work. After randomizing the pivot, the adversary cannot pre-arrange the array to force this — the choice of pivot is independent of input order.'
+              question: 'Give six distinct keys that produce the worst split at every step of first-pivot quicksort. Count pivot comparisons. What changes with random pivots?',
+              solution: 'With $[1,2,3,4,5,6]$, choosing the first key and preserving the order of the remaining keys leaves one empty side each time. Comparing each pivot with every other key in its subarray costs $5+4+3+2+1=15$ comparisons.\nIn general the count is $n(n-1)/2$. Random pivots give $\\Theta(n\\log n)$ expected time on every fixed input, though unlucky pivots can still give quadratic time.'
             }
           ]
         },
@@ -3153,32 +3228,32 @@ const u1 = {
             {
               id: 'H1',
               source: 'CLRS 3.1-4 · adapted',
-              question: 'Decide each of the following and justify with the inequality definition. (a) Is 2ⁿ⁺¹ = O(2ⁿ)? (b) Is 2²ⁿ = O(2ⁿ)?',
-              solution: '(a) YES. 2ⁿ⁺¹ = 2 · 2ⁿ, so with c = 2 and n₀ = 1, 2ⁿ⁺¹ ≤ c · 2ⁿ. (b) NO. 2²ⁿ = (2ⁿ)². The ratio 2²ⁿ / 2ⁿ = 2ⁿ → ∞, so no constant c can satisfy 2²ⁿ ≤ c · 2ⁿ for all large n. Doubling the exponent is not a constant factor.'
+              question: 'Which of $2^{n+1}$ and $2^{2n}$ belong to $O(2^n)$? Use the inequality definition.',
+              solution: 'Since $2^{n+1}=2\\cdot 2^n$, choose $c=2$ and $n_0=1$.\nFor $2^{2n}$, the ratio $2^{2n}/2^n=2^n$ exceeds any fixed $c$ for sufficiently large $n$. No constant upper bound works.'
             },
             {
               id: 'H2',
               source: 'CLRS 2-1 hybrid sort · adapted',
-              question: 'Modify merge sort so that subarrays of size at most k are sorted by insertion sort instead. Show that the resulting algorithm runs in Θ(nk + n · log(n/k)) worst-case time. Then find the value of k (as a Θ-function of n) for which the hybrid achieves the same Θ class as plain merge sort.',
-              solution: 'Insertion sort on a subarray of size k costs Θ(k²). There are n/k such subarrays, so the total insertion-sort phase costs (n/k) · Θ(k²) = Θ(nk). Now merge the n/k sorted subarrays. The merge tree has log(n/k) levels and Θ(n) work per level, giving Θ(n · log(n/k)) for the merging phase. Total: Θ(nk + n · log(n/k)). For k = Θ(log n) we get Θ(n log n + n · log(n/log n)) = Θ(n log n) — same Θ-class as plain merge sort. (Practical Timsort uses k ≈ 16–32.)'
+              question: 'Switch from merge sort to insertion sort at block size $k$, where $1\\le k\\le n$. Derive the worst-case time. How large can $k$ grow while preserving $\\Theta(n\\log n)$?',
+              solution: 'For exact splits, $n/k$ blocks each cost $\\Theta(k^2)$ in the worst case, giving $\\Theta(nk)$. The merge tree has $\\log_2(n/k)$ levels costing $\\Theta(n)$ each. Rounding block sizes preserves the order.\nThe total is $\\Theta(nk+n\\log(n/k))$. Any $k=O(\\log n)$ works. The largest growth order is $\\Theta(\\log n)$, since larger orders make the insertion phase exceed the target.'
             },
             {
               id: 'H3',
               source: 'CLRS 3-2 · adapted',
-              question: 'Order the following six functions from slowest to fastest growth, justifying every adjacent comparison with one line: log log n, (log n)ˡᵒᵍ ⁿ, n, n¹⁄ˡᵒᵍ ⁿ, n!, (3/2)ⁿ.',
-              solution: 'Slowest to fastest: log log n < n¹⁄ˡᵒᵍ ⁿ < (log n)ˡᵒᵍ ⁿ < n < (3/2)ⁿ < n!. (i) n¹⁄ˡᵒᵍ ⁿ = 2 (constant!), and log log n → ∞, so log log n < n¹⁄ˡᵒᵍ ⁿ eventually. (ii) (log n)ˡᵒᵍ ⁿ = 2^((log n)·(log log n)), which dominates any constant. (iii) (log n)ˡᵒᵍ ⁿ is sub-polynomial: its log is (log n)·(log log n) = o(log n²), so the function is o(nᶜ) for any c > 0; thus < n. (iv) n < (3/2)ⁿ by the polynomial-vs-exponential rule. (v) (3/2)ⁿ < n! by Stirling: log(n!) = Θ(n log n) which dominates n · log(3/2).'
+              question: 'Order $\\lg\\lg n$, $(\\lg n)^{\\lg n}$, $n$, $n^{1/\\lg n}$, $n!$ and $(3/2)^n$ by increasing growth. Justify the comparisons.',
+              solution: 'For $n>1$, $n^{1/\\lg n}=2$. This constant grows more slowly than $\\lg\\lg n$, which grows more slowly than $n$.\nNext, $(\\lg n)^{\\lg n}=n^{\\lg\\lg n}$ eventually exceeds every fixed power of $n$. Its base-two logarithm is $(\\lg n)(\\lg\\lg n)=o(n)$, so it grows more slowly than $(3/2)^n$. Every fixed-base exponential grows more slowly than $n!$.\nThe eventual order is $2<\\lg\\lg n<n<(\\lg n)^{\\lg n}<(3/2)^n<n!$.'
             },
             {
               id: 'H4',
               source: 'L3 + L6 · inversions',
-              question: 'Recall T(n) = Θ(n + I) for insertion sort, where I is the number of inversions. Compute I exactly for the permutation [4, 1, 5, 2, 6, 3]. Then state and verify the worst-case bound I ≤ n(n−1)/2 for general permutations of length n.',
-              solution: 'Inversions of [4, 1, 5, 2, 6, 3]: pairs (i, j) with i < j and A[i] > A[j]. Enumerate: (4,1), (4,2), (4,3), (5,2), (5,3), (6,3) — six inversions. So I = 6. The maximum over permutations of n elements is n(n−1)/2 (every pair inverted, i.e. the reverse-sorted permutation). Verification: the maximum number of unordered pairs in {1,..,n} is C(n,2) = n(n−1)/2, and each pair contributes at most 1 inversion, so I ≤ n(n−1)/2. ✓'
+              question: 'Count the inversions of $[4,1,5,2,6,3]$. Prove $I\\le n(n-1)/2$ for a permutation of length $n$.',
+              solution: 'The inverted value pairs are $(4,1)$, $(4,2)$, $(4,3)$, $(5,2)$, $(5,3)$ and $(6,3)$. Thus $I=6$.\nEach unordered pair of indices contributes at most one inversion. There are $\\binom n2=n(n-1)/2$ pairs, and decreasing order attains this maximum.'
             },
             {
               id: 'H5',
               source: 'L7 · plane sweep cost',
-              question: 'Argue, without diving into the BST mechanics, why the plane-sweep closest-pair algorithm is Θ(n log n). Identify which step contributes the n log n factor and which step contributes the log n per insertion.',
-              solution: 'Sorting by x takes Θ(n log n) time. For each point, one y-range query costs O(log n + k), where k is at most six by the packing argument. Each point enters the balanced tree once and leaves at most once. Each update takes O(log n), so the entire sweep costs O(n log n). Including the sort gives Θ(n log n).'
+              question: 'Why does the closest-pair sweep take $\\Theta(n\\log n)$ time? Identify the cost of sorting and the cost per event.',
+              solution: 'Comparison merge sort by $x$ takes $\\Theta(n\\log n)$. The balanced tree reports $k$ candidates in $O(\\log n+k)$ time. Packing gives $k\\le6$.\nEach point enters the tree once and leaves at most once at $O(\\log n)$ per update. The sweep adds $O(n\\log n)$ work, giving $\\Theta(n\\log n)$ overall.'
             }
           ]
         },
@@ -3186,24 +3261,25 @@ const u1 = {
           type: 'callout',
           tone: 'tip',
           title: 'Self-grading protocol',
-          text: 'Try each problem on paper first. Only then click "Show solution" on the corresponding card to compare. If your reasoning differs from the model answer in any non-trivial way, mark that exercise and revisit it tomorrow.'
+          text: 'Try each problem on paper first. Open the solution and check every step. If your reasoning differs, identify which assumption or inequality needs another look.'
         },
         {
           type: 'heading',
-          text: 'Common pitfalls — what graders see most often',
+          text: 'Common mistakes',
           level: 2
         },
         {
           type: 'table',
-          caption: 'Mistakes to avoid in the Unit 1 review',
-          columns: ['Mistake', 'Why it costs marks', 'How to fix'],
+          caption: 'Check the claim, assumptions and counting convention before finishing a solution.',
+          columnStyles: ['subject', 'text', 'text'],
+          columns: ['Mistake', 'What goes wrong', 'How to fix it'],
           rows: [
-            ['Stating O(...) when Θ(...) is required',  'Loose bounds are technically true but lose tightness marks.', 'After every Big-O, ask: can I also prove Big-Ω?'],
-            ['Tracing one example as a "correctness proof"', 'A trace demonstrates one input; correctness needs an argument over all inputs.', 'Always reach for the loop invariant.'],
-            ['Forgetting "permutation" in the insertion-sort invariant', 'The proof appears to succeed on a buggy implementation that loses elements.', 'Add the permutation clause explicitly.'],
-            ['Reporting average without naming a distribution', 'Average is undefined without a probability model.', 'Either state the input distribution or default to worst case.'],
-            ['Counting only the loop body, not the loop test', 'Loop tests typically run n+1 times; missing them gives constants that are off by 1.', 'Always include the test in the line-by-line cost table.'],
-            ['"O(n log n) is faster than O(n)" because of constants', 'For all sufficiently large n, fewer ops > more ops.', 'Asymptotic class wins eventually; do not over-trust constants.']
+            ['Giving only an upper bound', 'An $O$ bound can be loose.', 'Prove the matching $\\Omega$ bound for a tight result.'],
+            ['Relying on one trace', 'A trace covers one input.', 'Prove the claim for every valid input.'],
+            ['Forgetting permutation', 'An ordered output can lose elements.', 'Prove that every original element is preserved.'],
+            ['Averaging without a distribution', 'Different inputs may have different probabilities.', 'Specify the model before averaging.'],
+            ['Skipping a loop test', 'A loop with $n$ passes often performs $n+1$ tests.', 'Count the final failed test.'],
+            ['Comparing only constants', 'The winner at small sizes can change.', 'Compare growth rates and check the actual crossover.']
           ]
         },
         {
@@ -3213,13 +3289,14 @@ const u1 = {
         },
         {
           type: 'list',
+          ordered: true,
           items: [
-            'Reproduce the cheat-sheet table on a blank page from memory. If you cannot, the gap tells you which lesson to revisit.',
-            'For one specific algorithm of your choice (e.g. LINEAR-MIN), write the pseudocode, the line-by-line cost table, the invariant, the three-step proof, and the asymptotic bounds — all on one page, all in 10 minutes.',
-            'Practice the easy exercises until you can finish all six in under 4 minutes.',
-            'Practice the medium exercises with full proofs in roughly 30 minutes total.',
-            'Use the hard exercises as the timed challenge: 90 minutes, no notes, then self-grade against the solutions.',
-            'Replay the L3 (insertion sort) and L7 (sweep line) interactive widgets at least once to lock the visual memory of the algorithms.'
+            'Rebuild the reference table from memory and check the rows you missed.',
+            'Pick an algorithm and write its pseudocode, line counts, invariant, proof and bounds on one page.',
+            'Try all six warm-up questions in four minutes.',
+            'Allow about thirty minutes for full solutions to the medium exercises.',
+            'Try the harder problems without notes for ninety minutes, then compare your solutions.',
+            'Replay insertion sort and plane sweep on new inputs and predict the next step.'
           ]
         },
         {
@@ -3239,29 +3316,26 @@ const u1 = {
         mcq('algods-u1-l8-q1', '[Easy · L1] Which of the following is NOT one of Knuth\'s five properties of an algorithm?',
           ['Finiteness', 'Definiteness', 'Optimality', 'Effectiveness'],
           2, 'Optimality is desirable but not required. The five properties are Finiteness, Definiteness, Input, Output, Effectiveness.'),
-        mcq('algods-u1-l8-q2', '[Easy · L5] Pick the correct strict-inequality fact.',
-          ['n = o(n log n)', 'n log n = o(n)', 'n² = o(n log n)', 'log n = o(1)'],
-          0, 'n grows strictly slower than n log n. The other three reverse the correct direction or compare a growing function to a constant.'),
+        mcq('algods-u1-l8-q2', '[Easy · L5] Which strict growth comparison is correct?',
+          ['$n=o(n\\log n)$', '$n\\log n=o(n)$', '$n^2=o(n\\log n)$', '$\\log n=o(1)$'],
+          0, 'The ratio $n/(n\\log n)=1/\\log n$ tends to zero.'),
         mcq('algods-u1-l8-q3', '[Easy · L3] Selection sort makes how many comparisons in the worst case?',
-          ['Θ(n)', 'Θ(n log n)', 'Θ(n²)', 'Θ(2ⁿ)'],
-          2, 'It always does (n−1) + (n−2) + ... + 1 = n(n−1)/2 = Θ(n²) comparisons regardless of input.'),
-        mcq('algods-u1-l8-q4', '[Easy · L6] What is the best-case time of LINEAR-SEARCH(A, v) when v occurs in A?',
-          ['Θ(1)', 'Θ(log n)', 'Θ(n)', 'Θ(n²)'],
-          0, 'The best case is v at A[1]: one comparison and the procedure returns. Therefore Θ(1).'),
+          ['$\\Theta(n)$', '$\\Theta(n\\log n)$', '$\\Theta(n^2)$', '$\\Theta(2^n)$'],
+          2, 'Selection sort makes $(n-1)+(n-2)+\\cdots+1=n(n-1)/2$ comparisons regardless of input order.'),
+        mcq('algods-u1-l8-q4', '[Easy · L6] What is the best-case time of linear search when $v$ occurs in $A$?',
+          ['$\\Theta(1)$', '$\\Theta(\\log n)$', '$\\Theta(n)$', '$\\Theta(n^2)$'],
+          0, 'When $A[1]=v$, the first comparison succeeds.'),
 
         // ─── Medium — 5 questions ────────────────────────────────────────────
-        mcq('algods-u1-l8-q5', '[Medium · L5] Which is the tightest description of f(n) = n³/1000 − 100·n² − 100·n + 3?',
-          ['Θ(n)', 'Θ(n log n)', 'Θ(n²)', 'Θ(n³)'],
-          3, 'The leading n³/1000 term dominates for large n; constants and lower-order terms vanish. f = Θ(n³).'),
-        mcq('algods-u1-l8-q6', '[Medium · L4] Which is the strongest correct invariant for INSERTION-SORT?',
-          ['"A[1..j-1] is sorted."',
-           '"A[1..j-1] is sorted and is a permutation of the original A[1..j-1]."',
-           '"A is a permutation of the input."',
-           '"A[1..n] is sorted."'],
-          1, 'Sortedness alone allows a buggy implementation that loses elements. The permutation clause is necessary; the postcondition (option 4) is too strong as an invariant.'),
-        mcq('algods-u1-l8-q7', '[Medium · L2] A loop runs i = 1..n with an inner loop j = i..n doing constant work. The total number of inner-loop body executions is:',
-          ['n', 'n − 1', 'n(n+1)/2', 'n²'],
-          2, 'Σ_{i=1..n} (n − i + 1) = n + (n−1) + ... + 1 = n(n+1)/2.'),
+        mcq('algods-u1-l8-q5', '[Medium · L5] Give a tight bound for $f(n)=n^3/1000-100n^2-100n+3$.',
+          ['$\\Theta(n)$', '$\\Theta(n\\log n)$', '$\\Theta(n^2)$', '$\\Theta(n^3)$'],
+          3, 'The leading term $n^3/1000$ dominates for large $n$.'),
+        mcq('algods-u1-l8-q6', '[Medium · L4] Which invariant best captures insertion sort’s progress at the start of pass $j$?',
+          ['$A[1\\ldots j-1]$ is sorted.', '$A[1\\ldots j-1]$ is a sorted permutation of the original prefix.', '$A$ is a permutation of the input.', '$A[1\\ldots n]$ is sorted.'],
+          1, 'The prefix must preserve all original elements as well as being sorted.'),
+        mcq('algods-u1-l8-q7', '[Medium · L2] For $i=1,\\ldots,n$, the inner index runs from $i$ through $n$. How many body executions occur?',
+          ['$n$', '$n-1$', '$n(n+1)/2$', '$n^2$'],
+          2, 'The total is $n+(n-1)+\\cdots+1=n(n+1)/2$.'),
         mcq('algods-u1-l8-q8', '[Medium · L6] When is "expected time" the right metric instead of "worst-case time"?',
           ['When the algorithm is recursive.',
            'When the algorithm uses randomness, or when the problem comes with an explicit input distribution.',
@@ -3269,34 +3343,22 @@ const u1 = {
            'When the input is sorted.'],
           1, 'Expected time meaningfully averages over either algorithm-randomness or a stated input distribution. Without one of those, "expected" is undefined.'),
         mcq('algods-u1-l8-q9', '[Medium · L5] Which statement is true?',
-          ['n² = O(n³) and n³ = O(n²)',
-           'n² = O(n³) but n³ ≠ O(n²)',
-           'Neither is in O of the other',
-           '2ⁿ = O(n²)'],
-          1, 'n² grows slower than n³, so n² = O(n³). The reverse fails because n³/n² = n → ∞.'),
+          ['$n^2=O(n^3)$ and $n^3=O(n^2)$', '$n^2=O(n^3)$ but $n^3\\notin O(n^2)$', 'Neither bounds the other.', '$2^n=O(n^2)$'],
+          1, 'Since $n^3/n^2=n\\to\\infty$, the cubic function grows strictly faster.'),
 
         // ─── Hard — 4 questions ──────────────────────────────────────────────
-        mcq('algods-u1-l8-q10', '[Hard · L5] Which of the following is true?',
-          ['2ⁿ⁺¹ = O(2ⁿ) AND 2²ⁿ = O(2ⁿ)',
-           '2ⁿ⁺¹ = O(2ⁿ) but 2²ⁿ ≠ O(2ⁿ)',
-           '2²ⁿ = O(2ⁿ) but 2ⁿ⁺¹ ≠ O(2ⁿ)',
-           'Neither is in O(2ⁿ)'],
-          1, '2ⁿ⁺¹ = 2·2ⁿ, so it is O(2ⁿ) with c = 2. But 2²ⁿ / 2ⁿ = 2ⁿ → ∞, so 2²ⁿ is NOT O(2ⁿ).'),
-        mcq('algods-u1-l8-q11', '[Hard · L3 + L6] Insertion sort\'s tighter time bound is Θ(n + I), where I is the number of inversions. The number of inversions in [4, 1, 5, 2, 6, 3] is:',
+        mcq('algods-u1-l8-q10', '[Hard · L5] Which functions belong to $O(2^n)$?',
+          ['Both $2^{n+1}$ and $2^{2n}$', 'Only $2^{n+1}$', 'Only $2^{2n}$', 'Neither function'],
+          1, 'Adding one to the exponent doubles the value. Doubling the exponent multiplies the value by $2^n$, which grows without bound.'),
+        mcq('algods-u1-l8-q11', '[Hard · L3 + L6] For insertion sort, $T=\\Theta(n+I)$. How many inversions are in $[4,1,5,2,6,3]$?',
           ['3', '5', '6', '15'],
-          2, 'Inverted pairs: (4,1), (4,2), (4,3), (5,2), (5,3), (6,3). Count = 6.'),
-        mcq('algods-u1-l8-q12', '[Hard · L5 hierarchy] Which is the correct ordering from slowest to fastest growth?',
-          ['log log n < n¹⁄ˡᵒᵍ ⁿ < n < (3/2)ⁿ < n!',
-           'log log n < n < n¹⁄ˡᵒᵍ ⁿ < n! < (3/2)ⁿ',
-           'n¹⁄ˡᵒᵍ ⁿ < log log n < n < (3/2)ⁿ < n!',
-           '(3/2)ⁿ < n < n! < n¹⁄ˡᵒᵍ ⁿ < log log n'],
-          0, 'n¹⁄ˡᵒᵍ ⁿ = 2 (a constant), which beats log log n (→ ∞) but is dominated by every nᶜ with c > 0; n < (3/2)ⁿ by the polynomial-vs-exponential rule; (3/2)ⁿ < n! by Stirling.'),
-        mcq('algods-u1-l8-q13', '[Hard · L7] In plane-sweep closest pair, the amortized cost per point is O(log n) because:',
-          ['The active set is reset every iteration.',
-           'A balanced BST gives O(log n) insert + the packing argument bounds candidate distance-checks by a constant.',
-           'Distances are computed in constant time using a hash table.',
-           'Sorting alone makes the rest free.'],
-          1, 'Each point enters and leaves the tree at most once, at O(log n) per update. The packing argument limits each range query to at most six candidates, so the query takes O(log n) time too.')
+          2, 'The $4$ contributes three, the $5$ contributes two and the $6$ contributes one. The total is $6$.'),
+        mcq('algods-u1-l8-q12', '[Hard · L5] Which order holds for all sufficiently large $n$? Use base-two logarithms.',
+          ['$\\lg\\lg n<n^{1/\\lg n}<n<(3/2)^n<n!$', '$\\lg\\lg n<n<n^{1/\\lg n}<n!<(3/2)^n$', '$n^{1/\\lg n}<\\lg\\lg n<n<(3/2)^n<n!$', '$(3/2)^n<n<n!<n^{1/\\lg n}<\\lg\\lg n$'],
+          2, 'The identity $n^{1/\\lg n}=2$ holds for $n>1$. The function $\\lg\\lg n$ grows without bound but more slowly than $n$. The exponential eventually exceeds $n$, and the factorial eventually exceeds the exponential.'),
+        mcq('algods-u1-l8-q13', '[Hard · L7] Why is the amortized cost per point in the closest-pair sweep $O(\\log n)$?',
+          ['The active set resets every iteration.', 'Balanced-tree updates cost $O(\\log n)$ and packing bounds the candidate count.', 'A hash table computes the distances.', 'Sorting eliminates every later cost.'],
+          1, 'Each point enters and leaves the tree at most once, at $O(\\log n)$ per update. Packing limits the range query to at most six candidates.')
       ]
     }
   ]

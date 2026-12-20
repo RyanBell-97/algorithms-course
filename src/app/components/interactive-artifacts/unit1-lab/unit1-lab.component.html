@@ -71,7 +71,7 @@
               <span>{{ c.test }}</span>
             </li>
           </ul>
-          <p class="u1-hint">If even one property fails, the procedure is at most a heuristic, a specification, or wishful thinking — not an algorithm.</p>
+          <p class="u1-hint">Check whether every step is precise and whether the procedure halts. A heuristic can satisfy these requirements even if the answer is approximate.</p>
         </div>
       </aside>
     </div>
@@ -82,7 +82,7 @@
     <header class="u1-head">
       <span class="u1-kicker">Cost Simulator</span>
       <h3>RAM Cost Counter Lab</h3>
-      <p>Step through real execution on a concrete input. Each line carries a cost cᵢ; watch the line counts and the running total build into T(n).</p>
+      <p><app-math-text text="Step through the program. Multiply each line’s cost $c_i$ by its execution count, then add the products to get $T(n)$."></app-math-text></p>
     </header>
 
     <div class="ram-tabs">
@@ -138,7 +138,7 @@
           <h4 class="u1-panel-title">Cost model</h4>
           <div class="ram-formula">
             <span class="ram-formula-lbl">Symbolic count</span>
-            <code>{{ ramProgram.symbolic }}</code>
+            <code><app-math-text [text]="ramProgram.symbolic"></app-math-text></code>
           </div>
           <div class="ram-formula">
             <span class="ram-formula-lbl">Exact, this input (n = {{ ramN() }})</span>
@@ -146,9 +146,9 @@
           </div>
           <div class="ram-formula tight">
             <span class="ram-formula-lbl">Asymptotic class</span>
-            <code class="theta">{{ ramProgram.asymptotic }}</code>
+            <code class="theta"><app-math-text [text]="ramProgram.asymptotic"></app-math-text></code>
           </div>
-          <p class="u1-hint">{{ ramProgram.guardNote }}</p>
+          <p class="u1-hint"><app-math-text [text]="ramProgram.guardNote"></app-math-text></p>
         </div>
       </aside>
     </div>
@@ -234,14 +234,14 @@
     <header class="u1-head">
       <span class="u1-kicker">Asymptotics Lab</span>
       <h3>Growth Rate Explorer</h3>
-      <p>Compare how functions grow, classify expressions by their dominant term, and build a constants-based O proof.</p>
+      <p>Compare growth rates, classify expressions and choose constants for an upper bound.</p>
     </header>
 
     <div class="gr-toggles">
       <button type="button" *ngFor="let fn of growthFns" class="gr-toggle"
               [class.active]="growthSelected.has(fn.key)"
               [style.--c]="fn.color"
-              (click)="growthToggle(fn.key)">{{ fn.label }}</button>
+              (click)="growthToggle(fn.key)"><app-math-text [text]="fn.label"></app-math-text></button>
     </div>
 
     <div class="gr-plot-wrap">
@@ -259,18 +259,19 @@
         </g>
       </svg>
       <div class="gr-plot-legend">
-        <span *ngFor="let fn of growthActiveFns" class="gr-leg"><i [style.background]="fn.color"></i>{{ fn.label }}</span>
+        <span *ngFor="let fn of growthActiveFns" class="gr-leg"><i [style.background]="fn.color"></i><app-math-text [text]="fn.label"></app-math-text></span>
       </div>
     </div>
 
-    <div class="gr-table-wrap">
-      <table class="gr-table">
+    <p class="u1-hint">The graph connects integer inputs from 2 to 24 on a logarithmic vertical scale. The table uses base-two logs and rounded values. Select functions above to compare them.</p>
+    <div class="gr-table-wrap" role="region" aria-label="Growth values by input size" tabindex="0">
+      <table class="gr-table" aria-label="Selected growth functions">
         <thead>
-          <tr><th>n</th><th *ngFor="let fn of growthActiveFns" [style.color]="fn.color">{{ fn.label }}</th></tr>
+          <tr><th scope="col" class="gr-n">Input <app-math-text text="$n$"></app-math-text></th><th scope="col" *ngFor="let fn of growthActiveFns" [style.color]="fn.color"><app-math-text [text]="fn.label"></app-math-text></th></tr>
         </thead>
         <tbody>
           <tr *ngFor="let n of growthTableNs">
-            <td class="gr-n">{{ n }}</td>
+            <th class="gr-n" scope="row">{{ n }}</th>
             <td *ngFor="let fn of growthActiveFns">{{ growthCell(fn, n) }}</td>
           </tr>
         </tbody>
@@ -284,32 +285,33 @@
         <div class="gr-dom-list">
           <button type="button" *ngFor="let d of domExamples" class="gr-dom"
                   [class.active]="domPick === d.id" (click)="domPick = domPick === d.id ? null : d.id">
-            <code>{{ d.expr }}</code>
-            <span class="gr-dom-arrow" *ngIf="domPick === d.id">→ <strong>{{ d.theta }}</strong></span>
+            <code><app-math-text [text]="d.expr"></app-math-text></code>
+            <span class="gr-dom-arrow" *ngIf="domPick === d.id">→ <strong><app-math-text [text]="d.theta"></app-math-text></strong></span>
           </button>
         </div>
         <p *ngIf="domPick" class="gr-dom-why">
           <ng-container *ngFor="let d of domExamples">
-            <span *ngIf="domPick === d.id"><strong>{{ d.expr }} = {{ d.theta }}.</strong> {{ d.why }}</span>
+            <span *ngIf="domPick === d.id"><strong><app-math-text [text]="d.expr"></app-math-text> = <app-math-text [text]="d.theta"></app-math-text>.</strong> <app-math-text [text]="d.why"></app-math-text></span>
           </ng-container>
         </p>
       </div>
 
       <div class="u1-panel">
         <h4 class="u1-panel-title">Five bound symbols</h4>
+        <p class="u1-hint"><app-math-text text="Here $f$ and $g$ are positive for sufficiently large $n$."></app-math-text></p>
         <div class="gr-bounds">
           <div *ngFor="let b of boundCards" class="gr-bound" [attr.data-tone]="b.tone">
-            <span class="gr-bound-sym">{{ b.sym }}</span>
+            <span class="gr-bound-sym"><app-math-text [text]="b.sym"></app-math-text></span>
             <span class="gr-bound-name">{{ b.name }}</span>
-            <span class="gr-bound-mean">{{ b.meaning }}</span>
+            <span class="gr-bound-mean"><app-math-text [text]="b.meaning"></app-math-text></span>
           </div>
         </div>
       </div>
     </div>
 
     <div class="u1-panel gr-proof">
-      <h4 class="u1-panel-title">Proof mode — show 3n² + 5n + 100 = O(n²)</h4>
-      <p class="u1-hint">By definition, f(n) = O(n²) means: there exist constants c &gt; 0 and n₀ ≥ 1 such that f(n) ≤ c·n² for all n ≥ n₀. Choose them.</p>
+      <h4 class="u1-panel-title">Prove <app-math-text text="$3n^2+5n+100=O(n^2)$"></app-math-text></h4>
+      <p class="u1-hint">Choose <app-math-text text="$c>0$ and $n_0\ge1$ so $f(n)\le cn^2$ for all $n\ge n_0$."></app-math-text> The highlighted row is the first input in your claim.</p>
       <div class="gr-proof-controls">
         <label class="gr-slider">
           <span>c = <strong>{{ growthProofC }}</strong></span>
@@ -321,13 +323,18 @@
         </label>
       </div>
       <div class="gr-table-wrap gr-proof-wrap">
-        <table class="gr-table gr-proof-table">
+        <table class="gr-table gr-proof-table" aria-label="Checking the proposed upper bound">
           <thead>
-            <tr><th>n</th><th>f(n)</th><th>c·n²</th><th>f ≤ c·n²?</th></tr>
+            <tr>
+              <th scope="col" class="gr-n"><app-math-text text="$n$"></app-math-text></th>
+              <th scope="col"><app-math-text text="$f(n)$"></app-math-text></th>
+              <th scope="col"><app-math-text text="$cn^2$"></app-math-text></th>
+              <th scope="col">Bound</th>
+            </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let r of growthProofRows" [class.gr-row-below]="r.state === 'below'">
-              <td class="gr-n">{{ r.n }}</td>
+            <tr *ngFor="let r of growthProofRows" [class.gr-row-below]="r.state === 'below'" [class.threshold]="r.n === growthProofN0">
+              <th scope="row" class="gr-n">{{ r.n }}</th>
               <td>{{ r.f }}</td>
               <td>{{ r.cn2 }}</td>
               <td [class.gr-hold]="r.state === 'hold'" [class.gr-break]="r.state === 'break'">
@@ -339,10 +346,10 @@
       </div>
       <p class="gr-proof-verdict" [class.ok]="growthProofValid" [class.bad]="!growthProofValid">
         <ng-container *ngIf="growthProofValid">
-          <strong>Valid proof.</strong> With c = {{ growthProofC }} and n₀ = {{ growthProofN0 }}, the inequality 3n²+5n+100 ≤ {{ growthProofC }}n² holds for every n ≥ n₀. That is exactly the definition of O(n²).
+          <strong>The bound holds.</strong> The ratio <app-math-text text="$f(n)/n^2=3+5/n+100/n^2$"></app-math-text> decreases for positive inputs. It is already at most {{ growthProofC }} at the threshold {{ growthProofN0 }}, so the bound holds for every larger input.
         </ng-container>
         <ng-container *ngIf="!growthProofValid">
-          <strong>Not yet a proof.</strong> The inequality fails at n = {{ growthProofFirstFail }} (and possibly beyond). Raise c, or raise n₀ past the failure point.
+          <strong>Try again.</strong> The bound fails at the threshold {{ growthProofN0 }}. Increase the multiplier or try a later threshold.
         </ng-container>
       </p>
     </div>
@@ -380,7 +387,7 @@
             </div>
             <span class="ca-bar-ops">{{ bar.ops }}</span>
           </div>
-          <p class="u1-hint ca-chart-cap">Bar length = basic operations on a size-8 input. Best is the shortest, worst is the longest.</p>
+          <p class="u1-hint ca-chart-cap">{{ caseAlgo === 'linear-search' ? 'Target comparisons' : 'Right shifts' }} for eight elements. The random case shows an average.</p>
         </div>
       </div>
 
@@ -388,11 +395,11 @@
         <div class="u1-panel" *ngIf="caseCell as r" [attr.data-tone]="r.cls === 'best' ? 'green' : (r.cls === 'worst' ? 'red' : 'gold')">
           <h4 class="u1-panel-title">Classification</h4>
           <p class="ca-badge" [attr.data-cls]="r.cls">
-            {{ r.cls === 'best' ? 'Best case' : r.cls === 'worst' ? 'Worst case' : 'Average / input-sensitive' }}
+            {{ r.cls === 'best' ? 'Best case' : r.cls === 'worst' ? 'Worst case' : r.cls === 'specific' ? 'Input-sensitive' : 'Average case' }}
           </p>
-          <code class="ca-formula">{{ r.formula }}</code>
+          <code class="ca-formula"><app-math-text [text]="r.formula"></app-math-text></code>
           <p class="ca-rule"><strong>Definition:</strong> {{ r.rule }}</p>
-          <p class="u1-hint">{{ r.why }}</p>
+          <p class="u1-hint"><app-math-text [text]="r.why"></app-math-text></p>
         </div>
         <div class="u1-panel" *ngIf="!caseCell">
           <h4 class="u1-panel-title">Classification</h4>
@@ -418,8 +425,8 @@
   <section *ngSwitchCase="'sweep-line-viz'" class="u1-card">
     <header class="u1-head">
       <span class="u1-kicker">Asymptotic Taste</span>
-      <h3>Plane Sweep — why Θ(n log n) beats Θ(n²)</h3>
-      <p>Closest-pair, told as a story about counting. Watch the naive all-pairs count explode while the sweep keeps comparisons local.</p>
+      <h3>How many distances does the sweep check?</h3>
+      <p>Advance one point at a time. Compare checking every earlier point with checking only candidates inside the window.</p>
     </header>
 
     <div class="u1-split">
@@ -449,12 +456,12 @@
           <div class="sw-counter naive">
             <span class="sw-counter-lbl">Naive: compare every pair</span>
             <strong>{{ sweepNaiveComparisons }}</strong>
-            <span class="sw-counter-sub">grows as Θ(n²) — reaches {{ sweepNaiveFull }} at full size</span>
+            <span class="sw-counter-sub">At the last point, all {{ sweepNaiveFull }} pairs have been checked.</span>
           </div>
           <div class="sw-counter sweep">
-            <span class="sw-counter-lbl">Sweep: compare only inside the strip</span>
+            <span class="sw-counter-lbl">Sweep window checks</span>
             <strong>{{ sweepStripComparisons }}</strong>
-            <span class="sw-counter-sub">grows as Θ(n log n) — strip holds O(1) points by a packing argument</span>
+            <span class="sw-counter-sub">At most six candidates per new point.</span>
           </div>
         </div>
 
@@ -476,15 +483,15 @@
         <div class="u1-panel">
           <h4 class="u1-panel-title">The idea</h4>
           <ol class="sw-steps">
-            <li>Sort the points by x-coordinate once — Θ(n log n).</li>
+            <li>Sort by <app-math-text text="$x$ in $\Theta(n\log n)$ time."></app-math-text></li>
             <li>Sweep a vertical line left to right.</li>
             <li>Keep only points within distance δ of the line — the green <em>active strip</em>.</li>
-            <li>A new point can only beat δ against points already in the strip.</li>
+            <li>Keep candidates whose vertical gap is at most <app-math-text text="$\delta$"></app-math-text>.</li>
           </ol>
         </div>
         <div class="u1-panel" data-tone="gold">
-          <h4 class="u1-panel-title">Why the strip is small</h4>
-          <p class="u1-hint">All strip points are already ≥ δ apart, so only a constant number fit in any δ-by-2δ window. Each new point therefore does O(1) work — <em>after</em> an O(log n) lookup. The active set is kept in a <strong>balanced BST</strong>, which Unit 4 builds in full. This is a taste of asymptotic thinking, not a closest-pair implementation.</p>
+          <h4 class="u1-panel-title">Why the window is small</h4>
+          <p class="u1-hint">The strip may contain many points. The <app-math-text text="$\delta$ by $2\delta$"></app-math-text> query window holds at most six earlier points. The diagram filters those points directly. A balanced tree can find them in <app-math-text text="$O(\log n)$"></app-math-text> time.</p>
         </div>
       </aside>
     </div>
@@ -508,14 +515,14 @@
                 (click)="cmPick(a.id)">
           <span class="cm-algo-label">{{ a.label }}</span>
           <span class="cm-algo-sub">{{ a.sub }}</span>
-          <span *ngIf="cmAssign[a.id]" class="cm-algo-tag">{{ cmAssign[a.id] }}</span>
+          <span *ngIf="cmAssign[a.id]" class="cm-algo-tag"><app-math-text [text]="cmAssign[a.id]"></app-math-text></span>
         </button>
       </div>
       <div class="cm-buckets">
         <button type="button" *ngFor="let b of cmBuckets" class="cm-bucket"
                 [class.armed]="cmActive && !cmChecked"
                 [disabled]="cmChecked"
-                (click)="cmDrop(b)">{{ b }}</button>
+                (click)="cmDrop(b)"><app-math-text [text]="b"></app-math-text></button>
       </div>
     </div>
 
@@ -535,11 +542,11 @@
         <span class="cm-exp-name">{{ a.label }}</span>
         <span class="cm-exp-ans">
           <ng-container *ngIf="cmState(a.id) === 'wrong'">
-            <s>{{ cmAssign[a.id] }}</s> → <strong>{{ a.correct }}</strong>
+            <s><app-math-text [text]="cmAssign[a.id]"></app-math-text></s> → <strong><app-math-text [text]="a.correct"></app-math-text></strong>
           </ng-container>
-          <ng-container *ngIf="cmState(a.id) === 'correct'"><strong>{{ a.correct }}</strong> ✓</ng-container>
+          <ng-container *ngIf="cmState(a.id) === 'correct'"><strong><app-math-text [text]="a.correct"></app-math-text></strong> ✓</ng-container>
         </span>
-        <span class="cm-exp-why">{{ a.why }}</span>
+        <span class="cm-exp-why"><app-math-text [text]="a.why"></app-math-text></span>
       </div>
     </div>
   </section>
@@ -549,12 +556,12 @@
     <header class="u1-head">
       <span class="u1-kicker">Review Visualizer</span>
       <h3>Inversion Counter</h3>
-      <p>An inversion is a pair out of order. Insertion sort does exactly one shift per inversion — its running time is Θ(n + I).</p>
+      <p>Each inversion costs one shift in insertion sort. With <app-math-text text="$I$ inversions, the time is $\Theta(n+I)$."></app-math-text></p>
     </header>
 
     <div class="inv-input-row">
-      <span class="u1-label">Array:</span>
-      <input type="text" class="u1-input" [(ngModel)]="invInput" placeholder="4 1 5 2 6 3" />
+      <label for="inv-input" class="u1-label">Array (up to 9 numbers)</label>
+      <input id="inv-input" type="text" class="u1-input" [(ngModel)]="invInput" placeholder="4 1 5 2 6 3" />
       <span class="inv-presets">
         <button type="button" class="inv-preset" (click)="invInput='1 2 3 4 5 6'">sorted</button>
         <button type="button" class="inv-preset" (click)="invInput='6 5 4 3 2 1'">reverse</button>
@@ -579,13 +586,13 @@
     <div class="inv-stats">
       <div class="inv-stat"><span>Inversions I</span><strong class="inv-big">{{ invCount }}</strong></div>
       <div class="inv-stat"><span>Length n</span><strong>{{ invArr.length }}</strong></div>
-      <div class="inv-stat"><span>Max possible</span><strong>{{ invMax }}</strong></div>
+      <div class="inv-stat"><span>Max for length</span><strong>{{ invMax }}</strong></div>
       <div class="inv-stat"><span>Insertion-sort shifts</span><strong>{{ invCount }}</strong></div>
     </div>
 
     <div class="inv-runtime" [attr.data-tone]="invCount === 0 ? 'green' : (invCount === invMax ? 'red' : 'gold')">
-      <strong>{{ invRuntime.tag }}</strong>
-      <span>{{ invRuntime.text }}</span>
+      <strong><app-math-text [text]="invRuntime.tag"></app-math-text></strong>
+      <span><app-math-text [text]="invRuntime.text"></app-math-text></span>
     </div>
   </section>
 

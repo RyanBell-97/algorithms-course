@@ -1,18 +1,34 @@
-<figure>
+<figure [class.pseudocode]="block().lines">
   <figcaption>
-    <strong>{{ title }}</strong>
-    <button type="button" (click)="copy()" aria-live="polite">
-      <i class="ph" [class.ph-copy]="!copied" [class.ph-check]="copied" aria-hidden="true"></i>
-      {{ copied ? 'Copied' : 'Copy LaTeX' }}
-    </button>
+    <strong>{{ block().title }}</strong>
+    <div class="actions">
+      @if (block().lines) {
+        <button type="button" (click)="showNotes = !showNotes" [attr.aria-expanded]="showNotes">
+          <i class="ph ph-note" aria-hidden="true"></i>{{ showNotes ? 'Hide notes' : 'Show notes' }}
+        </button>
+      }
+      <button type="button" class="copy" (click)="copy()" aria-live="polite">
+        <i class="ph" [class.ph-copy]="!copied" [class.ph-check]="copied" aria-hidden="true"></i>
+        {{ copied ? 'Copied' : block().lines ? 'Copy code' : 'Copy LaTeX' }}
+      </button>
+    </div>
   </figcaption>
   @if (manualCopy) {
-    <label>Clipboard unavailable. Select the equations to copy them.
+    <label>Clipboard unavailable. Select the text to copy it.
       <textarea #source readonly [value]="manualCopy" (focus)="source.select()" rows="4"></textarea>
     </label>
   }
-  <ol>
-    @for (step of steps; track $index) {
+  <ol [class.compact]="!showNotes">
+    @for (line of listing(); track $index) {
+      <li>
+        <span class="index" aria-hidden="true">{{ $index + 1 }}</span>
+        <code [style.--depth]="line.indent">@for (token of line.tokens; track $index) {<span [class.keyword]="$odd">{{ token }}</span>}</code>
+        @if (showNotes) {
+          <span class="note"><app-math-text [text]="line.note"></app-math-text></span>
+        }
+      </li>
+    }
+    @for (step of block().steps; track $index) {
       <li>
         <span class="index" aria-hidden="true">{{ $index + 1 }}</span>
         <app-formula-renderer class="inline-math" [latex]="step.latex"></app-formula-renderer>
